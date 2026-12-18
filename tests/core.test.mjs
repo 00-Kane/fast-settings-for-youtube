@@ -107,23 +107,32 @@ test('getDisplayName: interface-language names for sentences, with English and R
   assert.equal(LANGS.getLanguageInfo('de').nativeName, 'Deutsch');
 });
 
-test('i18n: English is the default, Russian covers the same keys and placeholders', () => {
+test('i18n: seven interface languages cover the same keys and placeholders; English is the default', () => {
   assert.equal(I18N.DEFAULT, 'en');
-  assert.deepEqual([...I18N.SUPPORTED], ['en', 'ru']);
+  assert.deepEqual([...I18N.SUPPORTED], ['en', 'ru', 'es', 'fr', 'de', 'zh', 'ar']);
+  assert.deepEqual(I18N.UI_LANGUAGES.map((item) => item.code), [...I18N.SUPPORTED]);
+  assert.deepEqual(I18N.UI_LANGUAGES.map((item) => item.label), ['English', 'Русский', 'Español', 'Français', 'Deutsch', '简体中文', 'العربية']);
   assert.equal(I18N.normalize(undefined), 'en');
-  assert.equal(I18N.normalize('de'), 'en');
+  assert.equal(I18N.normalize('xx'), 'en');
   assert.equal(I18N.normalize('ru-RU'), 'ru');
+  assert.equal(I18N.normalize('es-MX'), 'es');
+  assert.equal(I18N.normalize('zh-CN'), 'zh');
+  assert.equal(I18N.normalize('ar-EG'), 'ar');
   const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
-  const ruKeys = Object.keys(I18N.DICTIONARIES.ru).sort();
-  assert.deepEqual(ruKeys, enKeys);
+  assert.equal(enKeys.length, 109);
+  for (const code of I18N.SUPPORTED) {
+    assert.deepEqual(Object.keys(I18N.DICTIONARIES[code]).sort(), enKeys, `${code} keys`);
+  }
   for (const key of enKeys) {
     const enText = I18N.DICTIONARIES.en[key];
-    const ruText = I18N.DICTIONARIES.ru[key];
     assert.ok(enText.length > 0, key);
-    assert.ok(ruText.length > 0, key);
     const enSlots = [...enText.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
-    const ruSlots = [...ruText.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
-    assert.deepEqual(ruSlots, enSlots, key);
+    for (const code of I18N.SUPPORTED) {
+      const text = I18N.DICTIONARIES[code][key];
+      assert.ok(text.length > 0, `${code} ${key}`);
+      const slots = [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+      assert.deepEqual(slots, enSlots, `${code} ${key}`);
+    }
   }
   assert.equal(I18N.translate('en', 'page.panel.title.languages'), 'Audio tracks');
   assert.equal(I18N.translate('ru', 'page.panel.title.languages'), 'Звуковые дорожки');
@@ -131,6 +140,12 @@ test('i18n: English is the default, Russian covers the same keys and placeholder
   assert.equal(I18N.translate('ru', 'page.tooltip.available', { name: 'русский' }), 'Включить перевод — русский');
   assert.equal(I18N.translate('en', 'popup.active.title'), 'Translation is on');
   assert.equal(I18N.translate('ru', 'popup.active.title'), 'Перевод включён');
+  assert.equal(I18N.translate('es', 'page.panel.title.settings'), 'Ajustes');
+  assert.equal(I18N.translate('fr', 'page.panel.title.settings'), 'Paramètres');
+  assert.equal(I18N.translate('de', 'page.panel.title.settings'), 'Einstellungen');
+  assert.equal(I18N.translate('zh', 'page.panel.title.settings'), '设置');
+  assert.equal(I18N.translate('ar', 'page.panel.title.settings'), 'الإعدادات');
+  assert.equal(I18N.translate('es-ES', 'popup.active.title'), 'La traducción está activa');
   assert.equal(I18N.translate('unknown', 'popup.active.title'), 'Translation is on');
   assert.equal(I18N.translate('ru', 'missing.key'), 'missing.key');
 });

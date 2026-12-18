@@ -251,14 +251,39 @@ async function panelInfo(page) {
       gearLabel: gear ? gear.getAttribute('aria-label') || '' : '',
       gearTitle: gear ? gear.title || '' : '',
       backExists: Boolean(panel.querySelector('.yas-panel__back')),
-      uiButtons: Array.from(panel.querySelectorAll('.yas-ui-lang__btn')).map((button) => ({
-        code: button.dataset.uiLang || '',
-        text: button.textContent || '',
-        pressed: button.getAttribute('aria-pressed') === 'true',
-        title: button.title || '',
-        ariaLabel: button.getAttribute('aria-label') || '',
+      uiTrigger: (() => {
+        const trigger = panel.querySelector('.yas-ui-picker__trigger');
+        return trigger ? {
+          value: trigger.querySelector('.yas-ui-picker__value')?.textContent || '',
+          ariaLabel: trigger.getAttribute('aria-label') || '',
+          expanded: trigger.getAttribute('aria-expanded') === 'true',
+          hasPopup: trigger.getAttribute('aria-haspopup') || '',
+          title: trigger.querySelector('.yas-setting__title')?.textContent || '',
+          sub: trigger.querySelector('.yas-setting__sub')?.textContent || '',
+          hasChevron: Boolean(trigger.querySelector(':scope > .yas-ui-picker__current > svg')),
+        } : null;
+      })(),
+      uiMenuHidden: panel.querySelector('.yas-ui-picker__menu')?.hidden ?? null,
+      uiGroupLabel: panel.querySelector('.yas-ui-picker__menu')?.getAttribute('aria-label') || '',
+      uiOptions: Array.from(panel.querySelectorAll('.yas-ui-picker__option')).map((option) => ({
+        code: option.dataset.uiLang || '',
+        text: option.querySelector('.yas-ui-picker__name')?.textContent || '',
+        selected: option.getAttribute('aria-selected') === 'true',
+        hasCheck: Boolean(option.querySelector('.yas-ui-picker__check svg')),
+        lang: option.lang || '',
+        dir: option.dir || '',
       })),
-      uiGroupLabel: panel.querySelector('.yas-ui-lang')?.getAttribute('aria-label') || '',
+      uiOptionsInView: (() => {
+        const options = Array.from(panel.querySelectorAll('.yas-ui-picker__option'));
+        return options.length === 7 && options.every((option) => {
+          const rect = option.getBoundingClientRect();
+          return rect.top >= panelRect.top - 1 && rect.bottom <= panelRect.bottom + 1
+            && rect.left >= panelRect.left - 1 && rect.right <= panelRect.right + 1;
+        });
+      })(),
+      panelLang: panel.lang || '',
+      panelDir: panel.dir || '',
+      panelBottom: Math.round(panelRect.bottom),
       uiSettingTitle: panel.querySelector('.yas-setting--interface .yas-setting__title')?.textContent || '',
       uiSettingSub: panel.querySelector('.yas-setting--interface .yas-setting__sub')?.textContent || '',
       note: panel.querySelector('.yas-panel__note')?.textContent || '',
@@ -314,6 +339,7 @@ async function popupInfo(popup) {
     const selectedFlag = document.querySelector('#selectedFlag');
     return {
       htmlLang: document.documentElement.lang,
+      htmlDir: document.documentElement.dir,
       flagsMode: document.documentElement.dataset.flags || '',
       pageTitle: document.title,
       title: document.querySelector('#statusTitle')?.textContent || '',
@@ -378,14 +404,21 @@ async function popupInfo(popup) {
       readoutCaption: document.querySelector('.readout__caption')?.textContent || '',
       previewLabel: document.querySelector('.console__foot-label')?.textContent || '',
       tracksTitle: document.querySelector('#tracksLabel')?.textContent || '',
-      uiSwitchAria: document.querySelector('#uiSwitch')?.getAttribute('aria-label') || '',
-      uiButtons: Array.from(document.querySelectorAll('#uiSwitch .ui-switch__btn')).map((button) => ({
-        code: button.dataset.uiLang || '',
-        text: button.textContent || '',
-        pressed: button.getAttribute('aria-pressed') === 'true',
-        title: button.title || '',
-        ariaLabel: button.getAttribute('aria-label') || '',
-      })),
+      uiSwitchAria: document.querySelector('#uiLanguageSelect')?.getAttribute('aria-label') || '',
+      uiSelect: (() => {
+        const select = document.querySelector('#uiLanguageSelect');
+        return select ? {
+          value: select.value,
+          title: select.title,
+          ariaLabel: select.getAttribute('aria-label') || '',
+          visible: getComputedStyle(select).display !== 'none',
+          options: Array.from(select.options).map((option) => ({
+            code: option.value,
+            text: option.textContent,
+            lang: option.lang || '',
+          })),
+        } : null;
+      })(),
       menuGroupLabels: Array.from(document.querySelectorAll('#languageMenu .language-menu__label')).map((label) => label.textContent || ''),
       stubError: window.__stubError || null,
     };
@@ -915,22 +948,44 @@ async function main() {
     await page.locator('#movie_player .yas-arrow').click();
     await waitPanelClosed(page);
 
-    console.log('\n6c. Interface language: English default, visible Russian switch in settings and popup');
+    console.log('\n6c. Interface language accordion: seven languages, English default, Russian UI end to end');
     await openAccordion(page);
     await page.locator('#movie_player .yas-panel__gear').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
     panel = await panelInfo(page);
     eq(panel.uiSettingTitle, 'Interface language', 'third settings card is Interface language');
     eq(panel.uiSettingSub, 'Player and popup', 'settings subtitle describes the scope');
-    eq(panel.uiGroupLabel, 'Interface language', 'segmented control has an accessible group label');
-    eq(panel.uiButtons.length, 2, 'interface language control has two buttons');
-    sameJson(panel.uiButtons.map((button) => [button.code, button.text]), [['en', 'English'], ['ru', 'Русский']], 'both interface languages are visible as native names');
-    eq(panel.uiButtons[0].pressed, true, 'English is selected by default');
-    eq(panel.uiButtons[1].pressed, false, 'Russian is visible and unpressed by default');
-    eq(panel.uiButtons[1].title, 'Switch interface to Русский', 'Russian button has an English title while UI is English');
+    eq(panel.uiGroupLabel, 'Interface language', 'language listbox has an accessible label');
+    eq(panel.uiMenuHidden, true, 'interface language accordion starts collapsed');
+    eq(panel.uiTrigger.value, 'English', 'collapsed accordion shows the current interface language');
+    eq(panel.uiTrigger.title, 'Interface language', 'accordion header title is English');
+    eq(panel.uiTrigger.sub, 'Player and popup', 'accordion header subtitle describes the scope');
+    eq(panel.uiTrigger.ariaLabel, 'Interface language', 'accordion trigger has an accessible label');
+    eq(panel.uiTrigger.expanded, false, 'accordion trigger reports collapsed state');
+    eq(panel.uiTrigger.hasPopup, 'listbox', 'accordion trigger announces a listbox popup');
+    eq(panel.uiTrigger.hasChevron, true, 'accordion trigger has a chevron');
+    eq(panel.uiOptions.length, 7, 'interface language listbox contains seven languages');
+    sameJson(panel.uiOptions.map((option) => [option.code, option.text]), [
+      ['en', 'English'], ['ru', 'Русский'], ['es', 'Español'], ['fr', 'Français'],
+      ['de', 'Deutsch'], ['zh', '简体中文'], ['ar', 'العربية'],
+    ], 'seven international interface languages use native names');
+    eq(panel.uiOptions.filter((option) => option.selected).map((option) => option.code).join(','), 'en', 'English is the only selected interface language by default');
+    eq(panel.uiOptions.filter((option) => option.hasCheck).map((option) => option.code).join(','), 'en', 'English has the only selected check mark');
     eq(await getActiveId(page), 'ru.3', 'before the interface switch the Russian translation is still active');
 
-    await page.locator('#movie_player .yas-ui-lang__btn[data-ui-lang="ru"]').click();
+    await page.locator('#movie_player .yas-ui-picker__trigger').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-ui-picker__trigger')?.getAttribute('aria-expanded') === 'true');
+    panel = await panelInfo(page);
+    eq(panel.uiTrigger.expanded, true, 'clicking the trigger expands the interface language accordion');
+    eq(panel.uiMenuHidden, false, 'the seven-language listbox becomes visible');
+    eq(panel.uiOptions.length, 7, 'all seven interface languages are listed when expanded');
+    eq(panel.uiOptionsInView, true, 'all seven interface language options are fully visible without scrolling');
+    eq(await page.evaluate(() => document.activeElement?.dataset?.uiLang || ''), 'en', 'focus moves to the selected language option when the accordion opens');
+    eq(panel.aboveControls, true, 'settings with the expanded language list stay inside the player');
+    await delay(180);
+    await page.screenshot({ path: path.join(artifactsDir, 'panel-settings-language-menu.png'), fullPage: true });
+
+    await page.locator('#movie_player .yas-ui-picker__option[data-ui-lang="ru"]').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel .yas-panel__title')?.textContent === 'Настройки');
     await waitForStorage(worker, { uiLanguage: 'ru' });
     panel = await panelInfo(page);
@@ -948,13 +1003,20 @@ async function main() {
     eq(panel.uiSettingTitle, 'Язык интерфейса', 'interface language title switches to Russian');
     eq(panel.uiSettingSub, 'Плеер и popup', 'interface scope switches to Russian');
     eq(panel.uiGroupLabel, 'Язык интерфейса', 'group aria label switches to Russian');
-    sameJson(panel.uiButtons.map((button) => [button.code, button.text]), [['en', 'English'], ['ru', 'Русский']], 'language buttons keep their native labels');
-    eq(panel.uiButtons[0].pressed, false, 'English button is no longer pressed');
-    eq(panel.uiButtons[1].pressed, true, 'Russian button is pressed');
-    eq(panel.uiButtons[1].title, 'Переключить интерфейс на русский', 'Russian button accessible title is localized');
+    eq(panel.uiTrigger.value, 'Русский', 'accordion shows the newly selected Russian language');
+    eq(panel.uiTrigger.ariaLabel, 'Язык интерфейса', 'accordion trigger label switches to Russian');
+    eq(panel.uiTrigger.expanded, false, 'choosing a language collapses the accordion');
+    eq(panel.uiMenuHidden, true, 'language list is hidden again after selection');
+    eq(panel.uiOptions.length, 7, 'all seven options remain available in Russian UI');
+    sameJson(panel.uiOptions.map((option) => [option.code, option.text]), [
+      ['en', 'English'], ['ru', 'Русский'], ['es', 'Español'], ['fr', 'Français'],
+      ['de', 'Deutsch'], ['zh', '简体中文'], ['ar', 'العربية'],
+    ], 'language options keep their native labels in Russian UI');
+    eq(panel.uiOptions.filter((option) => option.selected).map((option) => option.code).join(','), 'ru', 'Russian is the only selected option');
+    eq(panel.uiOptions.filter((option) => option.hasCheck).map((option) => option.code).join(','), 'ru', 'Russian has the only check mark');
     includes(panel.note, 'Если перевод на язык «Русский» доступен', 'autoplay explanation is Russian and uses the localized language name');
     eq(await getActiveId(page), 'ru.3', 'switching UI to Russian does not change the playing audio');
-    eq(await page.evaluate(() => document.activeElement?.dataset?.uiLang || ''), 'ru', 'focus stays on the newly selected Russian interface button');
+    eq(await page.evaluate(() => document.activeElement?.classList?.contains('yas-ui-picker__trigger') || false), true, 'focus returns to the language accordion trigger after selection');
     await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'panel-settings-ru.png'), fullPage: true });
 
@@ -1023,14 +1085,14 @@ async function main() {
     eq(ruPopupView.flagsMode, 'on', 'colorful flags remain on for the Russian popup check');
     eq(ruPopupView.labelText, 'Язык перевода', 'preferred-language label is Russian');
     eq(ruPopupView.hint, 'Сохраняется для роликов, где есть перевод на этот язык.', 'preferred-language hint is Russian');
-    eq(ruPopupView.uiSwitchAria, 'Язык интерфейса', 'header switch group has Russian accessible label');
-    eq(ruPopupView.uiButtons.length, 2, 'popup header has a visible EN/RU switch');
-    eq(ruPopupView.uiButtons[0].text, 'EN', 'popup header shows EN');
-    eq(ruPopupView.uiButtons[1].text, 'RU', 'popup header shows RU');
-    eq(ruPopupView.uiButtons[0].pressed, false, 'EN header button is unpressed in Russian UI');
-    eq(ruPopupView.uiButtons[1].pressed, true, 'RU header button is pressed in Russian UI');
-    eq(ruPopupView.uiButtons[0].title, 'Переключить интерфейс на английский', 'English header button title is localized');
-    eq(ruPopupView.uiButtons[1].title, 'Переключить интерфейс на русский', 'Russian header button title is localized');
+    eq(ruPopupView.uiSwitchAria, 'Язык интерфейса', 'header language select has Russian accessible label');
+    eq(ruPopupView.uiSelect.value, 'ru', 'popup header select shows the active Russian language');
+    eq(ruPopupView.uiSelect.visible, true, 'popup header language select is visible');
+    eq(ruPopupView.uiSelect.title, 'Язык интерфейса', 'popup header select title is localized');
+    sameJson(ruPopupView.uiSelect.options.map((option) => [option.code, option.text]), [
+      ['en', 'English'], ['ru', 'Русский'], ['es', 'Español'], ['fr', 'Français'],
+      ['de', 'Deutsch'], ['zh', '简体中文'], ['ar', 'العربية'],
+    ], 'popup header offers all seven interface languages with native names');
     eq(ruPopupView.title, 'Перевод включён', 'popup status title is Russian');
     eq(ruPopupView.chip, 'в эфире', 'popup status chip is Russian');
     eq(ruPopupView.scopeText, 'В этом ролике', 'console scope label is Russian');
@@ -1058,7 +1120,7 @@ async function main() {
     await ruPopup.keyboard.press('Escape');
     await ruPopup.locator('#languageMenu').waitFor({ state: 'hidden', timeout: 2000 });
 
-    await ruPopup.locator('.ui-switch__btn[data-ui-lang="en"]').click();
+    await ruPopup.locator('#uiLanguageSelect').selectOption('en');
     await waitPopupState(ruPopup, 'Translation is on', 'RU');
     await waitForStorage(worker, { uiLanguage: 'en' });
     ruPopupView = await popupInfo(ruPopup);
@@ -1068,15 +1130,73 @@ async function main() {
     eq(ruPopupView.title, 'Translation is on', 'status title is back in English');
     eq(ruPopupView.chip, 'on air', 'status chip is back in English');
     eq(ruPopupView.scopeText, 'In this video', 'console scope is back in English');
-    eq(ruPopupView.uiButtons[0].pressed, true, 'EN header button is now pressed');
-    eq(ruPopupView.uiButtons[1].pressed, false, 'RU header button is now unpressed');
+    eq(ruPopupView.uiSelect.value, 'en', 'popup header select returns to English');
+    eq(ruPopupView.htmlDir, 'ltr', 'English popup uses left-to-right direction');
     eq(ruPopupView.tracks.find((track) => track.name === 'Русский')?.badge, 'now', 'track badges are back in English');
     eq(ruPopupView.footerText.includes("Button sits left of Autoplay"), true, 'footer tip is back in English');
+    await ruPopup.locator('#uiLanguageSelect').selectOption('es');
+    await waitPopupState(ruPopup, 'La traducción está activa', 'RU');
+    await waitForStorage(worker, { uiLanguage: 'es' });
+    ruPopupView = await popupInfo(ruPopup);
+    eq(ruPopupView.htmlLang, 'es', 'popup header select switches the interface to Spanish');
+    eq(ruPopupView.pageTitle, 'Audio Switch — pistas de audio', 'popup document title is Spanish');
+    eq(ruPopupView.title, 'La traducción está activa', 'popup status title is Spanish');
+    eq(ruPopupView.uiSelect.value, 'es', 'popup header select shows Español after switching');
+    eq(ruPopupView.htmlDir, 'ltr', 'Spanish popup stays left-to-right');
+    await ruPopup.locator('#uiLanguageSelect').selectOption('ar');
+    await waitPopupState(ruPopup, 'الترجمة مفعّلة', 'RU');
+    await waitForStorage(worker, { uiLanguage: 'ar' });
+    ruPopupView = await popupInfo(ruPopup);
+    eq(ruPopupView.htmlLang, 'ar', 'popup header select switches the interface to Arabic');
+    eq(ruPopupView.htmlDir, 'rtl', 'Arabic popup uses right-to-left direction');
+    eq(ruPopupView.title, 'الترجمة مفعّلة', 'popup status title is Arabic');
+    eq(ruPopupView.uiSelect.value, 'ar', 'popup header select shows العربية after switching');
+    ok(ruPopupView.bodyHeight <= 600, `Arabic popup active state fits Chrome's 600px limit (${ruPopupView.bodyHeight}px ≤ 600px)`);
+    await ruPopup.locator('#uiLanguageSelect').selectOption('en');
+    await waitPopupState(ruPopup, 'Translation is on', 'RU');
+    await waitForStorage(worker, { uiLanguage: 'en' });
     await ruPopup.close();
     ruPopup = null;
     await page.bringToFront();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-control .yas-btn')?.getAttribute('aria-label') === 'Turn off translation and return to original audio');
-    eq((await buttonInfo(page)).label, 'Turn off translation and return to original audio', 'EN switch in popup updates the open player tooltip back to English');
+    eq((await buttonInfo(page)).label, 'Turn off translation and return to original audio', 'English in the popup select updates the open player tooltip back to English');
+
+    console.log('\n6d. Interface language accordion: every supported language switches the open settings');
+    const uiCases = [
+      ['es', 'Ajustes', 'Español', 'Reproducir traducción automáticamente'],
+      ['fr', 'Paramètres', 'Français', 'Lire la traduction automatiquement'],
+      ['de', 'Einstellungen', 'Deutsch', 'Übersetzung automatisch abspielen'],
+      ['zh', '设置', '简体中文', '自动播放翻译'],
+      ['ar', 'الإعدادات', 'العربية', 'تشغيل الترجمة تلقائيًا'],
+      ['en', 'Settings', 'English', 'Autoplay translation'],
+    ];
+    await openAccordion(page);
+    await page.locator('#movie_player .yas-panel__gear').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
+    for (const [code, expectedTitle, expectedLabel, expectedAutoplayTitle] of uiCases) {
+      await page.locator('#movie_player .yas-ui-picker__trigger').click();
+      await page.waitForFunction(() => document.querySelector('#movie_player .yas-ui-picker__trigger')?.getAttribute('aria-expanded') === 'true');
+      await page.locator(`#movie_player .yas-ui-picker__option[data-ui-lang="${code}"]`).click();
+      await page.waitForFunction((wantedTitle) => {
+        const panel = document.querySelector('#movie_player .yas-panel');
+        return panel?.dataset.view === 'settings' && panel.querySelector('.yas-panel__title')?.textContent === wantedTitle;
+      }, expectedTitle);
+      await waitForStorage(worker, { uiLanguage: code });
+      const languagePanel = await panelInfo(page);
+      eq(languagePanel.title, expectedTitle, `settings title is localized for ${code}`);
+      eq(languagePanel.uiTrigger.value, expectedLabel, `collapsed accordion shows ${expectedLabel}`);
+      eq(languagePanel.uiTrigger.expanded, false, `choosing ${code} collapses the accordion`);
+      eq(languagePanel.uiMenuHidden, true, `language list is hidden after choosing ${code}`);
+      eq(languagePanel.uiOptions.filter((option) => option.selected).map((option) => option.code).join(','), code, `only ${code} is selected`);
+      eq(languagePanel.uiOptions.filter((option) => option.hasCheck).map((option) => option.code).join(','), code, `only ${code} has the check mark`);
+      eq(languagePanel.uiOptions.length, 7, `seven language options remain in the DOM for ${code}`);
+      eq(languagePanel.settingTitle, expectedAutoplayTitle, `autoplay title is localized for ${code}`);
+      eq(languagePanel.panelDir, code === 'ar' ? 'rtl' : 'ltr', `panel direction for ${code}`);
+      eq(languagePanel.panelLang, code, `panel language attribute for ${code}`);
+      eq(await getActiveId(page), 'ru.3', `changing interface language to ${code} does not switch audio`);
+    }
+    await page.locator('#movie_player .yas-arrow').click();
+    await waitPanelClosed(page);
 
     console.log('\n7. Loading state: locked toggle, empty accordion message, then recovery');
     await openScenario(page, worker, 'loading-state', { lang: 'ru', auto: false });

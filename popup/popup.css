@@ -151,53 +151,50 @@ select {
   white-space: nowrap;
 }
 
-.ui-switch {
+.ui-language {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
   flex: 0 0 auto;
   margin-top: 4px;
-  padding: 3px;
+}
+
+.ui-language__select {
+  max-width: 104px;
+  margin: 0;
+  padding: 5px 23px 5px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(251, 248, 239, 0.55);
-}
-
-.ui-switch__btn {
-  min-width: 30px;
-  margin: 0;
-  padding: 5px 6px;
-  border: 0;
-  border-radius: 999px;
   outline: none;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-cond);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.07em;
-  cursor: pointer;
-  transition: background-color 130ms ease, color 130ms ease;
-}
-
-.ui-switch__btn:hover {
+  background: rgba(251, 248, 239, 0.55);
   color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 130ms ease;
 }
 
-.ui-switch__btn[aria-pressed="true"] {
-  background: var(--signal);
-  color: #fff;
-  box-shadow: 0 1px 4px rgba(255, 0, 51, 0.3);
+.ui-language__select:hover {
+  background: rgba(251, 248, 239, 0.85);
 }
 
-.ui-switch__btn[aria-pressed="true"]:hover {
-  color: #fff;
-}
-
-.ui-switch__btn:focus-visible {
+.ui-language__select:focus-visible {
   outline: 2px solid var(--signal-deep);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+
+.ui-language__chevron {
+  position: absolute;
+  right: 8px;
+  display: block;
+  width: 10px;
+  height: 10px;
+  color: var(--ink);
+  pointer-events: none;
 }
 
 .signal-dot {

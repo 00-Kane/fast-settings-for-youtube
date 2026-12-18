@@ -9,6 +9,7 @@
   const AUTO_ENABLE_KEY = 'autoEnable';
   const SHOW_FLAGS_KEY = 'showFlags';
   const UI_LANGUAGE_KEY = 'uiLanguage';
+  const UI_LANGUAGES = new Set(['en', 'ru', 'es', 'fr', 'de', 'zh', 'ar']);
 
   let lastState = null;
   let preferredLanguage = null;
@@ -23,6 +24,11 @@
 
   function isValidCode(value) {
     return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(value);
+  }
+
+  function normalizeUiLanguage(value) {
+    const code = normalizeCode(value).split('-')[0];
+    return UI_LANGUAGES.has(code) ? code : 'en';
   }
 
   // Мост намеренно самодостаточен и не использует общие файлы из MAIN-мира:
@@ -68,7 +74,7 @@
       }
       auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
       if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
-      if (stored && (stored[UI_LANGUAGE_KEY] === 'ru' || stored[UI_LANGUAGE_KEY] === 'en')) ui = stored[UI_LANGUAGE_KEY];
+      if (stored) ui = normalizeUiLanguage(stored[UI_LANGUAGE_KEY]);
     } catch (_) {
       // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
@@ -112,7 +118,7 @@
   }
 
   async function saveUiLanguage(value) {
-    const normalized = value === 'ru' ? 'ru' : 'en';
+    const normalized = normalizeUiLanguage(value);
     try {
       await chrome.storage.local.set({ [UI_LANGUAGE_KEY]: normalized });
     } catch (_) {}

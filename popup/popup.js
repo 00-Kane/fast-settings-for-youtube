@@ -57,7 +57,7 @@
   let menuOpen = false;
   let popupShowFlags = true;
   let popupUiLanguage = I18N.DEFAULT;
-  const uiButtons = Array.from(document.querySelectorAll('#uiSwitch .ui-switch__btn'));
+  const uiSelect = document.getElementById('uiLanguageSelect');
   const optionByCode = new Map();
 
   function sleep(ms) {
@@ -521,6 +521,7 @@
 
   function applyStaticTranslations() {
     document.documentElement.lang = popupUiLanguage;
+    document.documentElement.dir = popupUiLanguage === 'ar' ? 'rtl' : 'ltr';
     document.title = t('popup.pageTitle');
     for (const node of document.querySelectorAll('[data-i18n]')) {
       setText(node, t(node.dataset.i18n));
@@ -528,13 +529,10 @@
     for (const node of document.querySelectorAll('[data-i18n-aria]')) {
       node.setAttribute('aria-label', t(node.dataset.i18nAria));
     }
-    const uiSwitch = document.getElementById('uiSwitch');
-    if (uiSwitch) uiSwitch.setAttribute('aria-label', t('popup.ui.switchAria'));
-    for (const button of uiButtons) {
-      const code = button.dataset.uiLang;
-      button.setAttribute('aria-pressed', String(code === popupUiLanguage));
-      button.title = t(code === 'en' ? 'popup.ui.toEnglish' : 'popup.ui.toRussian');
-      button.setAttribute('aria-label', button.title);
+    if (uiSelect) {
+      uiSelect.setAttribute('aria-label', t('popup.ui.switchAria'));
+      uiSelect.title = t('popup.ui.switchAria');
+      uiSelect.value = popupUiLanguage;
     }
     if (elements.trackCount) elements.trackCount.setAttribute('aria-label', t('popup.tracks.countAria'));
     if (elements.trackList) elements.trackList.setAttribute('aria-label', t('popup.tracks.listAria'));
@@ -745,8 +743,16 @@
       selectedCode = defaultLanguage;
     }
 
-    for (const button of uiButtons) {
-      button.addEventListener('click', () => setUiLanguage(button.dataset.uiLang));
+    if (uiSelect) {
+      for (const item of I18N.UI_LANGUAGES) {
+        const option = document.createElement('option');
+        option.value = item.code;
+        option.textContent = item.label;
+        option.lang = item.code;
+        option.dir = item.code === 'ar' ? 'rtl' : 'ltr';
+        uiSelect.appendChild(option);
+      }
+      uiSelect.addEventListener('change', () => setUiLanguage(uiSelect.value));
     }
     buildLanguageControls();
     render();

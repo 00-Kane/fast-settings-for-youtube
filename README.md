@@ -4,7 +4,7 @@
 
 A Chrome / Yandex Browser extension (Chromium, Manifest V3) that adds an audio button to YouTube. One click turns on a translation into your preferred language; clicking the red button again returns the original audio.
 
-Next to the button is an arrow that opens **only the audio tracks this video really offers**. The original track is pinned at the top; every other track sits below it, written in its native language. English is the default interface language, with a visible switch to Russian.
+Next to the button is an arrow that opens **only the audio tracks this video really offers**. The original track is pinned at the top; every other track sits below it, written in its native language. The interface defaults to English, with seven languages available in Settings.
 
 ![Live YouTube player with the Audio Switch accordion open: original track on top, native language names and neutral gray code badges](docs/player-youtube.png)
 
@@ -16,15 +16,15 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 - **Real tracks only.** The accordion lists exactly what the video offers, with the original track first. Click any row to switch to it directly.
 - **Native names, two marker styles.** Language names stay in their own script. Show colorful country flags or turn on **Gray code badges** to replace them with minimal neutral markers.
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
-- **English / Русский interface.** English is the default. The gear → third settings card shows **English | Русский**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
+- **Seven interface languages.** English is the default. The gear → third settings card opens an accordion with **English, Русский, Español, Français, Deutsch, 简体中文 and العربية**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
 
-![Audio Switch settings: Autoplay translation, Colorful language flags, and Interface language with English and Русский buttons](docs/player-settings.jpg)
+![Audio Switch settings with the interface-language accordion expanded: English, Русский, Español, Français, Deutsch, 简体中文 and العربية](docs/player-settings.jpg)
 
-*Settings: autoplay, colorful flags or neutral gray code badges, and interface language English | Русский.*
+*Settings: autoplay, colorful flags or neutral gray code badges, and the seven-language interface accordion.*
 
 ## Install
 
-1. Download [youtube-audio-switch-v1.0.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.0/youtube-audio-switch-v1.0.0.zip) and extract it.
+1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the `youtube-audio-switch` folder that contains `manifest.json`.
 3. Pin **Audio Switch** to the toolbar and refresh any open YouTube tabs.
 
@@ -53,8 +53,8 @@ If you cloned this repository, load the repository root as the unpacked extensio
 npm install
 npx playwright-core install chromium
 npm test               # 21 unit checks
-npm run test:e2e       # 429 Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/youtube-audio-switch-v1.0.0.zip
+npm run test:e2e       # 519 Chromium checks; screenshots go to tests/artifacts
+npm run build          # dist/youtube-audio-switch-v1.0.1.zip
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.

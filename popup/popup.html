@@ -16,9 +16,11 @@
           <h1 class="wordmark">Audio Switch<span>.</span></h1>
         </div>
       </div>
-      <div class="ui-switch" id="uiSwitch" role="group" aria-label="Interface language">
-        <button class="ui-switch__btn" type="button" data-ui-lang="en" aria-pressed="true" title="Switch interface to English">EN</button>
-        <button class="ui-switch__btn" type="button" data-ui-lang="ru" aria-pressed="false" title="Switch interface to Русский">RU</button>
+      <div class="ui-language">
+        <select class="ui-language__select" id="uiLanguageSelect" aria-label="Interface language" title="Interface language"></select>
+        <svg class="ui-language__chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+          <path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
     </header>
     <div class="ruler" aria-hidden="true"></div>

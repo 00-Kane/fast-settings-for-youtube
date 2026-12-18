@@ -105,6 +105,9 @@
   let panelAutoState = null;
   let panelFlagsInput = null;
   let panelFlagsState = null;
+  let panelUiTrigger = null;
+  let panelUiMenu = null;
+  let panelUiMenuOpen = false;
 
   let toastEl = null;
   let toastTimer = 0;
@@ -411,6 +414,8 @@
       toastEl.setAttribute('role', 'status');
       toastEl.setAttribute('aria-live', 'polite');
     }
+    toastEl.lang = uiLanguage;
+    toastEl.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
     if (toastEl.parentElement !== player) player.appendChild(toastEl);
     toastEl.textContent = text;
     clearTimeout(toastTimer);
@@ -768,30 +773,109 @@
     body.appendChild(flagsRow);
     body.appendChild(flagsState);
 
-    // Interface language: English stays the default, Russian is always visible
-    // as an explicit choice here. Language names in the lists are unaffected.
+    // Interface language accordion: collapsed by default, seven native names.
     const uiRow = createEl('div', 'yas-setting yas-setting--interface');
-    const uiCopy = createEl('div', 'yas-setting__copy');
-    uiCopy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.interface.title')));
-    uiCopy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.interface.sub')));
-    uiRow.appendChild(uiCopy);
+    const trigger = createEl('button', 'yas-ui-picker__trigger');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', t('page.settings.interface.aria'));
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', String(panelUiMenuOpen));
+    const uiCopy = createEl('span', 'yas-setting__copy');
+    uiCopy.appendChild(createEl('span', 'yas-setting__title', t('page.settings.interface.title')));
+    uiCopy.appendChild(createEl('span', 'yas-setting__sub', t('page.settings.interface.sub')));
+    trigger.appendChild(uiCopy);
+    const currentUi = I18N.UI_LANGUAGES.find((item) => item.code === uiLanguage) || I18N.UI_LANGUAGES[0];
+    const currentLabel = createEl('span', 'yas-ui-picker__current');
+    currentLabel.appendChild(createEl('span', 'yas-ui-picker__value', currentUi.label));
+    const chevron = createUiIcon('chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    currentLabel.appendChild(chevron);
+    trigger.appendChild(currentLabel);
+    uiRow.appendChild(trigger);
 
-    const uiGroup = createEl('div', 'yas-ui-lang');
-    uiGroup.setAttribute('role', 'group');
-    uiGroup.setAttribute('aria-label', t('page.settings.interface.aria'));
-    const makeUiButton = (code, label, titleKey) => {
-      const button = createEl('button', 'yas-ui-lang__btn', label);
-      button.type = 'button';
-      button.dataset.uiLang = code;
-      button.title = t(titleKey);
-      button.setAttribute('aria-label', button.title);
-      button.setAttribute('aria-pressed', String(uiLanguage === code));
-      button.addEventListener('click', () => handleUiLanguageChange(code));
-      return button;
+    const menu = createEl('div', 'yas-ui-picker__menu');
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-label', t('page.settings.interface.aria'));
+    menu.hidden = !panelUiMenuOpen;
+    const options = [];
+    for (const item of I18N.UI_LANGUAGES) {
+      const option = createEl('button', 'yas-ui-picker__option');
+      option.type = 'button';
+      option.dataset.uiLang = item.code;
+      option.lang = item.code;
+      option.dir = item.code === 'ar' ? 'rtl' : 'ltr';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', String(item.code === uiLanguage));
+      option.appendChild(createEl('span', 'yas-ui-picker__name', item.label));
+      if (item.code === uiLanguage) {
+        const checkWrap = createEl('span', 'yas-ui-picker__check');
+        const check = createUiIcon('check');
+        check.setAttribute('aria-hidden', 'true');
+        checkWrap.appendChild(check);
+        option.appendChild(checkWrap);
+      }
+      option.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        panelUiMenuOpen = false;
+        handleUiLanguageChange(item.code);
+      });
+      options.push(option);
+      menu.appendChild(option);
+    }
+    uiRow.appendChild(menu);
+    panelUiTrigger = trigger;
+    panelUiMenu = menu;
+
+    const focusOption = (option) => {
+      if (option && typeof option.focus === 'function') option.focus({ preventScroll: true });
     };
-    uiGroup.appendChild(makeUiButton('en', 'English', 'page.ui.switchToEnglish'));
-    uiGroup.appendChild(makeUiButton('ru', 'Русский', 'page.ui.switchToRussian'));
-    uiRow.appendChild(uiGroup);
+    const setUiMenuOpen = (open) => {
+      panelUiMenuOpen = Boolean(open);
+      menu.hidden = !panelUiMenuOpen;
+      trigger.setAttribute('aria-expanded', String(panelUiMenuOpen));
+      if (panelUiMenuOpen) {
+        focusOption(options.find((option) => option.dataset.uiLang === uiLanguage) || options[0]);
+      }
+    };
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setUiMenuOpen(!panelUiMenuOpen);
+    });
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        event.stopPropagation();
+        setUiMenuOpen(true);
+      }
+    });
+    menu.addEventListener('keydown', (event) => {
+      const index = options.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setUiMenuOpen(false);
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === 'Tab') {
+        panelUiMenuOpen = false;
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      let next = -1;
+      if (event.key === 'ArrowDown') next = index < 0 ? 0 : (index + 1) % options.length;
+      else if (event.key === 'ArrowUp') next = index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = options.length - 1;
+      if (next >= 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        focusOption(options[next]);
+      }
+    });
     body.appendChild(uiRow);
     return body;
   }
@@ -803,6 +887,11 @@
     panelAutoState = null;
     panelFlagsInput = null;
     panelFlagsState = null;
+    panelUiTrigger = null;
+    panelUiMenu = null;
+    panelUiMenuOpen = false;
+    panelEl.lang = uiLanguage;
+    panelEl.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
     renderedPanelSig = panelView === 'languages' ? statePanelSignature(lastState) : '';
     const head = createPanelHead();
     const body = panelView === 'settings' ? createSettingsBody() : createLanguagesBody();
@@ -828,7 +917,14 @@
         event.stopPropagation();
         if (event.key === 'Escape') {
           event.preventDefault();
-          closePanel(true);
+          if (panelUiMenuOpen && panelUiMenu && panelUiTrigger) {
+            panelUiMenuOpen = false;
+            panelUiMenu.hidden = true;
+            panelUiTrigger.setAttribute('aria-expanded', 'false');
+            panelUiTrigger.focus({ preventScroll: true });
+          } else {
+            closePanel(true);
+          }
         }
       });
       panelEl.addEventListener('keyup', stopEvents);
@@ -1014,7 +1110,7 @@
     renderControls();
     if (panelOpen) {
       renderPanel();
-      focusPanelElement('.yas-ui-lang__btn[aria-pressed="true"]');
+      focusPanelElement('.yas-ui-picker__trigger');
     }
   }
 
