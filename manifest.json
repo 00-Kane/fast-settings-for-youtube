@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Audio Switch — translated audio tracks",
+  "name": "Audio Switch — translated audio tracks for YouTube™",
   "short_name": "Audio Switch",
   "version": "1.0.1",
   "description": "Toggle YouTube's translated audio tracks with one button. Pick from languages this video offers and choose autoplay for new tabs.",

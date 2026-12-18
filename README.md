@@ -1,4 +1,4 @@
-# YouTube Audio Switch
+# Audio Switch — translated audio tracks for YouTube™
 
 **English** · [Русский](README.ru.md)
 
@@ -39,6 +39,8 @@ If you cloned this repository, load the repository root as the unpacked extensio
 3. Click the arrow to open **Audio tracks**. The original is tagged **Original** and appears first; below it are all other tracks the player returned. Click a row to switch. Click the gear to change autoplay, flag style or interface language. Settings are optional.
 ## Privacy and permissions
 
+Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.ru.md)).
+
 - `storage` keeps four preferences locally: `preferredLanguage`, `autoEnable`, `showFlags` and `uiLanguage`. Nothing is sent anywhere.
 - `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and switch audio on the YouTube player.
 - No accounts, analytics, remote code or extension-initiated network requests. Flags are bundled and work offline. The extension is independent of YouTube and not affiliated with Google.
@@ -57,8 +59,11 @@ npx playwright-core install chromium
 npm test               # 21 unit checks
 npm run test:e2e       # 519 Chromium checks; screenshots go to tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.0.1.zip
+npm run build:store    # dist/youtube-audio-switch-v1.0.1-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.
 
 Flag icons: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Audio Switch is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.

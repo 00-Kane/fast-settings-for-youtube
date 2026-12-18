@@ -1,6 +1,6 @@
 [English](README.md) · **Русский**
 
-# YouTube Audio Switch
+# Audio Switch — translated audio tracks for YouTube™
 
 Расширение для Chrome и Яндекс Браузера (Chromium, Manifest V3), которое добавляет кнопку выбора звука в плеер YouTube. Один клик включает перевод на выбранный язык, повторный клик по красной кнопке возвращает оригинальную дорожку.
 
@@ -39,6 +39,8 @@
 3. Нажмите стрелку, чтобы открыть **Звуковые дорожки** / **Audio tracks**. Оригинал помечен **Оригинал** / **Original** и стоит первым, ниже перечислены остальные дорожки. Клик по строке сразу включает выбранный язык. Шестерёнка открывает настройки: автозапуск перевода, цветные флаги или серые плашки, язык интерфейса. Для обычного использования настройки не обязательны.
 ## Приватность и разрешения
 
+Полная [политика конфиденциальности](PRIVACY.ru.md) (есть также [английская версия](PRIVACY.md)).
+
 - `storage` хранит локально четыре настройки: `preferredLanguage`, `autoEnable`, `showFlags` и `uiLanguage`. Они никуда не передаются.
 - `https://www.youtube.com/*` и `https://youtube.com/*` нужны, чтобы рисовать кнопки, читать доступные дорожки и переключать звук в плеере YouTube.
 - Нет аккаунтов, аналитики, удалённого кода и сетевых запросов со стороны расширения. Флаги встроены и работают офлайн. Расширение не связано с YouTube и Google.
@@ -57,8 +59,11 @@ npx playwright-core install chromium
 npm test               # 21 unit-проверка
 npm run test:e2e       # 519 проверок в Chromium; скриншоты — в tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.0.1.zip
+npm run build:store    # dist/youtube-audio-switch-v1.0.1-store.zip, manifest.json в корне ZIP
 ```
 
 Если браузер Playwright не установлен, укажите путь к Chromium в `YT_AUDIO_TEST_EXECUTABLE`. Unit-тесты проверяют данные языков и словари; E2E проверяет сценарии расширения на локальном макете YouTube. `dist/` — локальная папка сборки, в git она не попадает.
 
 Флаги: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT — см. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Audio Switch — независимый продукт, не связанный с Google LLC и YouTube, не одобренный ими и не спонсируемый ими.

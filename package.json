@@ -7,6 +7,7 @@
     "test": "node --test tests/core.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "build:store": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-store.ps1",
     "icons": "python scripts/make_icons.py",
     "flags": "node scripts/build_flags.mjs"
   },
