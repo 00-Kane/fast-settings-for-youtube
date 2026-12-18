@@ -753,6 +753,15 @@ async function main() {
     eq(idleReply.state.reason, 'not-watch', 'причина — это не страница просмотра');
     eq(idleReply.state.videoId, '', 'старый videoId не остался в состоянии');
 
+    popup = await openPopup(context, extensionId, targetTab, popupErrors);
+    await popup.waitForFunction(() => document.querySelector('#statusTitle')?.textContent === 'Откройте ролик', null, { timeout: 6000 });
+    const idleView = await popupInfo(popup);
+    eq(idleView.cardStatus, 'idle', 'popup вне страницы видео показывает состояние ожидания');
+    includes(idleView.text, 'автовоспроизведения', 'подсказка вне видео называет новое место кнопки');
+    ok(idleView.bodyHeight <= 600, `высота popup в состоянии ожидания помещается в лимит Chrome (${idleView.bodyHeight}px ≤ 600px)`);
+    await popup.close();
+    popup = null;
+    ok(popupErrors.length === 0, `popup во всех состояниях отработал без ошибок в консоли${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
     ok(pageErrors.length === 0, `основная вкладка YouTube-макета отработала без ошибок в консоли${pageErrors.length ? ': ' + pageErrors.join(' | ') : ''}`);
     ok(newTabErrors.length === 0, `новые вкладки YouTube-макета отработали без ошибок в консоли${newTabErrors.length ? ': ' + newTabErrors.join(' | ') : ''}`);
     console.log(`\nГОТОВО: ${passed} проверок пройдено.`);
