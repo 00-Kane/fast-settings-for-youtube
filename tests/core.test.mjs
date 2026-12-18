@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const LANGS = require('../shared/languages.js');
 const CORE = require('../shared/core.js');
+const I18N = require('../shared/i18n.js');
 
 const track = (id, name, extra = {}) => ({
   id,
@@ -92,6 +93,46 @@ test('getLanguageInfo: native and English names with region, regional flags', ()
   assert.equal(traditional.name, 'Chinese (Traditional)');
   assert.equal(traditional.nativeName, '繁體中文');
   assert.equal(traditional.flag, 'tw');
+});
+
+test('getDisplayName: interface-language names for sentences, with English and Russian coverage', () => {
+  assert.equal(LANGS.getDisplayName('ru', 'en'), 'Russian');
+  assert.equal(LANGS.getDisplayName('de', 'en'), 'German');
+  assert.equal(LANGS.getDisplayName('ru', 'ru'), 'Русский');
+  assert.equal(LANGS.getDisplayName('de', 'ru'), 'Немецкий');
+  assert.equal(LANGS.getDisplayName('zh-hans', 'ru'), 'Китайский (упрощённый)');
+  assert.equal(LANGS.getDisplayName('zh-hant', 'ru'), 'Китайский (традиционный)');
+  assert.ok(LANGS.getDisplayName('uk', 'ru').length > 2);
+  // Native picker labels themselves are never translated by this helper.
+  assert.equal(LANGS.getLanguageInfo('de').nativeName, 'Deutsch');
+});
+
+test('i18n: English is the default, Russian covers the same keys and placeholders', () => {
+  assert.equal(I18N.DEFAULT, 'en');
+  assert.deepEqual([...I18N.SUPPORTED], ['en', 'ru']);
+  assert.equal(I18N.normalize(undefined), 'en');
+  assert.equal(I18N.normalize('de'), 'en');
+  assert.equal(I18N.normalize('ru-RU'), 'ru');
+  const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
+  const ruKeys = Object.keys(I18N.DICTIONARIES.ru).sort();
+  assert.deepEqual(ruKeys, enKeys);
+  for (const key of enKeys) {
+    const enText = I18N.DICTIONARIES.en[key];
+    const ruText = I18N.DICTIONARIES.ru[key];
+    assert.ok(enText.length > 0, key);
+    assert.ok(ruText.length > 0, key);
+    const enSlots = [...enText.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+    const ruSlots = [...ruText.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+    assert.deepEqual(ruSlots, enSlots, key);
+  }
+  assert.equal(I18N.translate('en', 'page.panel.title.languages'), 'Audio tracks');
+  assert.equal(I18N.translate('ru', 'page.panel.title.languages'), 'Звуковые дорожки');
+  assert.equal(I18N.translate('ru', 'page.panel.title.settings'), 'Настройки');
+  assert.equal(I18N.translate('ru', 'page.tooltip.available', { name: 'русский' }), 'Включить перевод — русский');
+  assert.equal(I18N.translate('en', 'popup.active.title'), 'Translation is on');
+  assert.equal(I18N.translate('ru', 'popup.active.title'), 'Перевод включён');
+  assert.equal(I18N.translate('unknown', 'popup.active.title'), 'Translation is on');
+  assert.equal(I18N.translate('ru', 'missing.key'), 'missing.key');
 });
 
 test('normalizeTrackIdToCode: вытаскивает язык из id дорожек YouTube', () => {

@@ -3,9 +3,11 @@
 
   const LANGS = globalThis.YASLanguages;
   const FLAGS = globalThis.YASFlags || {};
-  if (!LANGS) return;
+  const I18N = globalThis.YASI18n;
+  if (!LANGS || !I18N) return;
 
   const STORAGE_KEY = 'preferredLanguage';
+  const UI_LANGUAGE_KEY = 'uiLanguage';
   const POLL_INTERVAL_MS = 650;
   const PENDING_TIMEOUT_MS = 2600;
 
@@ -54,6 +56,8 @@
   let lastEmptyKey = '';
   let menuOpen = false;
   let popupShowFlags = true;
+  let popupUiLanguage = I18N.DEFAULT;
+  const uiButtons = Array.from(document.querySelectorAll('#uiSwitch .ui-switch__btn'));
   const optionByCode = new Map();
 
   function sleep(ms) {
@@ -62,6 +66,14 @@
 
   function setText(node, text) {
     if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  function t(key, params) {
+    return I18N.translate(popupUiLanguage, key, params);
+  }
+
+  function languageDisplayName(code) {
+    return LANGS.getDisplayName(code, popupUiLanguage);
   }
 
   function normalize(value) {
@@ -186,14 +198,16 @@
     }
   }
 
-  function createGroup(labelText) {
+  function createGroup(labelKey) {
     const group = document.createElement('div');
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', labelText);
+    group.dataset.i18nAria = labelKey;
+    group.setAttribute('aria-label', t(labelKey));
     const label = document.createElement('div');
     label.className = 'language-menu__label';
     label.setAttribute('aria-hidden', 'true');
-    label.textContent = labelText;
+    label.dataset.i18n = labelKey;
+    label.textContent = t(labelKey);
     group.appendChild(label);
     return group;
   }
@@ -201,8 +215,8 @@
   function buildLanguageControls() {
     optionByCode.clear();
     elements.languageMenu.replaceChildren();
-    const popularGroup = createGroup('Popular');
-    otherGroup = createGroup('More languages');
+    const popularGroup = createGroup('popup.menu.popular');
+    otherGroup = createGroup('popup.menu.more');
 
     for (const language of LANGS.LANGUAGES) {
       const option = createOption(language);
@@ -253,20 +267,20 @@
     });
   }
 
-  /* ── Status views (English UI, native language names in track rows) ── */
+  /* ── Status views (localized interface, native language names in rows) ── */
 
   function previewLoadingView(code) {
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'loading',
-      chip: 'checking',
+      chip: t('popup.loading.chip'),
       code: meta.short,
-      title: 'Checking audio tracks…',
-      text: `Looking for a ${meta.name} translation among this video's audio tracks.`,
+      title: t('popup.loading.title'),
+      text: t('popup.loading.text', { name: languageDisplayName(code) }),
       preview: 'loading',
-      note: 'checking',
+      note: t('popup.note.checking'),
       tracks: [],
-      emptyText: 'Waiting for the player to return its audio tracks…',
+      emptyText: t('popup.empty.waiting'),
     };
   }
 
@@ -274,14 +288,14 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'idle',
-      chip: 'waiting',
+      chip: t('popup.idle.chip'),
       code: meta.short,
-      title: 'Open a video',
-      text: 'Open a video on YouTube. The translation button will appear in the player, just left of Autoplay.',
+      title: t('popup.idle.title'),
+      text: t('popup.idle.text'),
       preview: 'idle',
-      note: 'waiting for a video',
+      note: t('popup.idle.note'),
       tracks: [],
-      emptyText: 'Audio tracks will appear here when you open a video on YouTube.',
+      emptyText: t('popup.idle.empty'),
     };
   }
 
@@ -289,14 +303,14 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'error',
-      chip: 'refresh needed',
+      chip: t('popup.refresh.chip'),
       code: meta.short,
-      title: 'Refresh this tab',
-      text: 'The extension connects to the player after you reload the YouTube page. Your language is saved — the button will appear right away.',
+      title: t('popup.refresh.title'),
+      text: t('popup.refresh.text'),
       preview: 'idle',
-      note: 'after reload',
+      note: t('popup.refresh.note'),
       tracks: [],
-      emptyText: 'Reload the YouTube page to see this video\'s audio tracks here.',
+      emptyText: t('popup.refresh.empty'),
     };
   }
 
@@ -304,20 +318,20 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'loading',
-      chip: 'connecting',
+      chip: t('popup.connecting.chip'),
       code: meta.short,
-      title: 'Connecting to the player…',
-      text: 'One moment — we will check which translations this video offers.',
+      title: t('popup.connecting.title'),
+      text: t('popup.connecting.text'),
       preview: 'loading',
-      note: 'checking',
+      note: t('popup.note.checking'),
       tracks: [],
-      emptyText: 'Waiting for the player to return its audio tracks…',
+      emptyText: t('popup.empty.waiting'),
     };
   }
 
   function viewFromBridgeState(state, code, tabUrl) {
     const meta = LANGS.getLanguageInfo(code);
-    const name = state.preferredName || meta.name;
+    const name = languageDisplayName(state.preferred || code);
     const short = state.preferredShort || meta.short;
     const tracks = Array.isArray(state.tracks) ? state.tracks : [];
     const status = state.status;
@@ -326,14 +340,14 @@
       if (isShortsUrl(tabUrl)) {
         return {
           statusCard: 'idle',
-          chip: 'waiting',
+          chip: t('popup.idle.chip'),
           code: short,
-          title: 'Open a regular video',
-          text: 'Shorts are not supported yet. Open a regular YouTube video — the button will appear in the player, just left of Autoplay.',
+          title: t('popup.shorts.title'),
+          text: t('popup.shorts.text'),
           preview: 'idle',
-          note: 'waiting for a video',
+          note: t('popup.idle.note'),
           tracks: [],
-          emptyText: 'On Shorts the button does not appear yet. Open a regular YouTube video.',
+          emptyText: t('popup.shorts.empty'),
         };
       }
       return outsideView(code);
@@ -342,83 +356,83 @@
     if (status === 'loading') {
       return {
         statusCard: 'loading',
-        chip: 'checking',
+        chip: t('popup.loading.chip'),
         code: short,
-        title: 'Checking audio tracks…',
-        text: `Looking for a ${name} translation among this video's audio tracks.`,
+        title: t('popup.loading.title'),
+        text: t('popup.loading.text', { name }),
         preview: 'loading',
-        note: 'checking',
+        note: t('popup.note.checking'),
         tracks,
-        emptyText: 'Waiting for the player to return its audio tracks…',
+        emptyText: t('popup.empty.waiting'),
       };
     }
 
     if (status === 'switching') {
       return {
         statusCard: 'loading',
-        chip: 'switching',
+        chip: t('popup.switching.chip'),
         code: short,
-        title: 'Switching audio…',
-        text: `Turning on the ${name} track.`,
+        title: t('popup.switching.title'),
+        text: t('popup.switching.text', { name }),
         preview: 'loading',
-        note: 'one moment…',
+        note: t('popup.switching.note'),
         tracks,
-        emptyText: 'Waiting for the player to return its audio tracks…',
+        emptyText: t('popup.empty.waiting'),
       };
     }
 
     if (status === 'available') {
       return {
         statusCard: 'available',
-        chip: 'available',
+        chip: t('popup.available.chip'),
         code: short,
-        title: 'Translation available',
-        text: `Click the player button to hear this video in ${name}.`,
+        title: t('popup.available.title'),
+        text: t('popup.available.text', { name }),
         preview: 'available',
-        note: 'one click',
+        note: t('popup.available.note'),
         tracks,
-        emptyText: 'YouTube did not return any audio tracks.',
+        emptyText: t('popup.available.empty'),
       };
     }
 
     if (status === 'active') {
       return {
         statusCard: 'active',
-        chip: 'on air',
+        chip: t('popup.active.chip'),
         code: short,
-        title: 'Translation is on',
-        text: 'You are hearing a translated track. Click the player button again to return to the original audio.',
+        title: t('popup.active.title'),
+        text: t('popup.active.text'),
         preview: 'active',
-        note: 'playing now',
+        note: t('popup.active.note'),
         tracks,
-        emptyText: 'YouTube did not return any audio tracks.',
+        emptyText: t('popup.active.empty'),
       };
     }
 
     if (status === 'unavailable' && state.reason === 'no-track') {
       return {
         statusCard: 'unavailable',
-        chip: 'unavailable',
+        chip: t('popup.unavailable.chip'),
         code: short,
-        title: 'No translation yet',
-        text: `This video does not offer a ${name} audio track. The player button is locked.`,
+        title: t('popup.unavailable.title'),
+        text: t('popup.unavailable.text', { name }),
         preview: 'unavailable',
-        note: 'button locked',
+        note: t('popup.unavailable.note'),
         tracks,
-        emptyText: 'No audio tracks were found for this video.',
+        emptyText: t('popup.unavailable.empty'),
       };
     }
 
     return {
       statusCard: 'unavailable',
-      chip: 'no data',
+      chip: t('popup.nodata.chip'),
       code: short,
-      title: 'Audio tracks unavailable',
-      text: 'The player did not return its audio tracks. Try refreshing the page or restarting the video.',
+      title: t('popup.nodata.title'),
+      text: t('popup.nodata.text'),
       preview: 'unavailable',
-      note: 'button locked',
+      note: t('popup.nodata.note'),
       tracks,
-      emptyText: 'The player did not send any audio tracks. Try refreshing the page.',
+      emptyText: t('popup.nodata.empty'),
     };
   }
 
@@ -439,7 +453,7 @@
   }
 
   function renderTracks(tracks, emptyText) {
-    const key = JSON.stringify(tracks);
+    const key = JSON.stringify([popupUiLanguage, tracks]);
     if (key === lastTracksKey && emptyText === lastEmptyKey) return;
     lastTracksKey = key;
     lastEmptyKey = emptyText;
@@ -478,14 +492,16 @@
 
       const name = document.createElement('span');
       name.className = 'track__name';
-      name.textContent = meta.nativeName || meta.name || track.name || 'Audio track';
+      name.textContent = meta.nativeName || meta.name || track.name || t('popup.track.fallback');
       name.lang = (track.code || '').split('-')[0];
       name.title = name.textContent;
 
       item.appendChild(flagWrap);
       item.appendChild(name);
 
-      const badgeText = track.active ? 'now' : (track.target ? 'target' : (isOriginal ? 'original' : ''));
+      const badgeText = track.active
+        ? t('popup.badge.now')
+        : (track.target ? t('popup.badge.target') : (isOriginal ? t('popup.badge.original') : ''));
       if (badgeText) {
         const badge = document.createElement('span');
         badge.className = 'track__badge';
@@ -503,11 +519,43 @@
     elements.trackList.scrollTop = previousScroll;
   }
 
+  function applyStaticTranslations() {
+    document.documentElement.lang = popupUiLanguage;
+    document.title = t('popup.pageTitle');
+    for (const node of document.querySelectorAll('[data-i18n]')) {
+      setText(node, t(node.dataset.i18n));
+    }
+    for (const node of document.querySelectorAll('[data-i18n-aria]')) {
+      node.setAttribute('aria-label', t(node.dataset.i18nAria));
+    }
+    const uiSwitch = document.getElementById('uiSwitch');
+    if (uiSwitch) uiSwitch.setAttribute('aria-label', t('popup.ui.switchAria'));
+    for (const button of uiButtons) {
+      const code = button.dataset.uiLang;
+      button.setAttribute('aria-pressed', String(code === popupUiLanguage));
+      button.title = t(code === 'en' ? 'popup.ui.toEnglish' : 'popup.ui.toRussian');
+      button.setAttribute('aria-label', button.title);
+    }
+    if (elements.trackCount) elements.trackCount.setAttribute('aria-label', t('popup.tracks.countAria'));
+    if (elements.trackList) elements.trackList.setAttribute('aria-label', t('popup.tracks.listAria'));
+  }
+
+  function setUiLanguage(next) {
+    const normalized = I18N.normalize(next);
+    if (normalized === popupUiLanguage) return;
+    popupUiLanguage = normalized;
+    try {
+      chrome.storage.local.set({ [UI_LANGUAGE_KEY]: popupUiLanguage }).catch(() => {});
+    } catch (_) {}
+    render();
+  }
+
   function render() {
     const view = computeView();
     const displayCode = pendingCode || selectedCode;
     const selectDisabled = Boolean(pendingCode);
     document.documentElement.dataset.flags = popupShowFlags ? 'on' : 'off';
+    applyStaticTranslations();
     if (pendingCode && menuOpen) setMenuOpen(false, false);
     if (elements.languageButton.disabled !== selectDisabled) {
       elements.languageButton.disabled = selectDisabled;
@@ -522,7 +570,7 @@
     setText(elements.statusTitle, view.title);
     setText(elements.statusText, view.text);
     setText(elements.statusFootnote, view.note);
-    setText(elements.autoNote, displayCode === defaultLanguage ? 'browser language' : 'your choice');
+    setText(elements.autoNote, displayCode === defaultLanguage ? t('popup.autoNote.browser') : t('popup.autoNote.choice'));
 
     if (elements.buttonPreview.dataset.state !== view.preview) {
       elements.buttonPreview.dataset.state = view.preview;
@@ -689,13 +737,17 @@
     defaultLanguage = defaultFromBrowser();
 
     try {
-      const stored = await chrome.storage.local.get(STORAGE_KEY);
+      const stored = await chrome.storage.local.get([STORAGE_KEY, UI_LANGUAGE_KEY]);
       const raw = stored && stored[STORAGE_KEY];
       selectedCode = normalize(raw) || defaultLanguage;
+      popupUiLanguage = I18N.normalize(stored && stored[UI_LANGUAGE_KEY]);
     } catch (_) {
       selectedCode = defaultLanguage;
     }
 
+    for (const button of uiButtons) {
+      button.addEventListener('click', () => setUiLanguage(button.dataset.uiLang));
+    }
     buildLanguageControls();
     render();
 

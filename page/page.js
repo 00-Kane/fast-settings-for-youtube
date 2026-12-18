@@ -7,7 +7,8 @@
   const LANGS = globalThis.YASLanguages;
   const CORE = globalThis.YASCore;
   const FLAGS = globalThis.YASFlags || {};
-  if (!LANGS || !CORE) return;
+  const I18N = globalThis.YASI18n;
+  if (!LANGS || !CORE || !I18N) return;
 
   const CHANNEL = 'yt-audio-switch:v2';
   const PANEL_ID = 'yas-audio-panel';
@@ -83,6 +84,7 @@
   let preferredCode = LANGS.getDefaultLanguage(navigator.language || 'en');
   let autoEnable = false;
   let showFlags = true;
+  let uiLanguage = I18N.DEFAULT;
   let configReceived = false;
   let switching = false;
 
@@ -124,6 +126,14 @@
 
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function t(key, params) {
+    return I18N.translate(uiLanguage, key, params);
+  }
+
+  function languageDisplayName(code) {
+    return LANGS.getDisplayName(code, uiLanguage);
   }
 
   function stopEvents(event) {
@@ -179,6 +189,7 @@
       state.status || '',
       state.preferred || '',
       state.showFlags === false ? '0' : '1',
+      uiLanguage,
       state.targetTrackId || '',
       state.originalTrackId || '',
       state.activeTrackId || '',
@@ -242,29 +253,28 @@
   }
 
   function tooltipForState(state) {
-    const name = state.preferredName
-      || LANGS.getLanguageInfo(state.preferred || preferredCode).name;
-    if (state.status === 'loading') return 'Checking available translations…';
-    if (state.status === 'switching') return 'Switching audio track…';
-    if (state.status === 'active') return 'Turn off translation and return to original audio';
-    if (state.status === 'available') return `Turn on translation — ${name}`;
+    const name = languageDisplayName(state.preferred || preferredCode);
+    if (state.status === 'loading') return t('page.tooltip.loading');
+    if (state.status === 'switching') return t('page.tooltip.switching');
+    if (state.status === 'active') return t('page.tooltip.active');
+    if (state.status === 'available') return t('page.tooltip.available', { name });
     if (state.reason === 'no-data') {
-      return "Couldn't check available translations. Refresh the page.";
+      return t('page.tooltip.noData');
     }
-    return `${name} translation isn't available for this video`;
+    return t('page.tooltip.unavailable', { name });
   }
 
   function createControlGroup() {
     const group = createEl('span', 'yas-control');
     group.dataset.yasState = 'loading';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'YouTube audio translation');
+    group.setAttribute('aria-label', t('page.control.ariaLabel'));
 
     const btn = createEl('button', 'ytp-button yas-btn');
     btn.type = 'button';
     btn.dataset.yasState = 'loading';
     btn.disabled = true;
-    btn.title = 'Checking available translations…';
+    btn.title = t('page.tooltip.loading');
     btn.setAttribute('aria-label', btn.title);
 
     // Только DOM API, без строковой HTML-разметки: YouTube включает
@@ -292,11 +302,11 @@
 
     const arrow = createEl('button', 'ytp-button yas-arrow');
     arrow.type = 'button';
-    arrow.setAttribute('aria-label', 'Choose audio track and settings');
+    arrow.setAttribute('aria-label', t('page.arrow.choose'));
     arrow.setAttribute('aria-haspopup', 'dialog');
     arrow.setAttribute('aria-expanded', 'false');
     arrow.setAttribute('aria-controls', PANEL_ID);
-    arrow.title = 'Choose audio track and settings';
+    arrow.title = t('page.arrow.choose');
     arrow.appendChild(createUiIcon('chevron'));
     arrow.addEventListener('click', handleArrowClick);
     ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
@@ -370,10 +380,10 @@
     }
 
     const arrowLabel = panelOpen
-      ? 'Close audio tracks and settings'
-      : 'Choose audio track and settings';
+      ? t('page.arrow.closeLabel')
+      : t('page.arrow.choose');
     arrowBtn.setAttribute('aria-expanded', String(panelOpen));
-    arrowBtn.title = panelOpen ? 'Close audio tracks' : 'Choose audio track and settings';
+    arrowBtn.title = panelOpen ? t('page.arrow.closeTitle') : t('page.arrow.choose');
     arrowBtn.setAttribute('aria-label', arrowLabel);
   }
 
@@ -480,18 +490,18 @@
 
       if (!options.auto && getVideoIdFromUrl() === videoIdAtCall) {
         if (options.direction === 'toTranslation') {
-          showToast(`Translation on: ${LANGS.getLanguageInfo(preferredCode).name}`);
+          showToast(t('page.toast.translationOn', { name: languageDisplayName(preferredCode) }));
         } else {
           const originalLabel = baseState.originalTrackCode
-            ? LANGS.getLanguageInfo(baseState.originalTrackCode).name
-            : 'original track';
-          showToast(`Original audio restored: ${originalLabel}`);
+            ? languageDisplayName(baseState.originalTrackCode)
+            : t('page.originalTrackFallback');
+          showToast(t('page.toast.originalRestored', { name: originalLabel }));
         }
       }
     } catch (error) {
       console.warn('[Audio Switch] Could not switch the audio track:', error);
       if (!options.auto && getVideoIdFromUrl() === videoIdAtCall) {
-        showToast("Couldn't switch the audio track. Please try again.");
+        showToast(t('page.toast.switchError'));
       }
     } finally {
       switching = false;
@@ -509,7 +519,7 @@
     const player = document.querySelector('#movie_player');
     if (!player) return;
     if (isAdPlaying(player)) {
-      showToast("Audio can't be switched during an ad.");
+      showToast(t('page.toast.ad'));
       return;
     }
     if (getVideoIdFromUrl() !== state.videoId) return;
@@ -518,7 +528,7 @@
 
     if (state.status === 'active') {
       if (!lastOriginalRaw || !state.originalTrackId) {
-        showToast("Couldn't find the original audio track.");
+        showToast(t('page.toast.originalMissing'));
         return;
       }
       autoAppliedFor = key;
@@ -566,12 +576,14 @@
 
   function syncPanelSetting() {
     if (panelAutoInput) panelAutoInput.checked = autoEnable;
-    if (panelAutoState) panelAutoState.textContent = autoEnable ? 'On' : 'Off';
+    if (panelAutoState) panelAutoState.textContent = autoEnable ? t('page.on') : t('page.off');
   }
 
   function syncPanelFlagsSetting() {
     if (panelFlagsInput) panelFlagsInput.checked = showFlags;
-    if (panelFlagsState) panelFlagsState.textContent = showFlags ? 'Colorful flags' : 'Gray code badges';
+    if (panelFlagsState) {
+      panelFlagsState.textContent = showFlags ? t('page.settings.flags.on') : t('page.settings.flags.off');
+    }
   }
 
   function createPanelHead() {
@@ -580,8 +592,8 @@
     if (panelView === 'settings') {
       const back = createEl('button', 'yas-panel__back');
       back.type = 'button';
-      back.title = 'Back to audio tracks';
-      back.setAttribute('aria-label', 'Back to audio tracks');
+      back.title = t('page.panel.back');
+      back.setAttribute('aria-label', t('page.panel.back'));
       back.appendChild(createUiIcon('back'));
       back.addEventListener('click', () => {
         panelView = 'languages';
@@ -592,13 +604,13 @@
     }
 
     const heading = createEl('div', 'yas-panel__heading');
-    heading.appendChild(createEl('span', 'yas-panel__eyebrow', panelView === 'settings' ? 'Translation settings' : 'This video'));
-    heading.appendChild(createEl('strong', 'yas-panel__title', panelView === 'settings' ? 'Settings' : 'Audio tracks'));
+    heading.appendChild(createEl('span', 'yas-panel__eyebrow', panelView === 'settings' ? t('page.panel.eyebrow.settings') : t('page.panel.eyebrow.languages')));
+    heading.appendChild(createEl('strong', 'yas-panel__title', panelView === 'settings' ? t('page.panel.title.settings') : t('page.panel.title.languages')));
     head.appendChild(heading);
 
     const gear = createEl('button', 'yas-panel__gear');
     gear.type = 'button';
-    gear.title = panelView === 'settings' ? 'Back to audio tracks' : 'Translation settings';
+    gear.title = panelView === 'settings' ? t('page.panel.back') : t('page.panel.gear');
     gear.setAttribute('aria-label', gear.title);
     gear.setAttribute('aria-expanded', String(panelView === 'settings'));
     gear.appendChild(createUiIcon('gear'));
@@ -620,7 +632,7 @@
     btn.dataset.code = LANGS.normalizeCode(track.code);
     btn.dataset.trackId = track.id;
     btn.dataset.original = String(isOriginal);
-    btn.title = `Play ${meta.nativeName}`;
+    btn.title = t('page.track.playTitle', { name: meta.nativeName });
     btn.setAttribute('role', 'radio');
     btn.setAttribute('aria-checked', String(active));
 
@@ -636,7 +648,7 @@
     }
     const name = createEl('span', 'yas-lang__name', meta.nativeName);
     btn.appendChild(name);
-    if (isOriginal) btn.appendChild(createEl('span', 'yas-lang__tag', 'Original'));
+    if (isOriginal) btn.appendChild(createEl('span', 'yas-lang__tag', t('page.track.originalTag')));
 
     const check = createEl('span', 'yas-lang__check');
     check.setAttribute('aria-hidden', 'true');
@@ -655,7 +667,7 @@
       body.appendChild(createEl(
         'div',
         'yas-langs__empty',
-        loading ? 'Looking for audio tracks…' : 'No audio tracks available for this video.'
+        loading ? t('page.langs.empty.loading') : t('page.langs.empty.none')
       ));
       return body;
     }
@@ -666,7 +678,7 @@
     const groups = CORE.splitTracksOriginalFirst(tracks, state.originalTrackId || '');
     const list = createEl('div', 'yas-langs');
     list.setAttribute('role', 'radiogroup');
-    list.setAttribute('aria-label', 'Audio tracks in this video');
+    list.setAttribute('aria-label', t('page.langs.radiogroup'));
 
     for (const track of groups.original) list.appendChild(createTrackRow(track, state));
     if (groups.original.length && groups.translations.length) {
@@ -684,8 +696,8 @@
     const row = createEl('div', 'yas-setting yas-setting--autoplay');
 
     const copy = createEl('div', 'yas-setting__copy');
-    copy.appendChild(createEl('div', 'yas-setting__title', 'Autoplay translation'));
-    copy.appendChild(createEl('div', 'yas-setting__sub', 'On new tabs and videos'));
+    copy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.autoplay.title')));
+    copy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.autoplay.sub')));
     row.appendChild(copy);
 
     const switchLabel = createEl('label', 'yas-switch');
@@ -694,7 +706,7 @@
     input.className = 'yas-switch__input';
     input.checked = autoEnable;
     input.setAttribute('role', 'switch');
-    input.setAttribute('aria-label', 'Turn translation on by default in new tabs');
+    input.setAttribute('aria-label', t('page.settings.autoplay.aria'));
     const track = createEl('span', 'yas-switch__track');
     track.appendChild(createEl('span', 'yas-switch__thumb'));
     switchLabel.appendChild(input);
@@ -703,15 +715,15 @@
 
     const stateLine = createEl('div', 'yas-setting__state yas-setting__state--autoplay');
     stateLine.setAttribute('aria-live', 'polite');
-    stateLine.appendChild(document.createTextNode('Currently: '));
-    const stateValue = createEl('strong', '', autoEnable ? 'On' : 'Off');
+    stateLine.appendChild(document.createTextNode(t('page.currently')));
+    const stateValue = createEl('strong', '', autoEnable ? t('page.on') : t('page.off'));
     stateLine.appendChild(stateValue);
 
-    const languageName = LANGS.getLanguageInfo(preferredCode).name;
+    const languageName = languageDisplayName(preferredCode);
     const note = createEl(
       'p',
       'yas-panel__note',
-      `When a ${languageName} translation is available, it turns on automatically in new tabs and videos. The player button remembers your last choice; this setting does not affect the current video.`
+      t('page.settings.autoplay.note', { name: languageName })
     );
 
     input.addEventListener('change', (event) => handleAutoSettingChange(event.target.checked));
@@ -726,8 +738,8 @@
     // минималистичные серые плашки с кодом языка.
     const flagsRow = createEl('div', 'yas-setting yas-setting--flags');
     const flagsCopy = createEl('div', 'yas-setting__copy');
-    flagsCopy.appendChild(createEl('div', 'yas-setting__title', 'Colorful language flags'));
-    flagsCopy.appendChild(createEl('div', 'yas-setting__sub', 'Off: neutral gray code badges'));
+    flagsCopy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.flags.title')));
+    flagsCopy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.flags.sub')));
     flagsRow.appendChild(flagsCopy);
 
     const flagsSwitchLabel = createEl('label', 'yas-switch');
@@ -736,7 +748,7 @@
     flagsInput.className = 'yas-switch__input yas-flags__input';
     flagsInput.checked = showFlags;
     flagsInput.setAttribute('role', 'switch');
-    flagsInput.setAttribute('aria-label', 'Show colorful flags next to language names');
+    flagsInput.setAttribute('aria-label', t('page.settings.flags.aria'));
     const flagsTrack = createEl('span', 'yas-switch__track');
     flagsTrack.appendChild(createEl('span', 'yas-switch__thumb'));
     flagsSwitchLabel.appendChild(flagsInput);
@@ -745,8 +757,8 @@
 
     const flagsState = createEl('div', 'yas-setting__state yas-setting__state--flags');
     flagsState.setAttribute('aria-live', 'polite');
-    flagsState.appendChild(document.createTextNode('Currently: '));
-    const flagsValue = createEl('strong', '', showFlags ? 'Colorful flags' : 'Gray code badges');
+    flagsState.appendChild(document.createTextNode(t('page.currently')));
+    const flagsValue = createEl('strong', '', showFlags ? t('page.settings.flags.on') : t('page.settings.flags.off'));
     flagsState.appendChild(flagsValue);
 
     flagsInput.addEventListener('change', (event) => handleFlagsSettingChange(event.target.checked));
@@ -755,6 +767,32 @@
 
     body.appendChild(flagsRow);
     body.appendChild(flagsState);
+
+    // Interface language: English stays the default, Russian is always visible
+    // as an explicit choice here. Language names in the lists are unaffected.
+    const uiRow = createEl('div', 'yas-setting yas-setting--interface');
+    const uiCopy = createEl('div', 'yas-setting__copy');
+    uiCopy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.interface.title')));
+    uiCopy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.interface.sub')));
+    uiRow.appendChild(uiCopy);
+
+    const uiGroup = createEl('div', 'yas-ui-lang');
+    uiGroup.setAttribute('role', 'group');
+    uiGroup.setAttribute('aria-label', t('page.settings.interface.aria'));
+    const makeUiButton = (code, label, titleKey) => {
+      const button = createEl('button', 'yas-ui-lang__btn', label);
+      button.type = 'button';
+      button.dataset.uiLang = code;
+      button.title = t(titleKey);
+      button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-pressed', String(uiLanguage === code));
+      button.addEventListener('click', () => handleUiLanguageChange(code));
+      return button;
+    };
+    uiGroup.appendChild(makeUiButton('en', 'English', 'page.ui.switchToEnglish'));
+    uiGroup.appendChild(makeUiButton('ru', 'Русский', 'page.ui.switchToRussian'));
+    uiRow.appendChild(uiGroup);
+    body.appendChild(uiRow);
     return body;
   }
 
@@ -782,7 +820,7 @@
       panelEl = createEl('section', 'yas-panel');
       panelEl.id = PANEL_ID;
       panelEl.setAttribute('role', 'dialog');
-      panelEl.setAttribute('aria-label', 'Audio tracks and translation settings');
+      panelEl.setAttribute('aria-label', t('page.panel.dialogLabel'));
       panelEl.tabIndex = -1;
       ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'contextmenu']
         .forEach((type) => panelEl.addEventListener(type, stopEvents));
@@ -844,7 +882,7 @@
     const player = document.querySelector('#movie_player');
     if (!player) return;
     if (isAdPlaying(player)) {
-      showToast("Audio can't be switched during an ad.");
+      showToast(t('page.toast.ad'));
       return;
     }
 
@@ -965,6 +1003,19 @@
       );
     }
     syncPanelFlagsSetting();
+  }
+
+  function handleUiLanguageChange(next) {
+    const normalized = I18N.normalize(next);
+    if (normalized === uiLanguage) return;
+    uiLanguage = normalized;
+    post({ type: 'SET_UI_LANGUAGE', value: uiLanguage });
+    hideToast();
+    renderControls();
+    if (panelOpen) {
+      renderPanel();
+      focusPanelElement('.yas-ui-lang__btn[aria-pressed="true"]');
+    }
   }
 
   /* ── Чтение состояния плеера ───────────────────────────────────────── */
@@ -1166,14 +1217,17 @@
       const nextLanguage = LANGS.normalizeCode(message.lang);
       const nextAuto = Boolean(message.autoEnable);
       const nextFlags = message.showFlags !== false;
+      const nextUi = I18N.normalize(message.uiLanguage);
       const hadConfig = configReceived;
       const languageChanged = Boolean(nextLanguage) && nextLanguage !== preferredCode;
       const autoChanged = nextAuto !== autoEnable;
       const flagsChanged = nextFlags !== showFlags;
+      const uiChanged = nextUi !== uiLanguage;
 
       if (nextLanguage) preferredCode = nextLanguage;
       autoEnable = nextAuto;
       showFlags = nextFlags;
+      uiLanguage = nextUi;
       configReceived = true;
 
       // Изменение только настройки автозапуска (например, в другой вкладке)
@@ -1184,9 +1238,10 @@
       }
 
       if (panelOpen) {
-        if (languageChanged || flagsChanged) renderPanel();
+        if (languageChanged || flagsChanged || uiChanged) renderPanel();
         else syncPanelSetting();
       }
+      if (uiChanged) hideToast();
       if (!switching) refresh(true);
       return;
     }

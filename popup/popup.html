@@ -12,13 +12,13 @@
       <div class="brand">
         <img class="brand__icon" src="../icons/icon48.png" width="42" height="42" alt="">
         <div class="brand__copy">
-          <p class="eyebrow">YouTube · translated audio</p>
+          <p class="eyebrow" data-i18n="popup.brand.eyebrow">YouTube · translated audio</p>
           <h1 class="wordmark">Audio Switch<span>.</span></h1>
         </div>
       </div>
-      <div class="masthead__meta" aria-hidden="true">
-        <span class="signal-dot"></span>
-        <span>one click</span>
+      <div class="ui-switch" id="uiSwitch" role="group" aria-label="Interface language">
+        <button class="ui-switch__btn" type="button" data-ui-lang="en" aria-pressed="true" title="Switch interface to English">EN</button>
+        <button class="ui-switch__btn" type="button" data-ui-lang="ru" aria-pressed="false" title="Switch interface to Русский">RU</button>
       </div>
     </header>
     <div class="ruler" aria-hidden="true"></div>
@@ -26,7 +26,7 @@
     <section class="panel language-panel" aria-labelledby="languageLabel">
       <div class="panel__head">
         <span class="index" aria-hidden="true">01</span>
-        <label class="panel__title" id="languageLabel" for="languageButton">Preferred language</label>
+        <label class="panel__title" id="languageLabel" for="languageButton" data-i18n="popup.preferred.label">Preferred language</label>
         <span class="auto-note" id="autoNote">browser language</span>
       </div>
       <div class="select-shell" id="languagePicker">
@@ -42,21 +42,21 @@
         </svg>
         <div class="language-menu" id="languageMenu" role="listbox" aria-labelledby="languageLabel" hidden></div>
       </div>
-      <p class="panel__hint">Saved for videos that offer a translation into this language.</p>
+      <p class="panel__hint" data-i18n="popup.preferred.hint">Saved for videos that offer a translation into this language.</p>
     </section>
 
     <section class="console" id="statusCard" data-status="loading" aria-labelledby="statusTitle" aria-live="polite">
       <div class="console__top">
         <div class="console__eyebrow">
           <span class="index index--light" aria-hidden="true">02</span>
-          In this video
+          <span data-i18n="popup.console.scope">In this video</span>
         </div>
         <span class="status-chip" id="statusChip">checking</span>
       </div>
       <div class="console__main">
         <div class="readout" aria-hidden="true">
           <span class="readout__code" id="statusCode">EN</span>
-          <span class="readout__caption">language</span>
+          <span class="readout__caption" data-i18n="popup.readout.caption">language</span>
           <span class="readout__bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="console__copy">
@@ -65,7 +65,7 @@
         </div>
       </div>
       <div class="console__foot">
-        <span class="console__foot-label">Player button</span>
+        <span class="console__foot-label" data-i18n="popup.preview.label">Player button</span>
         <span class="preview-btn" id="buttonPreview" data-state="loading" aria-hidden="true">
           <span class="preview-btn__wave"><i></i><i></i><i></i><i></i></span>
           <span class="preview-btn__code" id="previewCode">EN</span>
@@ -79,11 +79,11 @@
     <section class="panel tracks-panel" aria-labelledby="tracksLabel">
       <div class="panel__head">
         <span class="index" aria-hidden="true">03</span>
-        <h2 class="panel__title" id="tracksLabel">Audio tracks</h2>
+        <h2 class="panel__title" id="tracksLabel" data-i18n="popup.tracks.title">Audio tracks</h2>
         <span class="count" id="trackCount" aria-label="Number of audio tracks">00</span>
       </div>
       <ul class="track-list" id="trackList" aria-label="Audio tracks available in this video"></ul>
-      <p class="tracks-empty" id="tracksEmpty">Audio tracks will appear here when you open a video on YouTube.</p>
+      <p class="tracks-empty" id="tracksEmpty" data-i18n="popup.tracks.emptyInitial">Audio tracks will appear here when you open a video on YouTube.</p>
     </section>
 
     <footer class="footer">
@@ -91,11 +91,12 @@
         <span class="footer__wave"><i></i><i></i><i></i><i></i></span>
         <span id="footerCode">EN</span>
       </span>
-      <p>Button sits left of Autoplay. Click it to toggle translation; the arrow opens this video's tracks and settings.</p>
+      <p data-i18n="popup.footer.tip">Button sits left of Autoplay. Click it to toggle translation; the arrow opens this video's tracks and settings.</p>
     </footer>
   </div>
   <script src="../shared/flags.js"></script>
   <script src="../shared/languages.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

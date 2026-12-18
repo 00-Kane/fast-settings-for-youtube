@@ -163,6 +163,11 @@
   }
 
   const dynamicCache = new Map();
+  const displayNameCache = new Map();
+  const RU_SPECIAL_NAMES = Object.freeze({
+    'zh-hans': 'Китайский (упрощённый)',
+    'zh-hant': 'Китайский (традиционный)',
+  });
 
   function getLanguageInfo(code) {
     const normalized = normalizeCode(code) || 'en';
@@ -227,6 +232,29 @@
     return info;
   }
 
+  /**
+   * Language name for interface sentences (not for list labels — those always
+   * use the native `nativeName`). English uses the curated catalog names;
+   * other interface locales are built through Intl.DisplayNames with an
+   * English fallback. The interface language controls this, not the browser.
+   */
+  function getDisplayName(code, locale) {
+    const normalized = normalizeCode(code) || 'en';
+    const ui = normalizeCode(locale).split('-')[0] || 'en';
+    const info = getLanguageInfo(normalized);
+    if (ui === 'en') return info.name;
+    if (ui === 'ru' && RU_SPECIAL_NAMES[normalized]) return RU_SPECIAL_NAMES[normalized];
+    const key = `${ui}|${normalized}`;
+    if (displayNameCache.has(key)) return displayNameCache.get(key);
+    let value = '';
+    try {
+      value = new Intl.DisplayNames([ui], { type: 'language', fallback: 'none' }).of(normalized);
+    } catch (_) {}
+    const result = value ? capitalize(value) : info.name;
+    displayNameCache.set(key, result);
+    return result;
+  }
+
   return Object.freeze({
     LANGUAGES,
     REGION_FLAGS,
@@ -234,5 +262,6 @@
     normalizeCode,
     getDefaultLanguage,
     getLanguageInfo,
+    getDisplayName,
   });
 });

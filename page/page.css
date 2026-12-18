@@ -506,6 +506,54 @@
   margin-top: 14px;
 }
 
+.yas-setting--interface {
+  margin-top: 14px;
+}
+
+.yas-ui-lang {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.yas-ui-lang__btn {
+  min-width: 55px;
+  margin: 0;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: rgba(247, 242, 229, 0.64);
+  font-family: var(--yas-font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.yas-ui-lang__btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.yas-ui-lang__btn[aria-pressed="true"] {
+  border-color: var(--yas-red);
+  background: var(--yas-red);
+  color: #fff;
+}
+
+.yas-ui-lang__btn:focus-visible {
+  box-shadow: 0 0 0 2px #1b1c17, 0 0 0 4px #fff;
+}
+
 .yas-setting__copy {
   display: flex;
   flex-direction: column;

@@ -8,11 +8,13 @@
   const LANGUAGE_KEY = 'preferredLanguage';
   const AUTO_ENABLE_KEY = 'autoEnable';
   const SHOW_FLAGS_KEY = 'showFlags';
+  const UI_LANGUAGE_KEY = 'uiLanguage';
 
   let lastState = null;
   let preferredLanguage = null;
   let autoEnable = false;
   let showFlags = true;
+  let uiLanguage = 'en';
   let configRequest = 0;
 
   function normalizeCode(value) {
@@ -56,8 +58,9 @@
     let language = browserLanguage();
     let auto = false;
     let flags = true;
+    let ui = 'en';
     try {
-      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY]);
+      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY]);
       const languageValue = stored && stored[LANGUAGE_KEY];
       if (typeof languageValue === 'string') {
         const normalized = normalizeCode(languageValue);
@@ -65,10 +68,11 @@
       }
       auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
       if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
+      if (stored && (stored[UI_LANGUAGE_KEY] === 'ru' || stored[UI_LANGUAGE_KEY] === 'en')) ui = stored[UI_LANGUAGE_KEY];
     } catch (_) {
       // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
-    return { language, autoEnable: auto, showFlags: flags };
+    return { language, autoEnable: auto, showFlags: flags, uiLanguage: ui };
   }
 
   async function sendConfig() {
@@ -78,10 +82,12 @@
     preferredLanguage = config.language;
     autoEnable = config.autoEnable;
     showFlags = config.showFlags;
+    uiLanguage = config.uiLanguage;
     postToPage('CONFIG', {
       lang: config.language,
       autoEnable: config.autoEnable,
       showFlags: config.showFlags,
+      uiLanguage: config.uiLanguage,
     });
   }
 
@@ -102,6 +108,13 @@
   async function saveShowFlags(value) {
     try {
       await chrome.storage.local.set({ [SHOW_FLAGS_KEY]: Boolean(value) });
+    } catch (_) {}
+  }
+
+  async function saveUiLanguage(value) {
+    const normalized = value === 'ru' ? 'ru' : 'en';
+    try {
+      await chrome.storage.local.set({ [UI_LANGUAGE_KEY]: normalized });
     } catch (_) {}
   }
 
@@ -170,6 +183,10 @@
     }
     if (message.type === 'SET_SHOW_FLAGS') {
       saveShowFlags(message.value);
+      return;
+    }
+    if (message.type === 'SET_UI_LANGUAGE') {
+      saveUiLanguage(message.value);
     }
   });
 
@@ -182,11 +199,12 @@
         preferredLanguage,
         autoEnable,
         showFlags,
+        uiLanguage,
       });
       return undefined;
     }
     if (message.type === 'YAS_GET_PREFERENCE') {
-      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags });
+      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags, uiLanguage });
       return undefined;
     }
     return undefined;
@@ -196,7 +214,8 @@
     if (areaName !== 'local') return;
     if (Object.prototype.hasOwnProperty.call(changes, LANGUAGE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)
-      || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)) {
+      || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, UI_LANGUAGE_KEY)) {
       lastState = null;
       sendConfig();
     }

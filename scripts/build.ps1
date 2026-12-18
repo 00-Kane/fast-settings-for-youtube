@@ -26,7 +26,7 @@ $appDir = Join-Path $stagingRoot 'youtube-audio-switch'
 try {
   New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 
-  $files = @('manifest.json', 'background.js', 'bridge.js', 'README.md', 'THIRD_PARTY_NOTICES.md')
+  $files = @('manifest.json', 'background.js', 'bridge.js', 'README.md', 'README.ru.md', 'THIRD_PARTY_NOTICES.md')
   foreach ($file in $files) {
     $source = Join-Path $root $file
     if (-not (Test-Path -LiteralPath $source)) { throw "Missing file: $source" }

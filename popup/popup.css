@@ -48,7 +48,7 @@ select {
 .shell {
   position: relative;
   width: 380px;
-  padding: 14px 18px 9px;
+  padding: 14px 18px 6px;
   overflow: hidden;
   background:
     radial-gradient(130% 80% at 100% 0%, rgba(255, 0, 51, 0.09), transparent 52%),
@@ -149,6 +149,55 @@ select {
   text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.ui-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-top: 4px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(251, 248, 239, 0.55);
+}
+
+.ui-switch__btn {
+  min-width: 30px;
+  margin: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-cond);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.ui-switch__btn:hover {
+  color: var(--ink);
+}
+
+.ui-switch__btn[aria-pressed="true"] {
+  background: var(--signal);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(255, 0, 51, 0.3);
+}
+
+.ui-switch__btn[aria-pressed="true"]:hover {
+  color: #fff;
+}
+
+.ui-switch__btn:focus-visible {
+  outline: 2px solid var(--signal-deep);
+  outline-offset: 1px;
 }
 
 .signal-dot {
@@ -1021,7 +1070,7 @@ html[data-flags="on"] .track__code {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 6px;
   padding: 0 2px;
 }
 
