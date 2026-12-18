@@ -18,9 +18,9 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
 - **Seven interface languages.** English is the default. The gear → third settings card opens an accordion with **English, Русский, Español, Français, Deutsch, 简体中文 and العربية**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
 
-![Audio Switch settings with the interface-language accordion expanded: English, Русский, Español, Français, Deutsch, 简体中文 and العربية](docs/player-settings.jpg)
+![Audio Switch settings: Autoplay translation, Colorful language flags, and the interface-language accordion collapsed to English](docs/player-settings.jpg)
 
-*Settings: autoplay, colorful flags or neutral gray code badges, and the seven-language interface accordion.*
+*Settings: autoplay, colorful flags or neutral gray code badges, and the interface-language accordion — English by default, with six more languages inside.*
 
 ## Install
 
