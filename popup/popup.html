@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=380, initial-scale=1">
+  <title>Дубляж — язык перевода</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <img class="brand__icon" src="../icons/icon48.png" width="42" height="42" alt="">
+        <div class="brand__copy">
+          <p class="eyebrow">YouTube · звуковой перевод</p>
+          <h1 class="wordmark">Дубляж<span>.</span></h1>
+        </div>
+      </div>
+      <div class="masthead__meta" aria-hidden="true">
+        <span class="signal-dot"></span>
+        <span>один клик</span>
+      </div>
+    </header>
+    <div class="ruler" aria-hidden="true"></div>
+
+    <section class="panel language-panel" aria-labelledby="languageLabel">
+      <div class="panel__head">
+        <span class="index" aria-hidden="true">01</span>
+        <label class="panel__title" id="languageLabel" for="languageSelect">Язык перевода</label>
+        <span class="auto-note" id="autoNote">язык браузера</span>
+      </div>
+      <div class="select-shell">
+        <span class="select-code" id="selectedCode" aria-hidden="true">RU</span>
+        <select class="language-select" id="languageSelect"></select>
+        <svg class="select-chevron" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+          <path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="panel__hint">Выбор сохраняется и сразу применяется к открытому ролику.</p>
+    </section>
+
+    <section class="console" id="statusCard" data-status="loading" aria-labelledby="statusTitle" aria-live="polite">
+      <div class="console__top">
+        <div class="console__eyebrow">
+          <span class="index index--light" aria-hidden="true">02</span>
+          В этом ролике
+        </div>
+        <span class="status-chip" id="statusChip">поиск</span>
+      </div>
+      <div class="console__main">
+        <div class="readout" aria-hidden="true">
+          <span class="readout__code" id="statusCode">RU</span>
+          <span class="readout__caption">язык</span>
+          <span class="readout__bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="console__copy">
+          <h2 class="console__title" id="statusTitle">Проверяем дорожки…</h2>
+          <p class="console__text" id="statusText">Смотрим, какие переводы предлагает YouTube.</p>
+        </div>
+      </div>
+      <div class="console__foot">
+        <span class="console__foot-label">Кнопка в плеере</span>
+        <span class="preview-btn" id="buttonPreview" data-state="loading" aria-hidden="true">
+          <span class="preview-btn__wave"><i></i><i></i><i></i><i></i></span>
+          <span class="preview-btn__code" id="previewCode">RU</span>
+          <span class="preview-btn__mark" id="previewMark"></span>
+        </span>
+        <span class="console__foot-note" id="statusFootnote">проверяем</span>
+      </div>
+      <div class="console__grain" aria-hidden="true"></div>
+    </section>
+
+    <section class="panel tracks-panel" aria-labelledby="tracksLabel">
+      <div class="panel__head">
+        <span class="index" aria-hidden="true">03</span>
+        <h2 class="panel__title" id="tracksLabel">Дорожки ролика</h2>
+        <span class="count" id="trackCount" aria-label="Количество звуковых дорожек">00</span>
+      </div>
+      <ul class="track-list" id="trackList" aria-label="Звуковые дорожки этого видео"></ul>
+      <p class="tracks-empty" id="tracksEmpty">Здесь появятся звуковые дорожки, когда вы откроете видео на YouTube.</p>
+    </section>
+
+    <footer class="footer">
+      <span class="footer__key" aria-hidden="true">
+        <span class="footer__wave"><i></i><i></i><i></i><i></i></span>
+        <span id="footerCode">RU</span>
+      </span>
+      <p>Ищите кнопку на панели плеера — слева от шестерёнки. Один клик, и перевод звучит.</p>
+    </footer>
+  </div>
+  <script src="../shared/languages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

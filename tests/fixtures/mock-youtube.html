@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Один клик — и звучишь по-русски — YouTube</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0f0f0f; color: #f1f1f1; font-family: Roboto, Arial, sans-serif; }
+    body { min-height: 100vh; }
+    .mock-wrap { max-width: 1140px; margin: 0 auto; padding: 24px 32px 36px; }
+    .mock-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font: 700 19px/1 Arial, sans-serif; letter-spacing: -0.05em; color: #fff; }
+    .mock-brand__pill { display: inline-flex; align-items: center; justify-content: center; width: 86px; height: 24px; padding: 0 6px; border-radius: 7px; background: #ff0033; color: #fff; font-size: 11px; letter-spacing: 0; }
+    .mock-brand small { margin-left: 4px; color: #858585; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    #movie_player { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #0d1014; }
+    .mock-scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 11% 8%; text-align: center;
+      background:
+        radial-gradient(60% 80% at 23% 19%, rgba(255, 118, 87, 0.28), transparent 64%),
+        radial-gradient(48% 70% at 82% 76%, rgba(255, 184, 106, 0.14), transparent 70%),
+        linear-gradient(135deg, #29323c 0%, #161b21 45%, #0b0d10 100%);
+    }
+    .mock-scene::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.18; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 4px);
+      mix-blend-mode: soft-light;
+    }
+    .mock-scene::after {
+      content: ""; position: absolute; width: 52%; aspect-ratio: 1; right: -16%; top: -34%;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50%; box-shadow: 0 0 0 54px rgba(255,255,255,0.03), 0 0 0 108px rgba(255,255,255,0.025);
+    }
+    .mock-scene__kicker {
+      position: relative; z-index: 1; margin: 0 0 14px; font: 600 11px/1 "Bahnschrift", "Segoe UI", sans-serif;
+      letter-spacing: 0.22em; text-transform: uppercase; color: #ff9a80;
+    }
+    .mock-scene__title {
+      position: relative; z-index: 1; max-width: 660px; margin: 0; color: #fbf7eb;
+      font: 700 clamp(34px, 4.6vw, 58px)/1.04 Georgia, "Times New Roman", serif; letter-spacing: -0.04em; text-wrap: balance;
+    }
+    .mock-scene__sub { position: relative; z-index: 1; margin: 18px 0 0; max-width: 520px; color: rgba(246, 241, 228, 0.62); font: 400 14px/1.5 "Segoe UI", Arial, sans-serif; }
+    .mock-big-play {
+      position: absolute; z-index: 2; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center;
+      width: 68px; height: 48px; margin: -24px 0 0 -34px; border-radius: 14px; background: rgba(0, 0, 0, 0.48); opacity: 0;
+    }
+
+    .ytp-chrome-bottom {
+      position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 0; padding-top: 86px;
+      background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.52) 45%, rgba(0, 0, 0, 0.82));
+      font-family: Roboto, Arial, sans-serif;
+    }
+    .ytp-progress-bar-container { display: flex; align-items: center; height: 14px; margin: 0 4px 2px; }
+    .ytp-progress-bar { position: relative; width: 100%; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); }
+    .ytp-progress-bar__played { position: absolute; inset: 0 auto 0 0; width: 34%; border-radius: 99px; background: #ff0033; }
+    .ytp-progress-bar__played::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #ff0033; }
+    .ytp-chrome-controls { display: flex; align-items: center; height: 40px; color: #fff; }
+    .ytp-left-controls { display: flex; align-items: center; gap: 1px; }
+    .ytp-right-controls { display: flex; align-items: center; height: 40px; margin-left: auto; }
+    .ytp-right-controls .ytp-button,
+    .ytp-left-controls .ytp-button {
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px;
+      padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: #fff; cursor: pointer; opacity: 0.96;
+    }
+    .ytp-left-controls .ytp-button { width: 36px; }
+    .ytp-right-controls .ytp-button:hover,
+    .ytp-left-controls .ytp-button:hover { opacity: 1; filter: brightness(1.18); }
+    .ytp-right-controls .ytp-button svg,
+    .ytp-left-controls .ytp-button svg { display: block; width: 23px; height: 23px; }
+    .ytp-cc-label { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 20px; border: 1.5px solid currentColor; border-radius: 4px; font: 700 10px/1 Arial, sans-serif; letter-spacing: 0.03em; }
+    .ytp-time-display { margin-left: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.9); text-shadow: 0 0 3px rgba(0,0,0,.5); }
+    .ytp-spacer { flex: 1 1 auto; }
+
+    .mock-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-top: 18px; }
+    .mock-meta h1 { margin: 0 0 8px; color: #f1f1f1; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+    .mock-meta p { margin: 0; color: #aaa; font-size: 13px; line-height: 1.4; }
+    .mock-pill { flex: 0 0 auto; padding: 9px 15px; border: 1px solid #333; border-radius: 20px; color: #e7e7e7; font-size: 12px; white-space: nowrap; }
+    .mock-note { margin-top: 16px; padding: 13px 15px; border: 1px solid #2b2b2b; border-radius: 11px; background: #181818; color: #a9a9a9; font-size: 12px; line-height: 1.5; }
+    .mock-note strong { color: #ececec; font-weight: 500; }
+
+    @media (max-width: 760px) {
+      .mock-wrap { padding: 14px; }
+      .mock-meta { flex-direction: column; gap: 10px; }
+      .mock-pill { display: none; }
+      .mock-scene__sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mock-wrap">
+    <div class="mock-brand" aria-hidden="true">
+      <span class="mock-brand__pill">YouTube</span>
+      <span>Дубляж</span>
+      <small>демо-плеер · не настоящий youtube</small>
+    </div>
+
+    <div id="movie_player" class="html5-video-player" role="application" aria-label="Демо-плеер YouTube">
+      <div class="mock-scene" aria-hidden="true">
+        <p class="mock-scene__kicker">01 · звуковая дорожка</p>
+        <p class="mock-scene__title">Один клик — и звучишь по-русски</p>
+        <p class="mock-scene__sub">Демо-плеер для проверки расширения. Нажмите на светлую кнопку RU слева от шестерёнки.</p>
+      </div>
+
+      <div class="ytp-chrome-bottom">
+        <div class="ytp-progress-bar-container">
+          <div class="ytp-progress-bar" role="slider" aria-label="Время воспроизведения" aria-valuemin="0" aria-valuemax="336" aria-valuenow="12">
+            <span class="ytp-progress-bar__played"></span>
+          </div>
+        </div>
+        <div class="ytp-chrome-controls">
+          <div class="ytp-left-controls">
+            <button class="ytp-button ytp-play-button" type="button" aria-label="Воспроизвести">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>
+            <button class="ytp-button" type="button" aria-label="Следующее видео">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7-9-7Zm10 0h2v14h-2z" fill="currentColor"/></svg>
+            </button>
+            <button class="ytp-button" type="button" aria-label="Громкость">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.2 1.2a3 3 0 0 1 0 3.6m2.2-5.8a6.2 6.2 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/></svg>
+            </button>
+            <span class="ytp-time-display">0:12 / 5:36</span>
+          </div>
+          <div class="ytp-spacer"></div>
+          <div class="ytp-right-controls">
+            <button class="ytp-button ytp-subtitles-button" type="button" aria-label="Субтитры">
+              <span class="ytp-cc-label" aria-hidden="true">CC</span>
+            </button>
+            <button class="ytp-button ytp-settings-button" type="button" aria-label="Настройки">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.16a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94L2.83 13.84a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.23.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></svg>
+            </button>
+            <button class="ytp-button ytp-miniplayer-button" type="button" aria-label="Мини-плеер">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>
+            </button>
+            <button class="ytp-button ytp-size-button" type="button" aria-label="Режим театра">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+            <button class="ytp-button ytp-fullscreen-button" type="button" aria-label="Во весь экран">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5M5 5v5m14-5h-5m5 0v5M5 19h5m-5 0v-5m14 5h-5m5 0v-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-meta">
+      <div>
+        <h1>Один клик — и звучишь по-русски</h1>
+        <p>Демо-ролик · 5:36 · звуковые дорожки: 8 языков</p>
+      </div>
+      <div class="mock-pill">Проверка расширения «Дубляж»</div>
+    </div>
+    <div class="mock-note">
+      <strong>Это локальная страница для тестов.</strong>
+      Она повторяет нужные расширению элементы плеера YouTube: панель управления, методы getAvailableAudioTracks(), getAudioTrack() и setAudioTrack(). Светлая кнопка RU слева от шестерёнки — кнопка расширения. Нажмите её, чтобы включить русскую дорожку.
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DEFAULT_TRACKS = [
+        { id: 'en-US.4', name: 'English (US) original', isDefault: true, isAutoDubbed: false },
+        { id: 'ru.3', name: 'Русский', isDefault: false, isAutoDubbed: true },
+        { id: 'de.3', name: 'Deutsch', isDefault: false, isAutoDubbed: true },
+        { id: 'fr.3', name: 'Français', isDefault: false, isAutoDubbed: true },
+        { id: 'es.3', name: 'Español', isDefault: false, isAutoDubbed: true },
+        { id: 'ja.3', name: '日本語', isDefault: false, isAutoDubbed: true },
+        { id: 'ko.3', name: '한국어', isDefault: false, isAutoDubbed: true },
+        { id: 'zh-Hans.2', name: '中文（简体）', isDefault: false, isAutoDubbed: true }
+      ];
+
+      const cloneSpec = (spec) => ({
+        id: String(spec.id),
+        name: String(spec.name),
+        isDefault: Boolean(spec.isDefault),
+        isAutoDubbed: Boolean(spec.isAutoDubbed)
+      });
+
+      const player = document.getElementById('movie_player');
+      let videoId = new URLSearchParams(location.search).get('v') || 'test123';
+      let specs = [];
+      let activeId = '';
+      let trackObjects = [];
+      let availableMode = 'ok';
+      let silentlyIgnoreSwitch = false;
+      let throwOnSwitch = false;
+      let setCalls = [];
+
+      function makeObjects() {
+        return specs.map((spec) => ({
+          getLanguageInfo() { return cloneSpec(spec); }
+        }));
+      }
+
+      function rebuild(nextSpecs) {
+        specs = (nextSpecs || []).map(cloneSpec);
+        if (!specs.some((spec) => spec.id === activeId)) {
+          activeId = specs.length ? specs[0].id : '';
+        }
+        trackObjects = makeObjects();
+      }
+
+      function fireUpdated() {
+        window.dispatchEvent(new Event('yt-player-updated'));
+      }
+
+      activeId = DEFAULT_TRACKS[0].id;
+      rebuild(DEFAULT_TRACKS);
+
+      player.getAvailableAudioTracks = () => {
+        if (availableMode !== 'ok') return [];
+        return trackObjects;
+      };
+
+      player.getAudioTrack = () => {
+        if (availableMode !== 'ok') return null;
+        const spec = specs.find((item) => item.id === activeId);
+        if (!spec) return 'Default';
+        return { getLanguageInfo() { return cloneSpec(spec); } };
+      };
+
+      player.setAudioTrack = async (track) => {
+        let id = null;
+        try { id = track.getLanguageInfo().id; } catch (_) {}
+        setCalls.push(id);
+        if (throwOnSwitch) throw new Error('Mock setAudioTrack failure');
+        if (silentlyIgnoreSwitch) return;
+        activeId = id;
+        fireUpdated();
+      };
+
+      player.getVideoData = () => ({
+        video_id: videoId,
+        title: 'Один клик — и звучишь по-русски'
+      });
+      player.getPlayerState = () => 1;
+
+      window.__playerClicks = 0;
+      window.__controlClicks = 0;
+      player.addEventListener('click', () => { window.__playerClicks += 1; });
+      document.querySelectorAll('.ytp-right-controls .ytp-button').forEach((control) => {
+        control.addEventListener('click', () => { window.__controlClicks += 1; });
+      });
+
+      window.__mock = {
+        DEFAULT_TRACKS,
+        get activeId() { return activeId; },
+        get specs() { return specs.map(cloneSpec); },
+        get setCalls() { return setCalls.slice(); },
+        get videoId() { return videoId; },
+        get availableMode() { return availableMode; },
+        resetCalls() { setCalls = []; },
+        setTracks(nextSpecs) {
+          rebuild(nextSpecs);
+          fireUpdated();
+        },
+        setActive(id) {
+          if (!specs.some((spec) => spec.id === id)) return;
+          activeId = id;
+          fireUpdated();
+        },
+        setAvailableMode(mode) {
+          availableMode = String(mode);
+          fireUpdated();
+        },
+        setSilentSwitch(value) { silentlyIgnoreSwitch = Boolean(value); },
+        setThrowOnSwitch(value) { throwOnSwitch = Boolean(value); },
+        navigate(id, nextSpecs, nextActiveId) {
+          videoId = String(id);
+          history.pushState({}, '', '/watch?v=' + encodeURIComponent(videoId));
+          specs = (nextSpecs || DEFAULT_TRACKS).map(cloneSpec);
+          activeId = nextActiveId || (specs[0] ? specs[0].id : '');
+          trackObjects = makeObjects();
+          setCalls = [];
+          fireUpdated();
+          window.dispatchEvent(new Event('yt-navigate-finish'));
+        },
+        returnHome() {
+          history.pushState({}, '', '/');
+          window.dispatchEvent(new Event('yt-navigate-finish'));
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

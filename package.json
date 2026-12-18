@@ -1,0 +1,15 @@
+{
+  "name": "youtube-audio-switch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Расширение Chrome/Яндекс Браузера: кнопка быстрого включения переведённой звуковой дорожки YouTube.",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "icons": "python scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
