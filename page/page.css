@@ -1,74 +1,110 @@
-/* Кнопка живёт внутри .ytp-right-controls, поэтому её размеры и отступы
-   подогнаны под нативную панель управления YouTube. */
+/* Кнопка-переключатель живёт первой в .ytp-right-controls-left — левее
+   автовоспроизведения. Стрелка-аккордеон — отдельная соседняя кнопка.
+   Белый цвет = перевод выключен и доступен, красный #ff0033 (как логотип
+   YouTube) = перевод включён. */
 
-.ytp-right-controls > .yas-btn.ytp-button {
+.ytp-right-controls .yas-control,
+.yas-panel {
+  --yas-red: #ff0033;
+  --yas-ink: #0f0f0f;
+  --yas-paper: #f7f2e5;
+  --yas-font-ui: "Aptos", "Segoe UI", sans-serif;
+  --yas-font-cond: "Bahnschrift", "Aptos", "Segoe UI", sans-serif;
+  --yas-font-mono: "Cascadia Mono", Consolas, monospace;
+}
+
+.ytp-right-controls .yas-control {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 auto !important;
-  width: auto !important;
-  min-width: 0 !important;
   height: 100% !important;
   margin: 0 !important;
   padding: 0 4px !important;
+  vertical-align: top !important;
+  line-height: 1 !important;
+  direction: ltr !important;
+}
+
+.ytp-right-controls .yas-control *,
+.yas-panel *,
+.yas-panel *::before,
+.yas-panel *::after {
+  box-sizing: border-box;
+}
+
+.ytp-right-controls .yas-btn.ytp-button,
+.ytp-right-controls .yas-arrow.ytp-button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  height: 28px !important;
+  margin: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: #fff !important;
-  font: inherit !important;
+  background: #fff !important;
+  color: var(--yas-ink) !important;
+  font-family: var(--yas-font-cond) !important;
   line-height: 1 !important;
   letter-spacing: normal !important;
   text-transform: none !important;
-  vertical-align: top !important;
+  text-shadow: none !important;
   opacity: 1 !important;
   outline: none !important;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  -webkit-appearance: none !important;
   appearance: none !important;
-}
-
-.ytp-right-controls > .yas-btn.ytp-button:disabled {
-  cursor: default !important;
-}
-
-.yas-btn__pill {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 8px 0 7px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: rgba(18, 19, 16, 0.62);
-  color: #fff;
-  font-family: "Bahnschrift", "Aptos", "Segoe UI", sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.07em;
-  white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease,
-    opacity 180ms ease;
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    filter 150ms ease,
+    opacity 150ms ease !important;
+}
+
+.ytp-right-controls .yas-btn.ytp-button {
+  gap: 5px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  border-radius: 999px 0 0 999px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.ytp-right-controls .yas-arrow.ytp-button {
+  width: 25px !important;
+  min-width: 25px !important;
+  padding: 0 !important;
+  border-left: 1px solid rgba(15, 15, 15, 0.16) !important;
+  border-radius: 0 999px 999px 0 !important;
+}
+
+.ytp-right-controls .yas-control .yas-arrow > svg {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+  transition: transform 180ms ease;
+}
+
+.ytp-right-controls .yas-control .yas-arrow[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
 }
 
 .yas-btn__wave {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 12px;
   gap: 2px;
   width: 12px;
   height: 12px;
-  flex: 0 0 12px;
 }
 
 .yas-btn__wave i {
@@ -88,18 +124,25 @@
   display: inline-block;
   min-width: 15px;
   text-align: center;
+  letter-spacing: 0.06em;
 }
 
 .yas-btn__mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 11px;
   width: 11px;
   height: 11px;
-  flex: 0 0 11px;
 }
 
-.yas-btn__mark > svg,
+.ytp-right-controls .yas-control .yas-btn__mark > svg {
+  display: block !important;
+  width: 11px !important;
+  height: 11px !important;
+  flex: 0 0 11px !important;
+}
+
 .yas-btn__mark > .yas-btn__spinner {
   display: block;
 }
@@ -114,73 +157,429 @@
   animation: yas-spin 800ms linear infinite;
 }
 
-/* Перевод доступен, но сейчас играет другая дорожка: светлая кнопка-приглашение. */
-.yas-btn[data-yas-state="available"] .yas-btn__pill {
-  border-color: #f4efe1;
-  background: #f4efe1;
-  color: #181914;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.28);
-}
-
-.yas-btn[data-yas-state="available"]:hover .yas-btn__pill,
-.yas-btn[data-yas-state="available"]:focus-visible .yas-btn__pill {
-  background: #fffdf6;
-  border-color: #fffdf6;
+/* Переключатель выключен, но перевод доступен: белая кнопка. */
+.ytp-right-controls .yas-control[data-yas-state="available"] .yas-btn:hover:not(:disabled),
+.ytp-right-controls .yas-control[data-yas-state="available"] .yas-arrow:hover {
+  background: #f0f0f0 !important;
   transform: translateY(-1px);
 }
 
-/* Перевод уже звучит: акцентная кнопка с галочкой. */
-.yas-btn[data-yas-state="active"] .yas-btn__pill {
-  border-color: #e46f55;
-  background: #cf4527;
-  color: #fff;
-  box-shadow: 0 2px 12px rgba(207, 69, 39, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+/* Переключатель включён: тот же красный, что у логотипа YouTube. */
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn.ytp-button,
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow.ytp-button {
+  background: var(--yas-red) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 12px rgba(255, 0, 51, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
 
-.yas-btn[data-yas-state="active"]:hover .yas-btn__pill,
-.yas-btn[data-yas-state="active"]:focus-visible .yas-btn__pill {
-  background: #c13c20;
-  border-color: #d95f44;
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow.ytp-button {
+  border-left-color: rgba(255, 255, 255, 0.3) !important;
 }
 
-.yas-btn[data-yas-state="active"] .yas-btn__wave i {
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn:hover:not(:disabled),
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 16px rgba(255, 0, 51, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i {
   animation: yas-level 1000ms ease-in-out infinite;
 }
 
-.yas-btn[data-yas-state="active"] .yas-btn__wave i:nth-child(2) { animation-delay: -260ms; }
-.yas-btn[data-yas-state="active"] .yas-btn__wave i:nth-child(3) { animation-delay: -520ms; }
-.yas-btn[data-yas-state="active"] .yas-btn__wave i:nth-child(4) { animation-delay: -740ms; }
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(2) { animation-delay: -260ms; }
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(3) { animation-delay: -520ms; }
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(4) { animation-delay: -740ms; }
 
-/* Проверка списка или переключение. */
-.yas-btn[data-yas-state="loading"] .yas-btn__pill,
-.yas-btn[data-yas-state="switching"] .yas-btn__pill {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(18, 19, 16, 0.58);
-  color: rgba(255, 255, 255, 0.74);
+/* Список дорожек ещё читается или идёт переключение. */
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn.ytp-button,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn.ytp-button {
+  background: rgba(18, 19, 16, 0.62) !important;
+  color: rgba(255, 255, 255, 0.68) !important;
 }
 
-/* Перевода нет — кнопка остаётся на месте, но выглядит и работает как заблокированная. */
-.yas-btn[data-yas-state="unavailable"] .yas-btn__pill {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(18, 19, 16, 0.5);
-  color: rgba(255, 255, 255, 0.46);
-  box-shadow: none;
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-arrow.ytp-button,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-arrow.ytp-button {
+  border-left-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(18, 19, 16, 0.62) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
 }
 
-.yas-btn[data-yas-state="unavailable"]:hover .yas-btn__pill {
-  transform: none;
+/* Перевода на выбранный язык нет: переключатель заблокирован, но стрелка
+   остаётся активной — язык можно выбрать и посмотреть настройки. */
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn.ytp-button {
+  background: rgba(18, 19, 16, 0.54) !important;
+  color: rgba(255, 255, 255, 0.44) !important;
+  cursor: default !important;
 }
 
-.ytp-right-controls > .yas-btn.ytp-button:focus-visible .yas-btn__pill {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-arrow.ytp-button {
+  border-left-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(18, 19, 16, 0.54) !important;
+  color: rgba(255, 255, 255, 0.84) !important;
 }
+
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-arrow:hover,
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-arrow:hover {
+  background: rgba(18, 19, 16, 0.8) !important;
+}
+
+.ytp-right-controls .yas-btn.ytp-button:focus-visible,
+.ytp-right-controls .yas-arrow.ytp-button:focus-visible {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 2px rgba(15, 15, 15, 0.92), 0 0 0 4px #fff !important;
+}
+
+/* ── Аккордеон внутри плеера ────────────────────────────────────────── */
+
+.yas-panel {
+  position: absolute;
+  right: 12px;
+  bottom: 54px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  width: min(304px, calc(100% - 24px));
+  max-height: calc(100% - 64px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  outline: none;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 0, 51, 0.16), transparent 48%),
+    #1b1c17;
+  color: var(--yas-paper);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-family: var(--yas-font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  animation: yas-panel-in 180ms ease-out both;
+}
+
+.yas-panel__head {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 10px 11px 9px 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.yas-panel__back,
+.yas-panel__gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--yas-paper);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.yas-panel__gear {
+  margin-left: auto;
+}
+
+.yas-panel__back:hover,
+.yas-panel__gear:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.yas-panel__gear[aria-expanded="true"] {
+  border-color: var(--yas-red);
+  background: var(--yas-red);
+  color: #fff;
+}
+
+.yas-panel__back:focus-visible,
+.yas-panel__gear:focus-visible,
+.yas-lang:focus-visible {
+  box-shadow: 0 0 0 2px #1b1c17, 0 0 0 4px #fff;
+}
+
+.yas-panel__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.yas-panel__eyebrow {
+  color: rgba(247, 242, 229, 0.48);
+  font-family: var(--yas-font-cond);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.yas-panel__title {
+  overflow: hidden;
+  color: #fbf7eb;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yas-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
+  scrollbar-width: thin;
+}
+
+.yas-panel__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.yas-panel__body::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.yas-panel__body--languages {
+  padding: 0 6px 8px;
+}
+
+.yas-panel__body--settings {
+  padding: 14px 14px 13px;
+}
+
+.yas-langs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.yas-langs__label {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -6px 2px;
+  padding: 9px 12px 5px;
+  background: linear-gradient(#1b1c17 80%, rgba(27, 28, 23, 0));
+  color: rgba(247, 242, 229, 0.47);
+  font-family: var(--yas-font-cond);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.yas-lang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 35px;
+  margin: 0;
+  padding: 4px 9px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  outline: none;
+  background: transparent;
+  color: #f4efe2;
+  font-family: var(--yas-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.yas-lang:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.yas-lang[aria-checked="true"] {
+  border-color: rgba(255, 0, 51, 0.42);
+  background: rgba(255, 0, 51, 0.14);
+}
+
+.yas-lang__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 23px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(247, 242, 229, 0.84);
+  font-family: var(--yas-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.yas-lang[aria-checked="true"] .yas-lang__code {
+  background: var(--yas-red);
+  color: #fff;
+}
+
+.yas-lang__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yas-lang__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: #fff;
+}
+
+.yas-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.yas-setting__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.yas-setting__title {
+  color: #fbf7eb;
+  font-family: var(--yas-font-cond);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.yas-setting__sub {
+  color: rgba(247, 242, 229, 0.56);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.yas-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.yas-switch__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.yas-switch__track {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.yas-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f7f2e5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.yas-switch__input:checked + .yas-switch__track {
+  border-color: var(--yas-red);
+  background: var(--yas-red);
+}
+
+.yas-switch__input:checked + .yas-switch__track .yas-switch__thumb {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+.yas-switch__input:focus-visible + .yas-switch__track {
+  box-shadow: 0 0 0 2px #1b1c17, 0 0 0 4px #fff;
+}
+
+.yas-setting__state {
+  margin: 10px 2px 0;
+  color: rgba(247, 242, 229, 0.56);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.yas-setting__state strong {
+  color: #fbf7eb;
+  font-weight: 600;
+}
+
+.yas-panel__note {
+  margin: 7px 2px 0;
+  color: rgba(247, 242, 229, 0.58);
+  font-size: 11.5px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+/* ── Всплывающее подтверждение в плеере ─────────────────────────────── */
 
 .yas-toast {
   position: absolute;
   left: 12px;
   bottom: 64px;
-  z-index: 75;
+  z-index: 82;
   max-width: min(360px, calc(100% - 24px));
   box-sizing: border-box;
   padding: 9px 13px;
@@ -189,7 +588,7 @@
   background: rgba(20, 21, 18, 0.94);
   color: #f7f2e5;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
-  font-family: "Aptos", "Segoe UI", sans-serif;
+  font-family: var(--yas-font-ui);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
@@ -216,16 +615,32 @@
   50% { transform: scaleY(1.12); }
 }
 
+@keyframes yas-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .yas-btn__pill,
-  .yas-toast {
-    transition: none;
-  }
+  .ytp-right-controls .yas-btn.ytp-button,
+  .ytp-right-controls .yas-arrow.ytp-button,
   .yas-btn__wave i,
-  .yas-btn__spinner {
-    animation: none;
+  .yas-btn__spinner,
+  .yas-panel,
+  .yas-lang,
+  .yas-panel__gear,
+  .yas-panel__back,
+  .ytp-right-controls .yas-control .yas-arrow > svg,
+  .yas-switch__track,
+  .yas-switch__thumb,
+  .yas-toast {
+    animation: none !important;
+    transition: none !important;
   }
-  .yas-btn[data-yas-state="available"]:hover .yas-btn__pill {
+
+  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-btn:hover,
+  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-arrow:hover,
+  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn:hover,
+  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow:hover {
     transform: none;
   }
 }

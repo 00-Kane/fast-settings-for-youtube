@@ -123,11 +123,49 @@
     return best;
   }
 
+  /**
+   * Для кнопки перевода выбираем только переведённые дорожки: оригинал
+   * не считается переводом. Это важно для переключателя «перевод ↔ оригинал»:
+   * активная красная кнопка всегда означает, что играет именно перевод.
+   */
+  function pickTranslationTrack(tracks, targetCode) {
+    if (!Array.isArray(tracks)) return null;
+    let best = null;
+    let bestScore = -Infinity;
+    for (const track of tracks) {
+      if (!track || track.isOriginal) continue;
+      const score = scoreTrack(track, targetCode);
+      if (score > bestScore) {
+        best = track;
+        bestScore = score;
+      }
+    }
+    return best;
+  }
+
+  function pickOriginalTrack(tracks) {
+    if (!Array.isArray(tracks)) return null;
+    const flagged = tracks.find((track) => (
+      track && typeof track === 'object' && track.isOriginal && typeof track.id === 'string' && track.id
+    ));
+    if (flagged) return flagged;
+    const byName = tracks.find((track) => (
+      track && typeof track.name === 'string' && /(?:\boriginal\b|оригинал)/i.test(track.name)
+    ));
+    if (byName) return byName;
+    const byId = tracks.find((track) => (
+      track && typeof track.id === 'string' && /\.4$/.test(track.id)
+    ));
+    return byId || null;
+  }
+
   return Object.freeze({
     normalizeTrackIdToCode,
     parseLanguageCode,
     normalizeTracks,
     scoreTrack,
     pickTargetTrack,
+    pickTranslationTrack,
+    pickOriginalTrack,
   });
 });

@@ -158,3 +158,45 @@ test('scoreTrack: дорожка другого языка получает -Inf
   assert.equal(CORE.scoreTrack(original, 'ru'), -Infinity);
   assert.ok(CORE.scoreTrack(original, 'en') > 0);
 });
+
+test('pickTranslationTrack: оригинальная дорожка не считается переводом', () => {
+  const tracks = CORE.normalizeTracks([
+    track('en-US.4', 'English (US) original', { isDefault: true }),
+    track('en-GB.3', 'English (UK)', { isAutoDubbed: true }),
+    track('ru.3', 'Русский', { isAutoDubbed: true }),
+  ]);
+  assert.equal(CORE.pickTranslationTrack(tracks, 'ru').id, 'ru.3');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'en').id, 'en-GB.3');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'en-US').id, 'en-GB.3');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'fr'), null);
+});
+
+test('pickTranslationTrack: если переводов нет, возвращает null', () => {
+  const originalOnly = CORE.normalizeTracks([
+    track('ru.4', 'Русский (оригинал)', { isDefault: true }),
+  ]);
+  assert.equal(CORE.pickTranslationTrack(originalOnly, 'ru'), null);
+  assert.equal(CORE.pickTranslationTrack([], 'ru'), null);
+  assert.equal(CORE.pickTranslationTrack(null, 'ru'), null);
+});
+
+test('pickOriginalTrack: находит оригинал по флагу, названию или старому id .4', () => {
+  const flagged = CORE.normalizeTracks([
+    track('ru.3', 'Русский', { isAutoDubbed: true }),
+    track('en-US.4', 'English (US) original', { isDefault: true }),
+  ]);
+  assert.equal(CORE.pickOriginalTrack(flagged).id, 'en-US.4');
+
+  const byName = CORE.normalizeTracks([
+    track('fr.3', 'Français', { isAutoDubbed: true }),
+    track('de.3', 'Deutsch (Original)'),
+  ]);
+  assert.equal(CORE.pickOriginalTrack(byName).id, 'de.3');
+
+  const byLegacyId = CORE.normalizeTracks([
+    track('es.3', 'Español', { isAutoDubbed: true }),
+    track('en.4', 'English'),
+  ]);
+  assert.equal(CORE.pickOriginalTrack(byLegacyId).id, 'en.4');
+  assert.equal(CORE.pickOriginalTrack([]), null);
+});

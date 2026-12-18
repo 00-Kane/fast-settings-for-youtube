@@ -4,15 +4,21 @@
   if (globalThis.__YASAudioSwitchBridgeLoaded) return;
   globalThis.__YASAudioSwitchBridgeLoaded = true;
 
-  const CHANNEL = 'yt-audio-switch:v1';
-  const STORAGE_KEY = 'preferredLanguage';
+  const CHANNEL = 'yt-audio-switch:v2';
+  const LANGUAGE_KEY = 'preferredLanguage';
+  const AUTO_ENABLE_KEY = 'autoEnable';
 
   let lastState = null;
   let preferredLanguage = null;
+  let autoEnable = false;
   let configRequest = 0;
 
   function normalizeCode(value) {
     return String(value == null ? '' : value).trim().replace(/_/g, '-').toLowerCase();
+  }
+
+  function isValidCode(value) {
+    return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(value);
   }
 
   // Мост намеренно самодостаточен и не использует общие файлы из MAIN-мира:
@@ -44,26 +50,44 @@
     );
   }
 
-  async function readPreference() {
+  async function readConfig() {
+    let language = browserLanguage();
+    let auto = false;
     try {
-      const stored = await chrome.storage.local.get(STORAGE_KEY);
-      const value = stored && stored[STORAGE_KEY];
-      if (typeof value === 'string') {
-        const normalized = normalizeCode(value);
-        if (normalized) return normalized;
+      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY]);
+      const languageValue = stored && stored[LANGUAGE_KEY];
+      if (typeof languageValue === 'string') {
+        const normalized = normalizeCode(languageValue);
+        if (isValidCode(normalized)) language = normalized;
       }
+      auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
     } catch (_) {
-      // Если хранилище недоступно, расширение всё равно работает с языком браузера.
+      // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
-    return browserLanguage();
+    return { language, autoEnable: auto };
   }
 
   async function sendConfig() {
     const request = ++configRequest;
-    const language = await readPreference();
+    const config = await readConfig();
     if (request !== configRequest) return;
-    preferredLanguage = language;
-    postToPage('CONFIG', { lang: language });
+    preferredLanguage = config.language;
+    autoEnable = config.autoEnable;
+    postToPage('CONFIG', { lang: config.language, autoEnable: config.autoEnable });
+  }
+
+  async function saveLanguage(value) {
+    const language = normalizeCode(value);
+    if (!isValidCode(language)) return;
+    try {
+      await chrome.storage.local.set({ [LANGUAGE_KEY]: language });
+    } catch (_) {}
+  }
+
+  async function saveAutoEnable(value) {
+    try {
+      await chrome.storage.local.set({ [AUTO_ENABLE_KEY]: Boolean(value) });
+    } catch (_) {}
   }
 
   function sanitizeText(value, limit) {
@@ -95,12 +119,14 @@
       preferred: sanitizeText(raw.preferred, 32),
       preferredName: sanitizeText(raw.preferredName, 100),
       preferredShort: sanitizeText(raw.preferredShort, 8),
+      autoEnable: Boolean(raw.autoEnable),
       targetTrackId: raw.targetTrackId ? sanitizeText(raw.targetTrackId, 80) : null,
       activeTrackId: raw.activeTrackId ? sanitizeText(raw.activeTrackId, 80) : null,
       activeTrackName: raw.activeTrackName ? sanitizeText(raw.activeTrackName, 160) : null,
+      originalTrackId: raw.originalTrackId ? sanitizeText(raw.originalTrackId, 80) : null,
+      originalTrackName: raw.originalTrackName ? sanitizeText(raw.originalTrackName, 160) : null,
       tracks,
       videoId: sanitizeText(raw.videoId, 32),
-      title: sanitizeText(raw.title, 240),
     };
   }
 
@@ -114,6 +140,14 @@
     }
     if (message.type === 'STATE') {
       lastState = sanitizeState(message.state);
+      return;
+    }
+    if (message.type === 'SET_LANGUAGE') {
+      saveLanguage(message.lang);
+      return;
+    }
+    if (message.type === 'SET_AUTO_ENABLE') {
+      saveAutoEnable(message.value);
     }
   });
 
@@ -124,18 +158,21 @@
         ok: true,
         state: lastState,
         preferredLanguage,
+        autoEnable,
       });
       return undefined;
     }
     if (message.type === 'YAS_GET_PREFERENCE') {
-      sendResponse({ ok: true, preferredLanguage });
+      sendResponse({ ok: true, preferredLanguage, autoEnable });
       return undefined;
     }
     return undefined;
   });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === 'local' && Object.prototype.hasOwnProperty.call(changes, STORAGE_KEY)) {
+    if (areaName !== 'local') return;
+    if (Object.prototype.hasOwnProperty.call(changes, LANGUAGE_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)) {
       lastState = null;
       sendConfig();
     }

@@ -7,8 +7,8 @@
   --muted: #6f6b5e;
   --line: rgba(25, 26, 22, 0.14);
   --line-strong: rgba(25, 26, 22, 0.24);
-  --signal: #ef5434;
-  --signal-deep: #bd3a20;
+  --signal: #ff0033;
+  --signal-deep: #b2142f;
   --font-display: Georgia, "Palatino Linotype", "Times New Roman", serif;
   --font-ui: "Aptos", "Segoe UI Variable Text", "Segoe UI", sans-serif;
   --font-cond: "Bahnschrift", "Aptos Display", "Segoe UI", sans-serif;
@@ -51,7 +51,7 @@ select {
   padding: 14px 18px 9px;
   overflow: hidden;
   background:
-    radial-gradient(130% 80% at 100% 0%, rgba(239, 84, 52, 0.1), transparent 52%),
+    radial-gradient(130% 80% at 100% 0%, rgba(255, 0, 51, 0.09), transparent 52%),
     linear-gradient(155deg, #f4efe2 0%, var(--paper) 62%, #ebe3d1 100%);
 }
 
@@ -156,7 +156,7 @@ select {
   height: 6px;
   border-radius: 50%;
   background: var(--signal);
-  box-shadow: 0 0 0 3px rgba(239, 84, 52, 0.14);
+  box-shadow: 0 0 0 3px rgba(255, 0, 51, 0.14);
 }
 
 /* Линейка настройки: длинные и короткие деления, красный указатель. */
@@ -261,7 +261,7 @@ select {
 }
 
 .select-shell:focus-within {
-  box-shadow: 0 0 0 3px rgba(239, 84, 52, 0.2), 0 2px 0 rgba(25, 26, 22, 0.1);
+  box-shadow: 0 0 0 3px rgba(255, 0, 51, 0.18), 0 2px 0 rgba(25, 26, 22, 0.1);
 }
 
 .select-code {
@@ -347,7 +347,7 @@ select {
   width: 176px;
   height: 176px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 84, 52, 0.42), rgba(239, 84, 52, 0) 68%);
+  background: radial-gradient(circle, rgba(255, 0, 51, 0.36), rgba(255, 0, 51, 0) 68%);
   opacity: 0.8;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -423,8 +423,8 @@ select {
 }
 
 .console[data-status="active"] .status-chip {
-  border-color: #cf4527;
-  background: #cf4527;
+  border-color: var(--signal);
+  background: var(--signal);
   color: #fff;
 }
 
@@ -506,9 +506,9 @@ select {
 .console[data-status="available"] .readout__code { color: #f8d5c9; }
 .console[data-status="available"] .readout__bars i { background: rgba(248, 213, 201, 0.55); }
 
-.console[data-status="active"] .readout__code { color: #ff8162; }
+.console[data-status="active"] .readout__code { color: #ff6b82; }
 .console[data-status="active"] .readout__bars i {
-  background: #ff7757;
+  background: #ff5470;
   animation: popup-level 1000ms ease-in-out infinite;
 }
 .console[data-status="active"] .readout__bars i:nth-child(2) { animation-delay: -280ms; }
@@ -648,10 +648,10 @@ select {
 }
 
 .preview-btn[data-state="active"] {
-  border-color: #e46f55;
-  background: #cf4527;
+  border-color: #ff3355;
+  background: var(--signal);
   color: #fff;
-  box-shadow: 0 2px 9px rgba(207, 69, 39, 0.32);
+  box-shadow: 0 2px 9px rgba(255, 0, 51, 0.32);
 }
 
 .preview-btn[data-state="active"] .preview-btn__wave i {
@@ -765,8 +765,8 @@ select {
 }
 
 .track[data-target="true"] {
-  border-color: rgba(239, 84, 52, 0.26);
-  background: rgba(239, 84, 52, 0.08);
+  border-color: rgba(255, 0, 51, 0.28);
+  background: rgba(255, 0, 51, 0.075);
 }
 
 .track[data-active="true"] {
@@ -831,7 +831,7 @@ select {
 }
 
 .track[data-active="true"] .track__badge {
-  color: #ff9075;
+  color: #ff8fa3;
 }
 
 .tracks-empty {

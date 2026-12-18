@@ -57,6 +57,7 @@
     .ytp-chrome-controls { display: flex; align-items: center; height: 40px; color: #fff; }
     .ytp-left-controls { display: flex; align-items: center; gap: 1px; }
     .ytp-right-controls { display: flex; align-items: center; height: 40px; margin-left: auto; }
+    .ytp-right-controls-left, .ytp-right-controls-right { display: flex; align-items: center; height: 40px; }
     .ytp-right-controls .ytp-button,
     .ytp-left-controls .ytp-button {
       display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px;
@@ -67,6 +68,12 @@
     .ytp-left-controls .ytp-button:hover { opacity: 1; filter: brightness(1.18); }
     .ytp-right-controls .ytp-button svg,
     .ytp-left-controls .ytp-button svg { display: block; width: 23px; height: 23px; }
+    .ytp-autonav-toggle .ytp-autonav-toggle-button {
+      position: relative; display: block; width: 28px; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.35);
+    }
+    .ytp-autonav-toggle .ytp-autonav-toggle-button::after {
+      content: ""; position: absolute; top: -3px; left: 0; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    }
     .ytp-cc-label { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 20px; border: 1.5px solid currentColor; border-radius: 4px; font: 700 10px/1 Arial, sans-serif; letter-spacing: 0.03em; }
     .ytp-time-display { margin-left: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.9); text-shadow: 0 0 3px rgba(0,0,0,.5); }
     .ytp-spacer { flex: 1 1 auto; }
@@ -98,7 +105,7 @@
       <div class="mock-scene" aria-hidden="true">
         <p class="mock-scene__kicker">01 · звуковая дорожка</p>
         <p class="mock-scene__title">Один клик — и звучишь по-русски</p>
-        <p class="mock-scene__sub">Демо-плеер для проверки расширения. Нажмите на светлую кнопку RU слева от шестерёнки.</p>
+        <p class="mock-scene__sub">Демо-плеер для проверки расширения. Кнопка RU и стрелка — слева от автовоспроизведения.</p>
       </div>
 
       <div class="ytp-chrome-bottom">
@@ -122,21 +129,28 @@
           </div>
           <div class="ytp-spacer"></div>
           <div class="ytp-right-controls">
-            <button class="ytp-button ytp-subtitles-button" type="button" aria-label="Субтитры">
-              <span class="ytp-cc-label" aria-hidden="true">CC</span>
-            </button>
-            <button class="ytp-button ytp-settings-button" type="button" aria-label="Настройки">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.16a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94L2.83 13.84a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.23.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></svg>
-            </button>
-            <button class="ytp-button ytp-miniplayer-button" type="button" aria-label="Мини-плеер">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>
-            </button>
-            <button class="ytp-button ytp-size-button" type="button" aria-label="Режим театра">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            </button>
-            <button class="ytp-button ytp-fullscreen-button" type="button" aria-label="Во весь экран">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5M5 5v5m14-5h-5m5 0v5M5 19h5m-5 0v-5m14 5h-5m5 0v-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-            </button>
+            <div class="ytp-right-controls-left">
+              <button class="ytp-button ytp-autonav-toggle" type="button" aria-label="Автовоспроизведение включено">
+                <span class="ytp-autonav-toggle-button" aria-hidden="true"></span>
+              </button>
+              <button class="ytp-button ytp-subtitles-button" type="button" aria-label="Субтитры">
+                <span class="ytp-cc-label" aria-hidden="true">CC</span>
+              </button>
+              <button class="ytp-button ytp-settings-button" type="button" aria-label="Настройки">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.16a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94L2.83 13.84a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.23.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="ytp-right-controls-right">
+              <button class="ytp-button ytp-miniplayer-button" type="button" aria-label="Мини-плеер">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>
+              </button>
+              <button class="ytp-button ytp-size-button" type="button" aria-label="Режим театра">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+              <button class="ytp-button ytp-fullscreen-button" type="button" aria-label="Во весь экран">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5M5 5v5m14-5h-5m5 0v5M5 19h5m-5 0v-5m14 5h-5m5 0v-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -151,7 +165,7 @@
     </div>
     <div class="mock-note">
       <strong>Это локальная страница для тестов.</strong>
-      Она повторяет нужные расширению элементы плеера YouTube: панель управления, методы getAvailableAudioTracks(), getAudioTrack() и setAudioTrack(). Светлая кнопка RU слева от шестерёнки — кнопка расширения. Нажмите её, чтобы включить русскую дорожку.
+      Она повторяет нужные расширению элементы плеера YouTube: панель управления, методы getAvailableAudioTracks(), getAudioTrack() и setAudioTrack(). Кнопка RU со стрелкой слева от автовоспроизведения — расширение: клик включает перевод или возвращает оригинал, стрелка открывает выбор языка и настройки.
     </div>
   </div>
 

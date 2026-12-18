@@ -14,7 +14,7 @@ ICONS = ROOT / "icons"
 SCALE = 4
 SIZE = 512
 
-CORAL = (239, 84, 52, 255)
+CORAL = (255, 0, 51, 255)
 CREAM = (250, 245, 232, 255)
 INK = (25, 26, 22, 255)
 
