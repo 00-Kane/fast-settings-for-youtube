@@ -13,7 +13,7 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 ## Features
 
 - **One-click translation toggle.** White means off; red means a translation is playing. Click the red button to return to the original track.
-- **Playback speed on hover.** The current speed sits as a compact number immediately left of the audio switch. Hovering expands it into a wide strip with `−`, five preset segments (`1×`, `1.25×`, `1.5×`, `1.75×`, `2×`), and `+`. Use `−`/`+` for fine `0.05×` steps in the `0.25–2×` range. Hovering only reveals the strip; a click applies the speed. On a touch screen, tap the number; with a keyboard, focus it and press `Enter`, use `Tab` to reach the choices, and `Esc` to close.
+- **Playback speed at hand.** A compact `−  1×  +` widget sits immediately left of the audio switch. Click `−` or `+` directly for fine `0.05×` steps in the `0.25–2×` range — no menu opens; the hovered button enlarges under the pointer so the hit is obvious. Hover the current number to open a vertical preset menu upward (`2×` at the top, `1×` at the bottom). Preset digits are rendered at a larger menu size, and the current number grows while hovered or open. Hovering only reveals presets; a click applies the speed. On a touch screen, tap the current number; with a keyboard, focus it and press `Enter`, use `Tab` to reach the buttons, and `Esc` to close.
 - **Remembers your pace.** A speed chosen in the strip is saved locally and applied to new tabs and videos. The displayed number always follows the player, including changes made in YouTube's own speed menu. Speed can be changed even when the preferred translation is unavailable, and it never changes which audio track is playing or your other preferences.
 - **Real tracks only.** The accordion lists exactly what the video offers, with the original track first. Click any row to switch to it directly.
 - **Native names, two marker styles.** Language names stay in their own script. Show colorful country flags or turn on **Gray code badges** to replace them with minimal neutral markers.
@@ -62,7 +62,7 @@ Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.
 npm install
 npx playwright-core install chromium
 npm test               # 23 unit checks
-npm run test:e2e       # 634 Chromium checks; screenshots go to tests/artifacts
+npm run test:e2e       # 666 Chromium checks; screenshots go to tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.1.0.zip
 npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest at the ZIP root
 ```

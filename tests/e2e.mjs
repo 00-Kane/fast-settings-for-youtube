@@ -151,10 +151,14 @@ async function speedInfo(page) {
   return page.evaluate(() => {
     const root = document.querySelector('#movie_player .yas-speed');
     if (!root) return null;
+    const compact = root.querySelector('.yas-speed__compact');
     const toggle = root.querySelector('.yas-speed__toggle');
     const rail = root.querySelector('.yas-speed__rail');
     const value = root.querySelector('.yas-speed__value');
     const voice = root.parentElement.querySelector('.yas-btn');
+    const minus = root.querySelector('[data-speed-action="minus"]');
+    const plus = root.querySelector('[data-speed-action="plus"]');
+    const presetEls = Array.from(root.querySelectorAll('.yas-speed__preset'));
     const rectOf = (element) => {
       const rect = element.getBoundingClientRect();
       return {
@@ -162,11 +166,35 @@ async function speedInfo(page) {
         width: rect.width, height: rect.height,
       };
     };
+    const scaleOf = (element) => {
+      const raw = getComputedStyle(element).transform;
+      if (!raw || raw === 'none') return 1;
+      const match = raw.match(/^matrix\(([^)]+)\)$/);
+      if (!match) return 1;
+      const parts = match[1].split(',').map(Number);
+      return Math.round(Math.hypot(parts[0], parts[1]) * 1000) / 1000;
+    };
+    const buttonData = (button) => ({
+      action: button.dataset.speedAction || '',
+      value: button.dataset.speedValue || '',
+      text: button.textContent || '',
+      pressed: button.getAttribute('aria-pressed') === 'true',
+      disabled: button.disabled,
+      label: button.getAttribute('aria-label') || '',
+      title: button.title || '',
+      scale: Math.round(scaleOf(button) * 1000) / 1000,
+      fontSize: parseFloat(getComputedStyle(button).fontSize),
+      top: button.getBoundingClientRect().top,
+    });
+    const compactRect = rectOf(compact);
     const toggleRect = rectOf(toggle);
     const railRect = rectOf(rail);
     const voiceRect = rectOf(voice);
     const style = getComputedStyle(rail);
     const controlsId = toggle.getAttribute('aria-controls') || '';
+    const presetButtons = presetEls
+      .slice()
+      .sort((a, b) => Number(a.dataset.speedValue) - Number(b.dataset.speedValue));
     return {
       exists: true,
       text: value ? value.textContent : '',
@@ -183,22 +211,28 @@ async function speedInfo(page) {
       railPointerEvents: style.pointerEvents,
       railWidth: Math.round(railRect.width),
       railHeight: Math.round(railRect.height),
+      railLayoutWidth: rail.offsetWidth,
+      railLayoutHeight: rail.offsetHeight,
+      railAboveToggle: railRect.bottom < toggleRect.top,
+      railCenteredOverToggle: Math.abs((railRect.left + railRect.right) / 2 - (toggleRect.left + toggleRect.right) / 2) <= 1,
+      toggleValueFontSize: Math.round(parseFloat(getComputedStyle(value).fontSize) * 100) / 100,
+      presetFontSize: Math.round(parseFloat(getComputedStyle(presetEls[0]).fontSize) * 100) / 100,
+      railPresetOrder: presetEls.map((button) => button.textContent || ''),
+      compactOrder: Array.from(compact.children).map((child) => {
+        if (child === toggle) return 'toggle';
+        if (child === minus) return 'minus';
+        if (child === plus) return 'plus';
+        return 'other';
+      }),
+      compactRect,
       toggleRect,
       railRect,
       voiceRect,
       isFirstInGroup: root.parentElement.firstElementChild === root,
       staysAnchored: Math.abs(railRect.right - toggleRect.right) <= 1,
       extendsLeft: railRect.left < toggleRect.left - 1,
-      clearsVoice: railRect.right <= voiceRect.left + 0.5,
-      buttons: Array.from(rail.querySelectorAll('button')).map((button) => ({
-        action: button.dataset.speedAction || '',
-        value: button.dataset.speedValue || '',
-        text: button.textContent || '',
-        pressed: button.getAttribute('aria-pressed') === 'true',
-        disabled: button.disabled,
-        label: button.getAttribute('aria-label') || '',
-        title: button.title || '',
-      })),
+      clearsVoice: Math.max(railRect.right, compactRect.right) <= voiceRect.left + 0.5,
+      buttons: [minus, ...presetButtons, plus].map(buttonData),
     };
   });
 }
@@ -210,8 +244,9 @@ async function waitForSpeedOpen(page, timeout = 2500) {
     if (!root || !rail || root.dataset.open !== 'true') return false;
     const style = getComputedStyle(rail);
     const rect = rail.getBoundingClientRect();
-    return style.visibility === 'visible' && parseFloat(style.opacity) > 0.99
-      && rect.width >= 359.99 && style.pointerEvents === 'auto';
+    const valueSize = parseFloat(getComputedStyle(root.querySelector('.yas-speed__value')).fontSize);
+    return style.visibility === 'visible' && parseFloat(style.opacity) > 0.999
+      && rect.width >= 95.95 && rail.offsetWidth === 96 && style.pointerEvents === 'auto' && valueSize >= 15.99;
   }, null, { timeout });
   return speedInfo(page);
 }
@@ -222,8 +257,7 @@ async function waitForSpeedClosed(page, timeout = 2500) {
     const rail = root && root.querySelector('.yas-speed__rail');
     if (!root || !rail || root.dataset.open !== 'false') return false;
     const style = getComputedStyle(rail);
-    const rect = rail.getBoundingClientRect();
-    return style.visibility === 'hidden' && rect.width <= 55;
+    return style.visibility === 'hidden';
   }, null, { timeout });
   return speedInfo(page);
 }
@@ -1509,13 +1543,13 @@ async function main() {
     popup = null;
     ok(popupErrors.length === 0, `popup idle state also has no console errors${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
 
-    console.log('\n12. Playback speed: hover rail, preset segments, ±0.05, persistence and keyboard fallback');
+    console.log('\n12. Playback speed: compact −/number/+, vertical hover presets, ±0.05, persistence and keyboard fallback');
     await openScenario(page, worker, 'speed-hover', { lang: 'uk', auto: false });
     await waitForButtonState(page, 'unavailable');
     await page.mouse.move(520, 70);
     const initialSpeed = await speedInfo(page);
     ok(Boolean(initialSpeed && initialSpeed.exists), 'the speed control exists in the player');
-    eq(initialSpeed.text, '1×', 'the collapsed speed control shows only the current number');
+    eq(initialSpeed.text, '1×', 'the compact speed control shows the current number between minus and plus');
     eq(initialSpeed.open, false, 'the speed rail starts closed');
     eq(initialSpeed.expanded, false, 'the toggle reports its collapsed state');
     eq(initialSpeed.toggleLabel, 'Playback speed 1×. Choose a speed.', 'the compact control has a descriptive English label');
@@ -1524,19 +1558,26 @@ async function main() {
     ok(initialSpeed.railIdMatches, 'aria-controls points to the speed rail');
     eq(initialSpeed.railVisibility, 'hidden', 'the collapsed rail is not exposed to the pointer');
     eq(initialSpeed.railPointerEvents, 'none', 'a closed rail cannot receive input');
-    eq(initialSpeed.railWidth, 54, 'closed speed control takes only the compact footprint');
+    eq(initialSpeed.railLayoutWidth, 96, 'the vertical preset rail is laid out as a narrow column');
+    eq(initialSpeed.railLayoutHeight, 240, 'the closed vertical rail keeps room for five large preset rows');
+    eq(Math.round(initialSpeed.compactRect.width), 132, 'the compact − / number / + group is the only visible speed control when collapsed');
+    eq(Math.round(initialSpeed.compactRect.height), 28, 'the compact speed group fits the player control-bar height');
+    sameJson(initialSpeed.compactOrder, ['minus', 'toggle', 'plus'], 'the compact widget consists of minus, current-value trigger, and plus in that order');
+    eq(initialSpeed.toggleValueFontSize, 12, 'the current number stays compact while the control is at rest');
+    eq(initialSpeed.presetFontSize, 17, 'vertical preset numbers are larger and easier to read');
+    ok(initialSpeed.buttons.every((button) => button.scale === 1), 'minus and plus start at their normal size');
     ok(initialSpeed.isFirstInGroup, 'speed is the first control in the group, before the voice toggle');
     ok(initialSpeed.clearsVoice, 'the closed speed control sits left of the voice switch without overlapping it');
     ok(initialSpeed.modified === false, 'default speed is not marked as changed');
     sameJson(
       initialSpeed.buttons.map((button) => button.text),
       ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'],
-      'the rail contains minus, five preset segments, and plus'
+      'the logical control order is minus, five presets, and plus'
     );
     sameJson(
       initialSpeed.buttons.map((button) => button.action),
       ['minus', 'preset', 'preset', 'preset', 'preset', 'preset', 'plus'],
-      'the rail buttons are ordered minus, presets, plus'
+      'the buttons keep minus, preset, plus semantics for assistive technology'
     );
     sameJson(
       initialSpeed.buttons.filter((button) => button.action === 'preset').map((button) => button.value),
@@ -1544,6 +1585,13 @@ async function main() {
       'the five preset segments are exactly 1, 1.25, 1.5, 1.75 and 2'
     );
     sameJson(initialSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1'], 'the 1× preset is marked active while the actual speed is 1×');
+    sameJson(
+      initialSpeed.railPresetOrder,
+      ['2×', '1.75×', '1.5×', '1.25×', '1×'],
+      'the vertical menu lists presets from fastest at the top to slowest at the bottom'
+    );
+    const ascendingPresets = initialSpeed.buttons.filter((button) => button.action === 'preset');
+    ok(ascendingPresets.every((button, index) => index === 0 || ascendingPresets[index - 1].top > button.top), 'faster presets are physically above slower presets in the vertical rail');
     eq(initialSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 0.95×', 'minus announces the fine target 0.95×');
     eq(initialSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.05×', 'plus announces the fine target 1.05×');
     eq(initialSpeed.buttons.find((button) => button.action === 'preset' && button.value === '1.25').label, 'Set playback speed to 1.25×', 'each preset segment has its own accessible label');
@@ -1554,23 +1602,47 @@ async function main() {
     eq((await getStorage(worker)).playbackRate, undefined, 'no speed preference is written before the user chooses one');
     const speedCounters = await getCounters(page);
 
+    await page.locator('#movie_player .yas-speed__step--plus').hover();
+    await delay(240);
+    let hoveredStep = await speedInfo(page);
+    ok(hoveredStep.buttons.find((button) => button.action === 'plus').scale > 1.3, 'hovering plus enlarges it under the pointer');
+    ok(hoveredStep.buttons.find((button) => button.action === 'minus').scale === 1, 'the neighbouring minus stays at normal size while plus is hovered');
+    eq(hoveredStep.open, false, 'hovering plus does not expand an accordion');
+    eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while plus is hovered');
+    eq(hoveredStep.toggleValueFontSize, 12, 'the resting number stays compact while only plus is hovered');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'hovering plus never changes the actual speed');
+
+    await page.locator('#movie_player .yas-speed__step--minus').hover();
+    await delay(240);
+    hoveredStep = await speedInfo(page);
+    ok(hoveredStep.buttons.find((button) => button.action === 'minus').scale > 1.3, 'hovering minus enlarges it under the pointer');
+    ok(hoveredStep.buttons.find((button) => button.action === 'plus').scale <= 1.01, 'plus shrinks back after the pointer leaves it');
+    eq(hoveredStep.open, false, 'hovering minus does not expand an accordion');
+    eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while minus is hovered');
+    eq(hoveredStep.toggleValueFontSize, 12, 'the resting number stays compact while only minus is hovered');
+    await page.mouse.move(520, 70);
+    await delay(160);
+
     await page.locator('#movie_player .yas-speed__toggle').hover();
     let openedSpeed = await waitForSpeedOpen(page);
-    eq(openedSpeed.open, true, 'hovering the speed toggle opens the rail without a click');
+    eq(openedSpeed.open, true, 'hovering the compact current number opens the vertical rail without a click');
     eq(openedSpeed.expanded, true, 'the toggle reports its expanded state');
     eq(openedSpeed.railVisibility, 'visible', 'the opened rail is visible');
     eq(openedSpeed.railOpacity, '1', 'the opened rail is fully opaque');
     eq(openedSpeed.railPointerEvents, 'auto', 'the opened rail accepts pointer input');
-    eq(openedSpeed.railWidth, 360, 'the opened rail is the wide segmented strip');
-    eq(openedSpeed.railHeight, 34, 'the rail keeps the control-bar height');
-    ok(openedSpeed.staysAnchored, 'the rail right edge stays anchored to the compact speed control');
-    ok(openedSpeed.extendsLeft, 'the rail grows to the left, away from the voice switch');
-    ok(openedSpeed.clearsVoice, 'the wide rail does not overlap the voice switch');
+    eq(openedSpeed.railWidth, 96, 'the opened rail is a narrow vertical column');
+    eq(openedSpeed.railHeight, 240, 'the opened rail shows five large preset rows');
+    ok(openedSpeed.railAboveToggle, 'the preset rail opens upward above the number');
+    ok(openedSpeed.railCenteredOverToggle, 'the vertical rail is centered over its accordion trigger');
+    ok(openedSpeed.clearsVoice, 'the vertical rail does not overlap the voice switch');
     sameJson(openedSpeed.toggleRect, initialSpeed.toggleRect, 'the compact speed number stays under the pointer');
     sameJson(openedSpeed.voiceRect, initialSpeed.voiceRect, 'hover expansion does not shift the voice switch or other controls');
+    eq(openedSpeed.toggleValueFontSize, 16, 'the current number grows when its accordion is hovered and open');
+    eq(openedSpeed.presetFontSize, 17, 'all preset numbers are rendered at the larger menu size');
     eq(openedSpeed.text, '1×', 'opening the rail does not change the displayed speed');
     eq(openedSpeed.modified, false, 'opening the rail does not mark speed as changed');
-    sameJson(openedSpeed.buttons.map((button) => button.text), ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'], 'all seven speed choices are laid out in the opened strip');
+    sameJson(openedSpeed.buttons.map((button) => button.text), ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'], 'all seven speed actions remain available');
+    sameJson(openedSpeed.railPresetOrder, ['2×', '1.75×', '1.5×', '1.25×', '1×'], 'the opened rail presents presets vertically from fastest to slowest');
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'hover alone makes no setPlaybackRate call');
     eq((await getStorage(worker)).playbackRate, undefined, 'hover alone writes no speed preference');
     sameJson(await getCounters(page), speedCounters, 'hover expansion does not trigger the native player controls');
@@ -1584,6 +1656,8 @@ async function main() {
     eq(chosenSpeed.modified, true, 'non-default speed is marked as changed');
     eq(chosenSpeed.open, true, 'the rail remains open while the pointer stays on it after choosing');
     eq(chosenSpeed.expanded, true, 'the expanded aria state remains true after choosing');
+    eq(chosenSpeed.toggleValueFontSize, 16, 'the current number remains enlarged while the preset rail is open');
+    eq(chosenSpeed.presetFontSize, 17, 'the selected preset keeps the larger menu type');
     sameJson(chosenSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'exactly the 1.5× preset is shown as active');
     eq(chosenSpeed.toggleLabel, 'Playback speed 1.5×. Choose a speed.', 'the toggle label reflects the new actual speed');
     eq(chosenSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.45×', 'minus now targets 1.45×');
@@ -1601,22 +1675,36 @@ async function main() {
     await page.locator('#movie_player .yas-speed__step--plus').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 1.55);
     await waitForStorage(worker, { playbackRate: 1.55 });
-    let fineSpeed = await speedInfo(page);
+    let fineSpeed = await waitForSpeedClosed(page);
+    await delay(180);
+    fineSpeed = await speedInfo(page);
+    eq(fineSpeed.open, false, 'moving from the vertical presets to plus closes the accordion automatically');
     eq(fineSpeed.text, '1.55×', 'plus moves from 1.5× to 1.55× in a 0.05 step');
     eq(fineSpeed.buttons.filter((button) => button.pressed).length, 0, 'a non-preset fine speed highlights no preset segment');
     eq(fineSpeed.toggleLabel, 'Playback speed 1.55×. Choose a speed.', 'the compact label shows the fine value with two decimals');
     eq(fineSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.5×', 'minus from 1.55× targets 1.5×');
     eq(fineSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.6×', 'plus from 1.55× targets 1.6×');
+    ok(fineSpeed.buttons.find((button) => button.action === 'plus').scale > 1.3, 'plus is enlarged while the pointer stays on it');
+    eq(fineSpeed.toggleValueFontSize, 12, 'the number returns to its resting size once the accordion closes');
+    eq(fineSpeed.railVisibility, 'hidden', 'the preset rail stays closed while fine steps are used');
+    await delay(180);
+    await page.screenshot({ path: path.join(artifactsDir, 'speed-inline-plus.png'), fullPage: true });
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5, 1.55], 'plus sent the 1.55 rate to the player');
 
     await page.locator('#movie_player .yas-speed__step--minus').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 1.5);
     await waitForStorage(worker, { playbackRate: 1.5 });
+    await delay(220);
     fineSpeed = await speedInfo(page);
+    eq(fineSpeed.open, false, 'minus also changes speed without opening the accordion');
     eq(fineSpeed.text, '1.5×', 'minus returns from 1.55× to 1.5× in a 0.05 step');
+    ok(fineSpeed.buttons.find((button) => button.action === 'minus').scale > 1.3, 'minus grows under the pointer on hover');
+    ok(fineSpeed.buttons.find((button) => button.action === 'plus').scale <= 1.01, 'plus returns to normal size when the pointer leaves it');
     sameJson(fineSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'the preset segment lights up again when the fine value lands on it');
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5, 1.55, 1.5], 'minus sent the 1.5 rate to the player');
 
+    await page.locator('#movie_player .yas-speed__toggle').hover();
+    await waitForSpeedOpen(page);
     await page.locator('#movie_player .yas-speed__preset[data-speed-value="2"]').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 2);
     await waitForStorage(worker, { playbackRate: 2 });
@@ -1645,11 +1733,14 @@ async function main() {
     await page.locator('#movie_player .yas-speed__step--plus').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 1.3);
     await waitForStorage(worker, { playbackRate: 1.3 });
+    await waitForSpeedClosed(page);
     let afterNative = await speedInfo(page);
     eq(afterNative.text, '1.3×', 'plus after a native 1.25× change starts from the actual value and reaches 1.3×');
     sameJson(afterNative.buttons.filter((button) => button.pressed), [], '1.3× matches none of the five preset segments');
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [...callsAtMax, 1.3], 'the fine step after a native change sends the expected rate');
 
+    await page.locator('#movie_player .yas-speed__toggle').hover();
+    await waitForSpeedOpen(page);
     await page.locator('#movie_player .yas-speed__preset[data-speed-value="1.5"]').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 1.5);
     await waitForStorage(worker, { playbackRate: 1.5 });
@@ -1662,7 +1753,7 @@ async function main() {
     eq(autoClosed.open, false, 'the rail closes automatically after the pointer leaves');
     eq(autoClosed.expanded, false, 'the toggle reports collapsed after pointer leave');
     eq(autoClosed.railVisibility, 'hidden', 'the closed rail becomes hidden again');
-    eq(autoClosed.railWidth, 54, 'the closed rail shrinks back to the compact footprint');
+    eq(autoClosed.railLayoutWidth, 96, 'the closed rail keeps its vertical layout but is hidden from the pointer');
     eq(autoClosed.text, '1.5×', 'collapsing keeps the chosen 1.5× number visible');
     eq(autoClosed.modified, true, 'the selected non-default speed stays highlighted after collapse');
 

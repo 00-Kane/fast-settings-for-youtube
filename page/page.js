@@ -521,6 +521,7 @@
     const root = createEl('span', 'yas-speed');
     root.dataset.open = 'false';
     root.dataset.modified = 'false';
+    const compact = createEl('span', 'yas-speed__compact');
 
     const toggle = createEl('button', 'yas-speed__toggle');
     toggle.type = 'button';
@@ -531,10 +532,6 @@
     toggle.appendChild(value);
     toggle.addEventListener('click', handleSpeedToggleClick);
 
-    const rail = createEl('div', 'yas-speed__rail');
-    rail.id = SPEED_RAIL_ID;
-    rail.setAttribute('role', 'group');
-
     const minus = createEl('button', 'yas-speed__step yas-speed__step--minus', '−');
     minus.type = 'button';
     minus.dataset.speedAction = 'minus';
@@ -543,10 +540,25 @@
       event.stopPropagation();
       changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, -1));
     });
-    rail.appendChild(minus);
+    compact.appendChild(minus);
+
+    const plus = createEl('button', 'yas-speed__step yas-speed__step--plus', '+');
+    plus.type = 'button';
+    plus.dataset.speedAction = 'plus';
+    plus.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, 1));
+    });
+
+    const rail = createEl('div', 'yas-speed__rail');
+    rail.id = SPEED_RAIL_ID;
+    rail.setAttribute('role', 'group');
 
     const presets = [];
-    for (const preset of CORE.PLAYBACK_RATE_PRESETS) {
+    // Визуально и по порядку Tab: медленнее внизу, быстрее вверху. Меню
+    // растёт вверх от числа, поэтому «быстрее» совпадает с движением вверх.
+    for (const preset of CORE.PLAYBACK_RATE_PRESETS.slice().reverse()) {
       const button = createEl('button', 'yas-speed__preset', speedRateText(preset));
       button.type = 'button';
       button.dataset.speedAction = 'preset';
@@ -561,20 +573,16 @@
       rail.appendChild(button);
     }
 
-    const plus = createEl('button', 'yas-speed__step yas-speed__step--plus', '+');
-    plus.type = 'button';
-    plus.dataset.speedAction = 'plus';
-    plus.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, 1));
-    });
-    rail.appendChild(plus);
-
-    root.appendChild(toggle);
+    compact.appendChild(toggle);
+    compact.appendChild(plus);
+    root.appendChild(compact);
     root.appendChild(rail);
-    root.addEventListener('pointerenter', handleSpeedPointerEnter);
-    root.addEventListener('pointerleave', handleSpeedPointerLeave);
+    // Меню раскрывает только центральное число. Кнопки − и + — обычные
+    // соседние кнопки: они работают и получают отклик без раскрытия меню.
+    toggle.addEventListener('pointerenter', handleSpeedPointerEnter);
+    toggle.addEventListener('pointerleave', handleSpeedPointerLeave);
+    rail.addEventListener('pointerenter', handleSpeedPointerEnter);
+    rail.addEventListener('pointerleave', handleSpeedPointerLeave);
     root.addEventListener('keydown', handleSpeedKeydown);
     root.addEventListener('keyup', stopEvents);
     root.addEventListener('click', stopEvents);
