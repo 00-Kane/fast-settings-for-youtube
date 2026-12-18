@@ -24,6 +24,8 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 
 ## Install
 
+Full step-by-step guide: [INSTALL.md](INSTALL.md).
+
 1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the `youtube-audio-switch` folder that contains `manifest.json`.
 3. Pin **Audio Switch** to the toolbar and refresh any open YouTube tabs.

@@ -1,0 +1,54 @@
+# Install Audio Switch
+
+**English** · [Русский](INSTALL.ru.md) · [README](README.md)
+
+Audio Switch is installed as an unpacked Chromium extension. You need a permanent folder containing `manifest.json` — either the extracted release or this repository root.
+
+## Open the extensions page
+
+Type one of these addresses into the browser's address bar and press Enter. These are internal browser pages, not websites.
+
+| Browser | Address |
+| --- | --- |
+| Yandex Browser | `browser://extensions` |
+| Chrome | `chrome://extensions` |
+
+## Before you install
+
+1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) from the [latest release](https://github.com/00-Kane/youtube-audio-switch/releases/latest).
+2. Extract the archive to a permanent folder. Do not load the extension directly from the ZIP.
+3. Make sure the folder `youtube-audio-switch` contains `manifest.json` directly inside it. That is the folder to select.
+4. If you cloned this repository, no extraction or build is needed: select the repository root, which already contains `manifest.json`.
+
+## Yandex Browser
+
+1. Open `browser://extensions`.
+2. Turn on **Developer mode** / **Режим разработчика**.
+3. Click **Load unpacked extension** / **Загрузить распакованное расширение** (the button may read **Загрузить расширение**).
+4. Select the `youtube-audio-switch` folder containing `manifest.json`.
+5. Pin **Audio Switch** from the browser's extensions/puzzle menu.
+6. Refresh open YouTube tabs with `F5` or reload them.
+
+## Chrome
+
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the `youtube-audio-switch` folder containing `manifest.json`.
+5. Pin **Audio Switch** from the extensions (puzzle) menu.
+6. Refresh open YouTube tabs with `F5` or reload them.
+
+## Updating an installed copy
+
+- If the extension is loaded from a cloned repository: update the repository, open the extensions page and click the reload icon on the **Audio Switch** card, then refresh open YouTube tabs.
+- If it is loaded from an extracted archive: extract the new version into the folder that was loaded (replace the old files), reload the extension card, then refresh open YouTube tabs.
+- Keep only one copy of Audio Switch enabled. Two unpacked copies can both inject their button into the same YouTube player.
+- The version on the extension card should match the release you downloaded.
+
+## If it does not work
+
+- **Error loading the folder:** make sure you selected the folder that directly contains `manifest.json`, not its parent or the ZIP.
+- **No button in the player:** check that the extension is enabled, reload its card after updating, then refresh the YouTube tab. The main target is the desktop `www.youtube.com/watch?v=...` page.
+- **Button is locked:** this video may not offer a translation into the preferred language; open the arrow to see the actual tracks it offers.
+
+See [README](README.md) for usage, limitations and privacy details.

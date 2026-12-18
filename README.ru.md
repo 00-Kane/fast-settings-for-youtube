@@ -24,6 +24,8 @@
 
 ## Установка
 
+Подробная пошаговая инструкция: [INSTALL.ru.md](INSTALL.ru.md).
+
 1. Скачайте [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) и распакуйте архив.
 2. Откройте `chrome://extensions` (Chrome) или `browser://extensions` (Яндекс Браузер), включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `youtube-audio-switch`, в которой лежит `manifest.json`.
 3. Закрепите **Audio Switch** на панели браузера и обновите открытые вкладки YouTube через `F5`.
