@@ -4,7 +4,7 @@ A **Chrome / Yandex Browser** extension (Chromium, Manifest V3) that adds a tran
 
 Next to the toggle is an arrow. It opens an accordion with **only the audio tracks this video actually offers**: the original language sits at the very top, above a divider, and every other available language is listed below it. Language names are written in their own script, with a country flag to the left. The whole interface is in **English**; native language names stay native.
 
-[Public repository](https://github.com/00-Kane/youtube-audio-switch) · [Release v1.2.0](https://github.com/00-Kane/youtube-audio-switch/releases/tag/v1.2.0)
+[Public repository](https://github.com/00-Kane/youtube-audio-switch) · [Release v1.2.1](https://github.com/00-Kane/youtube-audio-switch/releases/tag/v1.2.1)
 
 ![Demo player: original English track is playing, the white RU toggle is left of Autoplay, and the accordion lists this video's tracks with flags](docs/panel-languages.png)
 
@@ -17,6 +17,13 @@ Next to the toggle is an arrow. It opens an accordion with **only the audio trac
 | Popup: translation is on | Popup: preferred language menu | Popup: translation available | Popup: preferred language unavailable |
 | --- | --- | --- | --- |
 | ![Popup active state](docs/popup-active.png) | ![Native language picker with flags](docs/popup-language-menu.png) | ![Popup available state](docs/popup-available.png) | ![Popup unavailable state](docs/popup-unavailable.png) |
+
+## What's new in 1.2.1
+
+- **Fixed original-track detection.** The 1.2.0 build treated YouTube's `isDefault` field as “this track is the original”. In practice YouTube can put `isDefault` on the dub it automatically selected — for example on `ru.3` while Russian is active — so the active translation was moved into the Original row and the red toggle stopped lighting up. `isDefault` is no longer used to decide which track is original.
+- **The original is the track YouTube itself labels as original.** The localized player name is authoritative: `English (US) original`, `Английский (США) оригинал`, `Deutsch (Original)` and similar “original” labels in common UI languages. The legacy `.4` track-id fallback is used only when no label matches, so a track is not made original merely because it is selected or default.
+- **Expected behaviour with a Russian translation.** Pick Russian on a video whose original is English: the button turns red with the active check, the `Русский` row below the divider is checked, and the top original row stays unchecked and plain. Click the red button again: playback returns to the original English track, the top row becomes checked, and the button turns white. While a translation is playing, the original row never glows as the active track.
+- **Regression coverage.** Unit tests cover `isDefault: true` on the Russian dub and localized original labels. The E2E mock also keeps `isDefault` on the Russian dub and marks the original only through its YouTube-style `original` label.
 
 ## What's new in 1.2.0
 
@@ -91,10 +98,10 @@ The preferred-language selector also works outside a video tab: it stores the la
 ### Where the files live
 
 - **The repository root is the single source copy of the extension**, and it is itself a ready unpacked extension: `manifest.json` is in the root. Point Chrome or Yandex Browser at a cloned repository root to load it directly.
-- **`dist/` is a local build folder only.** It is in `.gitignore`, never pushed to GitHub, and contains only one release archive — `youtube-audio-switch-v1.2.0.zip`. There is no second unpacked copy inside the project: `npm run build` stages the files in a temporary directory outside the repository, builds the ZIP and removes the staging directory. The committed root folder is the only unpacked copy.
+- **`dist/` is a local build folder only.** It is in `.gitignore`, never pushed to GitHub, and contains only one release archive — `youtube-audio-switch-v1.2.1.zip`. There is no second unpacked copy inside the project: `npm run build` stages the files in a temporary directory outside the repository, builds the ZIP and removes the staging directory. The committed root folder is the only unpacked copy.
 - **GitHub Releases** hosts the same built archive. Inside the ZIP there is a single top-level folder `youtube-audio-switch/` with the extension, README, screenshots and third-party notice.
 
-Download [youtube-audio-switch-v1.2.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.2.0/youtube-audio-switch-v1.2.0.zip) and extract it. You need the `youtube-audio-switch` folder containing `manifest.json` next to `README.md`. Locally the same archive is produced by `npm run build` at `dist/youtube-audio-switch-v1.2.0.zip`. If you cloned the repository instead, no extraction is needed: select the repository root.
+Download [youtube-audio-switch-v1.2.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.2.1/youtube-audio-switch-v1.2.1.zip) and extract it. You need the `youtube-audio-switch` folder containing `manifest.json` next to `README.md`. Locally the same archive is produced by `npm run build` at `dist/youtube-audio-switch-v1.2.1.zip`. If you cloned the repository instead, no extraction is needed: select the repository root.
 
 ### Chrome (and other Chromium browsers)
 
@@ -130,6 +137,7 @@ Chrome may remind you that the unpacked extension is not from the store; for thi
 
 - **A translation must already exist.** The extension does not synthesize speech, translate text or upload audio. It switches audio tracks that YouTube itself offers. No translated track for the preferred language means a locked toggle; the accordion shows only what the player actually returned.
 - **Original is not a translation.** A red active button always means a translated track is playing. If the video is already in your language and has no separate translated track into that language, the preferred target is unavailable. The original row in the accordion is the way to return to original audio.
+- **How the original is identified.** YouTube's `isDefault` field is ignored for this purpose because it may point at the automatically selected dub. The extension considers a track original when its localized player label contains YouTube's “original” wording (for example English `original` or Russian `оригинал`); if no label matches, only the legacy `.4` id suffix is used as a fallback. If YouTube changes that wording in a language not recognised by the built-in label list, please report the exact track names.
 - **Two different language lists.** The in-player accordion is per-video and exact: only actual tracks of this video. The popup's **Preferred language** picker is global and lists the whole supported catalog so you can choose a default before opening future videos. Native names and flags are used everywhere; English is used only for interface copy.
 - **Flags are representative.** Some languages are native to many countries. Generic languages use a common origin/native country (for example English → United Kingdom, Spanish → Spain, Portuguese → Portugal, Arabic → Saudi Arabia, Swahili → Tanzania, Chinese Simplified → China, Chinese Traditional → Taiwan). Regional tracks override this when known (`en-US` → United States, `pt-BR` → Brazil, `es-419` → Mexico, etc.). Unknown language codes fall back to a neutral globe icon and an `Intl.DisplayNames` name.
 - **Main scenario: regular desktop video pages**, `www.youtube.com/watch?v=…`. The code also has URL handling for top-level `/embed/ID` and `/live/ID`, but those were not checked against live YouTube.
@@ -152,12 +160,12 @@ The extension makes no network requests of its own, does not read the YouTube ac
 ## Project structure
 
 ```text
-manifest.json            Manifest V3, version 1.2.0
+manifest.json            Manifest V3, version 1.2.1
 background.js            minimal service worker (no background work needed)
 bridge.js                ISOLATED world: storage.local (language + autoEnable) and popup messaging
 shared/
   languages.js           language catalog: English names, native names, short codes, flags, browser default
-  core.js                pure logic: track id → code, matching translation/original, original-first split
+  core.js                pure logic: track id → code, matching translation, localized original-label detection, original-first split
   flags.js               generated embedded SVG flags (data URIs) for the catalog and regional flags
 page/
   page.js                MAIN world: player, toggle, arrow, per-video accordion, settings
@@ -166,7 +174,7 @@ popup/
   popup.html/.css/.js    English UI: global preferred-language picker, status, actual tracks
 icons/                   icons 16/32/48/128 in #FF0033 and source SVG
 tests/
-  core.test.mjs          unit tests: languages, native names, flags, matching, original-first ordering
+  core.test.mjs          unit tests: languages, native names, flags, matching, original-label detection, original-first ordering
   e2e.mjs                end-to-end Chromium test
   fixtures/              local YouTube player mock
 docs/                    screenshots generated by E2E
@@ -193,10 +201,10 @@ Requires Node.js 20+ (tested on Node 25). End-to-end tests use `playwright-core`
 ```powershell
 npm install
 npx playwright-core install chromium
-npm test               # 16 unit checks, including native names, flags and original-first ordering
-npm run test:e2e       # 292 checks in Chromium + screenshots in tests/artifacts
+npm test               # 19 unit checks, including native names, flags and original-first ordering
+npm run test:e2e       # 293 checks in Chromium + screenshots in tests/artifacts
 npm run flags          # regenerate shared/flags.js from the flag-icons dev dependency
-npm run build          # dist/youtube-audio-switch-v1.2.0.zip (only the archive)
+npm run build          # dist/youtube-audio-switch-v1.2.1.zip (only the archive)
 ```
 
 If Chromium is already installed and you do not want to download Playwright's browser, set:
@@ -209,12 +217,12 @@ npm run test:e2e
 Testing the freshly built archive:
 
 ```powershell
-Expand-Archive dist\youtube-audio-switch-v1.2.0.zip $env:TEMP\yas-release -Force
+Expand-Archive dist\youtube-audio-switch-v1.2.1.zip $env:TEMP\yas-release -Force
 $env:YT_AUDIO_TEST_EXTENSION = "$env:TEMP\yas-release\youtube-audio-switch"
 npm run test:e2e
 ```
 
-The E2E test loads the unpacked extension in Chromium, substitutes `https://www.youtube.com/*` with a local mock player carrying `Content-Security-Policy: require-trusted-types-for 'script'` and YouTube's `.ytp-right-controls-left` markup, then verifies: placement left of Autoplay; white/off vs red `#FF0033`/on states via polling computed colors; toggle-on and toggle-off returning actual audio to the original track; accordion rows exactly matching the mock player's tracks (default and a custom video with a non-default original order and regional variants); original first above a divider; native endonyms and loaded flag images to the left of names; clicking a translated row switches to the exact track id and persists preference/autoplay; clicking the original row restores original audio; autoplay on next SPA video and in a brand-new tab; manual native switch not fought; gear settings On/Off and no retroactive current-video change; loading state with locked toggle and empty accordion message; timeout error and unlock; popup English and native UI, global flag picker (59 options with loaded flags and a single check mark), active/available/unavailable/idle views, native tracks with flags and badges, height ≤ 600 px in all tested states; controls removed outside a video; zero console errors. Popup tests stub only `chrome.tabs.query` to point at the real YouTube tab; `chrome.tabs.sendMessage` is real. A separate exploratory check loads the extension on a real YouTube watch page and verifies injection under live CSP and that a flag data URI loads (not part of the automated suite).
+The E2E test loads the unpacked extension in Chromium, substitutes `https://www.youtube.com/*` with a local mock player carrying `Content-Security-Policy: require-trusted-types-for 'script'` and YouTube's `.ytp-right-controls-left` markup, then verifies: placement left of Autoplay; white/off vs red `#FF0033`/on states via polling computed colors; toggle-on and toggle-off returning actual audio to the original track; accordion rows exactly matching the mock player's tracks (default and a custom video with a non-default original order and regional variants); original first above a divider; native endonyms and loaded flag images to the left of names; clicking a translated row switches to the exact track id and persists preference/autoplay; clicking the original row restores original audio; autoplay on next SPA video and in a brand-new tab; manual native switch not fought; gear settings On/Off and no retroactive current-video change; loading state with locked toggle and empty accordion message; timeout error and unlock; popup English and native UI, global flag picker (59 options with loaded flags and a single check mark), active/available/unavailable/idle views, native tracks with flags and badges, height ≤ 600 px in all tested states; controls removed outside a video; zero console errors. In the default fixture and the custom-track fixture, `isDefault` sits on the automatically selected dub (Russian or German) while the original is identified only by its YouTube-style `original` label — this reproduces the 1.2.0 bug and makes the red active state, the checked translation row and the original restore a regression test. Popup tests stub only `chrome.tabs.query` to point at the real YouTube tab; `chrome.tabs.sendMessage` is real. A separate exploratory check loads the extension on a real YouTube watch page and verifies injection under live CSP and that a flag data URI loads (not part of the automated suite).
 
 ## Credits
 

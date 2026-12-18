@@ -969,7 +969,6 @@
         specs.push({
           id: typeof info.id === 'string' ? info.id : '',
           name: typeof info.name === 'string' ? info.name : '',
-          isDefault: Boolean(info.isDefault),
           isAutoDubbed: Boolean(info.isAutoDubbed),
         });
       } catch (_) {}

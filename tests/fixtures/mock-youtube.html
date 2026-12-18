@@ -172,8 +172,10 @@
   <script>
     (() => {
       const DEFAULT_TRACKS = [
-        { id: 'en-US.4', name: 'English (US) original', isDefault: true, isAutoDubbed: false },
-        { id: 'ru.3', name: 'Русский', isDefault: false, isAutoDubbed: true },
+        // Как в реальном плеере: isDefault может стоять на автоматически
+        // выбранном дубле, а оригинал определяется по подписи «original».
+        { id: 'en-US.4', name: 'English (US) original', isDefault: false, isAutoDubbed: false },
+        { id: 'ru.3', name: 'Русский', isDefault: true, isAutoDubbed: true },
         { id: 'de.3', name: 'Deutsch', isDefault: false, isAutoDubbed: true },
         { id: 'fr.3', name: 'Français', isDefault: false, isAutoDubbed: true },
         { id: 'es.3', name: 'Español', isDefault: false, isAutoDubbed: true },

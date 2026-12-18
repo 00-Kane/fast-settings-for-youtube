@@ -66,8 +66,10 @@ function sameJson(actual, expected, message) {
 const plainHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>YouTube</title></head><body><h1>YouTube</h1><p>Mock home page</p></body></html>';
 
 const CUSTOM_TRACKS = [
-  { id: 'de.3', name: 'Deutsch', isDefault: false, isAutoDubbed: true },
-  { id: 'es-419.4', name: 'Español (Latinoamérica) original', isDefault: true, isAutoDubbed: false },
+  // isDefault здесь на дубле, а не на оригинале — воспроизводим поведение
+  // реального плеера, из-за которого ломалось определение оригинала.
+  { id: 'de.3', name: 'Deutsch', isDefault: true, isAutoDubbed: true },
+  { id: 'es-419.4', name: 'Español (Latinoamérica) original', isDefault: false, isAutoDubbed: false },
   { id: 'zh-Hant.3', name: '中文（繁體）', isDefault: false, isAutoDubbed: true },
   { id: 'fr.3', name: 'Français', isDefault: false, isAutoDubbed: true },
 ];
@@ -450,6 +452,11 @@ async function main() {
     ok(placement.rightOfControl <= placement.leftOfAutonav, 'visually the group sits left of Autoplay');
     eq(await getActiveId(page), 'en-US.4', 'with autoplay off the original track is playing');
     sameJson(await getSetCalls(page), [], 'before any click no setAudioTrack call was made');
+    sameJson(
+      await page.evaluate(() => window.__mock.specs.filter((spec) => spec.isDefault).map((spec) => spec.id)),
+      ['ru.3'],
+      'regression fixture: YouTube-style isDefault sits on the Russian dub, not on the original track'
+    );
     await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'player-available.png'), fullPage: true });
 

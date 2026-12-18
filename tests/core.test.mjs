@@ -267,3 +267,49 @@ test('splitTracksOriginalFirst: original first, then every remaining player trac
   assert.equal(single.original.length, 1);
   assert.equal(single.translations.length, 0);
 });
+
+test('isOriginalTrackLabel: detects YouTube original labels in English, Russian and other UI languages', () => {
+  for (const label of [
+    'English (US) original',
+    'Английский (США) оригинал',
+    'English (US) Original',
+    'Deutsch (Original)',
+    'Español (España) original',
+    '日本語（オリジナル）',
+    '中文（原聲）',
+  ]) {
+    assert.equal(CORE.isOriginalTrackLabel(label), true, label);
+  }
+  for (const label of ['Русский', 'Deutsch', 'English (US)', 'Українська', '', null, undefined]) {
+    assert.equal(CORE.isOriginalTrackLabel(label), false, String(label));
+  }
+});
+
+test('regression: isDefault on the selected Russian dub never makes it the original track', () => {
+  const tracks = CORE.normalizeTracks([
+    track('ru.3', 'Русский', { isDefault: true, isAutoDubbed: true }),
+    track('en-US.4', 'English (US) original', { isDefault: false, isAutoDubbed: false }),
+    track('de.3', 'Deutsch', { isAutoDubbed: true }),
+  ]);
+  assert.deepEqual(tracks.map((item) => [item.id, item.isOriginal]), [
+    ['ru.3', false],
+    ['en-US.4', true],
+    ['de.3', false],
+  ]);
+  assert.equal(CORE.pickOriginalTrack(tracks).id, 'en-US.4');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'ru').id, 'ru.3');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'en'), null);
+  const groups = CORE.splitTracksOriginalFirst(tracks, '');
+  assert.deepEqual(groups.original.map((item) => item.id), ['en-US.4']);
+  assert.deepEqual(groups.translations.map((item) => item.id), ['ru.3', 'de.3']);
+});
+
+test('regression: localized original label wins over isDefault on a Russian UI', () => {
+  const tracks = CORE.normalizeTracks([
+    track('ru.3', 'Русский', { isDefault: true, isAutoDubbed: true }),
+    track('en-US.4', 'Английский (США) оригинал', { isDefault: false }),
+  ]);
+  assert.equal(CORE.pickOriginalTrack(tracks).id, 'en-US.4');
+  assert.equal(CORE.pickTranslationTrack(tracks, 'ru').id, 'ru.3');
+  assert.equal(tracks.find((item) => item.id === 'ru.3').isOriginal, false);
+});

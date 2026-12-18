@@ -17,6 +17,31 @@
     hk: 'hant',
     mo: 'hant',
   });
+  // YouTube подписывает оригинальную дорожку словом «original» на языке
+  // интерфейса: "English (US) original", "Английский (США) оригинал" и т.п.
+  // Флаг isDefault для этого не подходит: YouTube может поставить его
+  // автоматически выбранному дублю, поэтому оригинал определяем по подписи.
+  const ORIGINAL_LABEL_STEMS = Object.freeze([
+    'original', 'оригинал', 'оригінал', 'арыгінал',
+    'origineel', 'originele', 'origjinal', 'orijinal', 'oryginal', 'oryginał',
+    'originaal', 'oriģināl', 'originalus', 'orihinal', 'originale',
+    'изворн', 'původní', 'pôvodn', 'puvodni', 'puvodne', 'eredeti', 'alkuperäinen',
+    'αρχικό', 'πρωτότυπ', 'оригинален', 'оригінальн',
+    '原版', '原声', '原聲', '原始', '原音', '原生', 'オリジナル', '元の音声',
+    '오리지널', '원본', '원어', 'मूल', 'मौलिक', 'মূল',
+    'أصلي', 'اصلي', 'اصلی', 'أصلى', 'מקורי', 'מקור', 'ต้นฉบับ', 'ออริจินัล',
+    'gốc', 'nguyên bản', 'asli', 'asili', 'түпнұсқа', 'түпнуска', 'эх хувь',
+  ]);
+
+  /**
+   * Чистая проверка: является ли подпись дорожки подписью оригинала YouTube.
+   * Не зависит от isDefault/isAutoDubbed и от текущего выбранного языка.
+   */
+  function isOriginalTrackLabel(name) {
+    if (typeof name !== 'string') return false;
+    const value = name.toLowerCase();
+    return ORIGINAL_LABEL_STEMS.some((stem) => value.includes(stem));
+  }
 
   /**
    * Превращает id звуковой дорожки YouTube в языковой код.
@@ -70,13 +95,22 @@
       if (!code) continue;
       seen.add(id);
       const providedName = typeof spec.name === 'string' ? spec.name.trim() : '';
+      // Только подпись YouTube. isDefault сюда намеренно не подмешивается:
+      // он может указывать на автоматически выбранный дубль (например, ru.3).
+      const originalFromLabel = isOriginalTrackLabel(providedName);
       result.push({
         id,
         code,
         name: providedName || id,
-        isOriginal: Boolean(spec.isOriginal != null ? spec.isOriginal : spec.isDefault),
+        isOriginal: originalFromLabel,
         isAutoDubbed: Boolean(spec.isAutoDubbed),
       });
+    }
+    // Для очень старых роликов без подписи «original» оставляем последний
+    // запасной вариант: оригинальная дорожка имела id с суффиксом .4.
+    if (result.length > 0 && !result.some((track) => track.isOriginal)) {
+      const legacyOriginal = pickOriginalTrack(result);
+      if (legacyOriginal) legacyOriginal.isOriginal = true;
     }
     return result;
   }
@@ -145,12 +179,8 @@
 
   function pickOriginalTrack(tracks) {
     if (!Array.isArray(tracks)) return null;
-    const flagged = tracks.find((track) => (
-      track && typeof track === 'object' && track.isOriginal && typeof track.id === 'string' && track.id
-    ));
-    if (flagged) return flagged;
     const byName = tracks.find((track) => (
-      track && typeof track.name === 'string' && /(?:\boriginal\b|оригинал)/i.test(track.name)
+      track && typeof track === 'object' && typeof track.name === 'string' && isOriginalTrackLabel(track.name)
     ));
     if (byName) return byName;
     const byId = tracks.find((track) => (
@@ -179,6 +209,7 @@
   }
 
   return Object.freeze({
+    isOriginalTrackLabel,
     normalizeTrackIdToCode,
     parseLanguageCode,
     normalizeTracks,
