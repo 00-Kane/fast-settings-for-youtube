@@ -16,6 +16,7 @@
   const NO_DATA_GRACE_MS = 7000;
   const SWITCH_CONFIRM_TIMEOUT_MS = 3500;
   const SPEED_CLOSE_DELAY_MS = 220;
+  const SPEED_HOVER_INTENT_MS = 300;
   const SPEED_RAIL_ID = 'yas-speed-rail';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -110,6 +111,8 @@
   let speedPinned = false;
   let speedHovered = false;
   let speedCloseTimer = 0;
+  let speedOpenTimer = 0;
+  let speedPointerVisitedStep = false;
   let actualPlaybackRate = CORE.PLAYBACK_RATE_DEFAULT;
   let speedAppliedVideoId = '';
 
@@ -296,6 +299,13 @@
     }
   }
 
+  function clearSpeedOpenTimer() {
+    if (speedOpenTimer) {
+      clearTimeout(speedOpenTimer);
+      speedOpenTimer = 0;
+    }
+  }
+
   function renderSpeedControl() {
     if (!speedEl || !speedToggle || !speedValueEl) return;
     const normalized = CORE.normalizePlaybackRate(actualPlaybackRate);
@@ -452,15 +462,28 @@
     speedHovered = true;
     clearSpeedCloseTimer();
     if (panelOpen) return;
-    if (!speedOpen) {
-      speedOpen = true;
-      renderSpeedControl();
+    if (speedOpen) return;
+    // Если курсор только что прошёл через − или +, не раскрываем меню на
+    // случайном пересечении центрального числа. Осознанное наведение
+    // срабатывает через hover intent; прямой заход с видео — сразу.
+    if (speedPointerVisitedStep) {
+      clearSpeedOpenTimer();
+      speedOpenTimer = setTimeout(() => {
+        speedOpenTimer = 0;
+        if (panelOpen || speedPinned || !speedHovered || speedOpen) return;
+        speedOpen = true;
+        renderSpeedControl();
+      }, SPEED_HOVER_INTENT_MS);
+      return;
     }
+    speedOpen = true;
+    renderSpeedControl();
   }
 
   function handleSpeedPointerLeave() {
     speedHovered = false;
-    if (speedPinned) return;
+    clearSpeedOpenTimer();
+    if (speedPinned || !speedOpen) return;
     clearSpeedCloseTimer();
     speedCloseTimer = setTimeout(() => {
       speedCloseTimer = 0;
@@ -470,9 +493,18 @@
     }, SPEED_CLOSE_DELAY_MS);
   }
 
+  function handleSpeedStepPointerEnter() {
+    speedPointerVisitedStep = true;
+  }
+
+  function handleSpeedRootPointerLeave() {
+    speedPointerVisitedStep = false;
+  }
+
   function handleSpeedToggleClick(event) {
     event.preventDefault();
     event.stopPropagation();
+    clearSpeedOpenTimer();
     if (speedPinned) {
       speedPinned = false;
       clearSpeedCloseTimer();
@@ -493,6 +525,7 @@
     event.preventDefault();
     const active = document.activeElement;
     const shouldMoveFocus = Boolean(active && speedEl && speedEl.contains(active) && active !== speedToggle);
+    clearSpeedOpenTimer();
     speedPinned = false;
     speedHovered = false;
     clearSpeedCloseTimer();
@@ -502,6 +535,7 @@
   }
 
   function onDocumentSpeedPointerDown(event) {
+    clearSpeedOpenTimer();
     if (!speedPinned) return;
     const target = event.target;
     if (speedEl && target instanceof Node && speedEl.contains(target)) return;
@@ -535,6 +569,7 @@
     const minus = createEl('button', 'yas-speed__step yas-speed__step--minus', '−');
     minus.type = 'button';
     minus.dataset.speedAction = 'minus';
+    minus.addEventListener('pointerenter', handleSpeedStepPointerEnter);
     minus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -545,6 +580,7 @@
     const plus = createEl('button', 'yas-speed__step yas-speed__step--plus', '+');
     plus.type = 'button';
     plus.dataset.speedAction = 'plus';
+    plus.addEventListener('pointerenter', handleSpeedStepPointerEnter);
     plus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -583,6 +619,7 @@
     toggle.addEventListener('pointerleave', handleSpeedPointerLeave);
     rail.addEventListener('pointerenter', handleSpeedPointerEnter);
     rail.addEventListener('pointerleave', handleSpeedPointerLeave);
+    root.addEventListener('pointerleave', handleSpeedRootPointerLeave);
     root.addEventListener('keydown', handleSpeedKeydown);
     root.addEventListener('keyup', stopEvents);
     root.addEventListener('click', stopEvents);
@@ -678,9 +715,11 @@
   function removeControl() {
     closePanel(false);
     clearSpeedCloseTimer();
+    clearSpeedOpenTimer();
     speedOpen = false;
     speedPinned = false;
     speedHovered = false;
+    speedPointerVisitedStep = false;
     if (controlEl) controlEl.remove();
     controlEl = null;
     toggleBtn = null;

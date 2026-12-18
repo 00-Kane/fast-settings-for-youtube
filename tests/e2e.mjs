@@ -271,6 +271,12 @@ async function waitForSpeedClosed(page, timeout = 2500) {
   return speedInfo(page);
 }
 
+async function centerOf(locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('Control has no bounding box');
+  return [box.x + box.width / 2, box.y + box.height / 2];
+}
+
 async function getCounters(page) {
   return page.evaluate(() => ({ player: window.__playerClicks || 0, controls: window.__controlClicks || 0 }));
 }
@@ -1640,7 +1646,55 @@ async function main() {
     await page.mouse.move(520, 70);
     await delay(160);
 
+    const toggleCenter = await centerOf(page.locator('#movie_player .yas-speed__toggle'));
+    const minusCenter = await centerOf(page.locator('#movie_player .yas-speed__step--minus'));
+
+    // Случайный проход через индикатор после ± не должен мгновенно открывать меню.
+    await page.locator('#movie_player .yas-speed__step--plus').hover();
+    await page.mouse.move(toggleCenter[0], toggleCenter[1], { steps: 3 });
+    await delay(100);
+    let intentSpeed = await speedInfo(page);
+    eq(intentSpeed.open, false, 'a pass from plus through the number does not open the menu immediately');
+    await page.mouse.move(minusCenter[0], minusCenter[1], { steps: 3 });
+    await delay(360);
+    intentSpeed = await speedInfo(page);
+    eq(intentSpeed.open, false, 'passing on from the number to minus cancels the pending hover-intent open');
+    eq(intentSpeed.railVisibility, 'hidden', 'the preset rail stays hidden during a quick plus-to-minus pass');
+    await page.mouse.move(520, 70);
+    await delay(60);
+
+    // Если задержаться на числе после ±, меню открывается, но не раньше задержки.
+    await page.locator('#movie_player .yas-speed__step--plus').hover();
+    const intentStartedAt = Date.now();
+    await page.mouse.move(toggleCenter[0], toggleCenter[1], { steps: 3 });
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-speed')?.dataset.open === 'true', null, { timeout: 1500 });
+    const intentElapsed = Date.now() - intentStartedAt;
+    ok(intentElapsed >= 250, `after plus or minus, a deliberate dwell opens the presets with hover intent rather than instantly (${intentElapsed} ms)`);
+    let intentOpened = await waitForSpeedOpen(page);
+    eq(intentOpened.open, true, 'holding the pointer on the number after plus or minus opens the vertical presets');
+    eq(intentOpened.expanded, true, 'the hover-intent open reports its expanded state');
+    await page.mouse.move(520, 70);
+    await waitForSpeedClosed(page);
+    await delay(50);
+
+    // Клик во время ожидания раскрывает меню сразу.
+    await page.locator('#movie_player .yas-speed__step--plus').hover();
+    await page.mouse.move(toggleCenter[0], toggleCenter[1], { steps: 3 });
+    await delay(80);
+    intentSpeed = await speedInfo(page);
+    eq(intentSpeed.open, false, 'the menu is still waiting 80 ms after entering the number from plus');
+    await page.mouse.down();
+    await page.mouse.up();
+    const clickedDuringIntent = await speedInfo(page);
+    eq(clickedDuringIntent.open, true, 'clicking the number during hover-intent waiting opens the presets immediately');
+    eq(clickedDuringIntent.expanded, true, 'the immediate click-open reports its expanded state');
+    await waitForSpeedOpen(page);
+    await page.locator('.mock-meta h1').click();
+    await waitForSpeedClosed(page);
+
     await page.locator('#movie_player .yas-speed__toggle').hover();
+    const directOpen = await speedInfo(page);
+    eq(directOpen.open, true, 'coming to the number directly from the video opens the menu without hover-intent delay');
     let openedSpeed = await waitForSpeedOpen(page);
     eq(openedSpeed.open, true, 'hovering the compact current number opens the vertical rail without a click');
     eq(openedSpeed.expanded, true, 'the toggle reports its expanded state');
