@@ -200,6 +200,9 @@
       let silentlyIgnoreSwitch = false;
       let throwOnSwitch = false;
       let setCalls = [];
+      let playbackRate = 1;
+      let playbackRateCalls = [];
+      let throwOnPlaybackRate = false;
 
       function makeObjects() {
         return specs.map((spec) => ({
@@ -244,6 +247,17 @@
         fireUpdated();
       };
 
+      player.getPlaybackRate = () => playbackRate;
+
+      player.setPlaybackRate = async (rate) => {
+        const next = Number(rate);
+        playbackRateCalls.push(next);
+        if (throwOnPlaybackRate) throw new Error('Mock setPlaybackRate failure');
+        playbackRate = next;
+        fireUpdated();
+        return playbackRate;
+      };
+
       player.getVideoData = () => ({
         video_id: videoId,
         title: 'Один клик — и звучишь по-русски'
@@ -262,9 +276,12 @@
         get activeId() { return activeId; },
         get specs() { return specs.map(cloneSpec); },
         get setCalls() { return setCalls.slice(); },
+        get playbackRate() { return playbackRate; },
+        get playbackRateCalls() { return playbackRateCalls.slice(); },
         get videoId() { return videoId; },
         get availableMode() { return availableMode; },
         resetCalls() { setCalls = []; },
+        resetPlaybackRateCalls() { playbackRateCalls = []; },
         setTracks(nextSpecs) {
           rebuild(nextSpecs);
           fireUpdated();
@@ -280,6 +297,11 @@
         },
         setSilentSwitch(value) { silentlyIgnoreSwitch = Boolean(value); },
         setThrowOnSwitch(value) { throwOnSwitch = Boolean(value); },
+        setNativePlaybackRate(rate) {
+          playbackRate = Number(rate);
+          fireUpdated();
+        },
+        setThrowOnPlaybackRate(value) { throwOnPlaybackRate = Boolean(value); },
         navigate(id, nextSpecs, nextActiveId) {
           videoId = String(id);
           history.pushState({}, '', '/watch?v=' + encodeURIComponent(videoId));
@@ -287,6 +309,8 @@
           activeId = nextActiveId || (specs[0] ? specs[0].id : '');
           trackObjects = makeObjects();
           setCalls = [];
+          playbackRate = 1;
+          playbackRateCalls = [];
           fireUpdated();
           window.dispatchEvent(new Event('yt-navigate-finish'));
         },

@@ -8,7 +8,7 @@ Audio Switch is an independent browser extension for Chrome and Yandex Browser. 
 
 ## In short
 
-Audio Switch switches between audio tracks that YouTube already provides. It reads the information needed to show those tracks and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
+Audio Switch switches between audio tracks that YouTube already provides and adjusts the video's playback speed. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
 
 ## Information the extension handles
 
@@ -25,7 +25,7 @@ Audio Switch uses this information to draw its controls, list the tracks this vi
 
 ### Preferences
 
-Audio Switch stores four preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync:
+Audio Switch stores five preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync. The speed preference is written only after you choose a speed with the extension's speed strip:
 
 | Preference | What it controls |
 | --- | --- |
@@ -33,6 +33,7 @@ Audio Switch stores four preferences locally in your browser profile using `chro
 | `autoEnable` | Whether that translation turns on automatically for new tabs and videos |
 | `showFlags` | Whether language markers use colorful country flags or neutral gray code badges |
 | `uiLanguage` | The language of the extension's own player controls, settings, popup, and messages |
+| `playbackRate` | The playback speed you chose with the extension, as a number from `0.25` to `2` |
 
 To suggest an initial translation language, the extension reads the browser's interface language. The extension uses these preferences only to provide its features and keep your choices consistent between YouTube tabs and new videos.
 
@@ -42,7 +43,8 @@ Audio Switch uses the information described above only to:
 
 - display the audio button, track list, settings, and popup on YouTube;
 - switch among audio tracks the video already offers, or restore the original track;
-- remember your language, autoplay, flag-style, and interface-language choices.
+- adjust the playback speed of the video when you choose a speed in the strip;
+- remember your language, autoplay, flag-style, interface-language, and playback-speed choices.
 
 The developer does not sell, rent, share, or use this information for advertising, profiling, credit decisions, or any purpose unrelated to those features. The developer cannot read it because the extension does not send it to the developer.
 
@@ -54,20 +56,20 @@ YouTube and your browser are separate services that process data under their own
 
 ## Retention and your choices
 
-Your four preferences remain in local extension storage until you change them, uninstall Audio Switch, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
+Your preferences remain in local extension storage until you change them, uninstall Audio Switch, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
 
 You can change preferences in the extension's player settings or popup. In Chrome, you can remove the extension's local data by removing Audio Switch from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
 
 ## Permissions
 
-- **`storage`** stores the four preferences listed above on your device.
-- **`https://www.youtube.com/*` and `https://youtube.com/*`** let the extension draw its controls in the YouTube player, read the available audio tracks and current state, and switch audio on your behalf. The extension does not request access to any other website.
+- **`storage`** stores the five preferences listed above on your device.
+- **`https://www.youtube.com/*` and `https://youtube.com/*`** let the extension draw its controls in the YouTube player, read the available audio tracks and current state, switch audio, and adjust playback speed when you choose a speed in the strip. The extension does not request access to any other website.
 
 Audio Switch requests no optional permissions. See the [README](README.md#privacy-and-permissions) for a user-facing summary.
 
 ## Limited Use
 
-Audio Switch's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
+Audio Switch's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track and playback-speed controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
 
 ## Security
 

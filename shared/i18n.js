@@ -11,7 +11,14 @@
   // Interface copy only. Language names in the pickers stay native in every
   // locale (Русский, 简体中文, Deutsch...); English is the fallback/default UI.
   const en = Object.freeze({
-    'page.control.ariaLabel': 'YouTube audio translation',
+    'page.control.ariaLabel': 'YouTube playback controls',
+    'page.speed.group': 'Playback speed',
+    'page.speed.toggle': 'Playback speed {rate}. Choose a speed.',
+    'page.speed.decrease': 'Decrease playback speed to {rate}',
+    'page.speed.increase': 'Increase playback speed to {rate}',
+    'page.speed.preset': 'Set playback speed to {rate}',
+    'page.toast.speedAd': "Playback speed can't be changed during an ad.",
+    'page.toast.speedError': "Couldn't change playback speed. Please try again.",
     'page.tooltip.loading': 'Checking available translations…',
     'page.tooltip.switching': 'Switching audio track…',
     'page.tooltip.active': 'Turn off translation and return to original audio',
@@ -124,7 +131,14 @@
   });
 
   const ru = Object.freeze({
-    'page.control.ariaLabel': 'Перевод звука YouTube',
+    'page.control.ariaLabel': 'Элементы управления воспроизведением YouTube',
+    'page.speed.group': 'Скорость воспроизведения',
+    'page.speed.toggle': 'Скорость воспроизведения {rate}. Выберите скорость.',
+    'page.speed.decrease': 'Снизить скорость воспроизведения до {rate}',
+    'page.speed.increase': 'Повысить скорость воспроизведения до {rate}',
+    'page.speed.preset': 'Установить скорость воспроизведения {rate}',
+    'page.toast.speedAd': 'Скорость воспроизведения нельзя изменить во время рекламы.',
+    'page.toast.speedError': 'Не удалось изменить скорость воспроизведения. Попробуйте ещё раз.',
     'page.tooltip.loading': 'Проверяем доступные переводы…',
     'page.tooltip.switching': 'Переключаем звуковую дорожку…',
     'page.tooltip.active': 'Выключить перевод и вернуть оригинал',
@@ -237,7 +251,14 @@
   });
 
   const es = Object.freeze({
-  "page.control.ariaLabel": "Traducción de audio de YouTube",
+  "page.control.ariaLabel": "Controles de reproducción de YouTube",
+  "page.speed.group": "Velocidad de reproducción",
+  "page.speed.toggle": "Velocidad de reproducción {rate}. Elige una velocidad.",
+  "page.speed.decrease": "Reducir la velocidad de reproducción a {rate}",
+  "page.speed.increase": "Aumentar la velocidad de reproducción a {rate}",
+  "page.speed.preset": "Establecer la velocidad de reproducción en {rate}",
+  "page.toast.speedAd": "No se puede cambiar la velocidad de reproducción durante un anuncio.",
+  "page.toast.speedError": "No se pudo cambiar la velocidad de reproducción. Inténtalo de nuevo.",
   "page.tooltip.loading": "Comprobando traducciones disponibles…",
   "page.tooltip.switching": "Cambiando la pista de audio…",
   "page.tooltip.active": "Desactivar la traducción y volver al audio original",
@@ -349,7 +370,14 @@
 });
 
   const fr = Object.freeze({
-  "page.control.ariaLabel": "Traduction audio de YouTube",
+  "page.control.ariaLabel": "Contrôles de lecture YouTube",
+  "page.speed.group": "Vitesse de lecture",
+  "page.speed.toggle": "Vitesse de lecture {rate}. Choisissez une vitesse.",
+  "page.speed.decrease": "Réduire la vitesse de lecture à {rate}",
+  "page.speed.increase": "Augmenter la vitesse de lecture à {rate}",
+  "page.speed.preset": "Définir la vitesse de lecture sur {rate}",
+  "page.toast.speedAd": "La vitesse de lecture ne peut pas être modifiée pendant une annonce publicitaire.",
+  "page.toast.speedError": "Impossible de modifier la vitesse de lecture. Veuillez réessayer.",
   "page.tooltip.loading": "Vérification des traductions disponibles…",
   "page.tooltip.switching": "Changement de la piste audio…",
   "page.tooltip.active": "Désactiver la traduction et revenir à l’audio d’origine",
@@ -461,7 +489,14 @@
 });
 
   const de = Object.freeze({
-  "page.control.ariaLabel": "YouTube-Audioübersetzung",
+  "page.control.ariaLabel": "YouTube-Wiedergabesteuerung",
+  "page.speed.group": "Wiedergabegeschwindigkeit",
+  "page.speed.toggle": "Wiedergabegeschwindigkeit {rate}. Wähle eine Geschwindigkeit.",
+  "page.speed.decrease": "Wiedergabegeschwindigkeit auf {rate} verringern",
+  "page.speed.increase": "Wiedergabegeschwindigkeit auf {rate} erhöhen",
+  "page.speed.preset": "Wiedergabegeschwindigkeit auf {rate} setzen",
+  "page.toast.speedAd": "Die Wiedergabegeschwindigkeit kann während einer Anzeige nicht geändert werden.",
+  "page.toast.speedError": "Die Wiedergabegeschwindigkeit konnte nicht geändert werden. Bitte versuche es erneut.",
   "page.tooltip.loading": "Verfügbare Übersetzungen werden geprüft…",
   "page.tooltip.switching": "Audiospur wird gewechselt…",
   "page.tooltip.active": "Übersetzung ausschalten und zum Originalton zurückkehren",
@@ -573,7 +608,14 @@
 });
 
   const zh = Object.freeze({
-  "page.control.ariaLabel": "YouTube 音频翻译",
+  "page.control.ariaLabel": "YouTube 播放控制",
+  "page.speed.group": "播放速度",
+  "page.speed.toggle": "播放速度 {rate}。选择速度。",
+  "page.speed.decrease": "将播放速度降低到 {rate}",
+  "page.speed.increase": "将播放速度提高到 {rate}",
+  "page.speed.preset": "将播放速度设为 {rate}",
+  "page.toast.speedAd": "广告期间无法更改播放速度。",
+  "page.toast.speedError": "无法更改播放速度，请重试。",
   "page.tooltip.loading": "正在检查可用的翻译…",
   "page.tooltip.switching": "正在切换音轨…",
   "page.tooltip.active": "关闭翻译并恢复原始音频",
@@ -685,7 +727,14 @@
 });
 
   const ar = Object.freeze({
-  "page.control.ariaLabel": "ترجمة صوت YouTube",
+  "page.control.ariaLabel": "عناصر التحكم في تشغيل YouTube",
+  "page.speed.group": "سرعة التشغيل",
+  "page.speed.toggle": "سرعة التشغيل {rate}. اختر سرعة.",
+  "page.speed.decrease": "تقليل سرعة التشغيل إلى {rate}",
+  "page.speed.increase": "زيادة سرعة التشغيل إلى {rate}",
+  "page.speed.preset": "تعيين سرعة التشغيل إلى {rate}",
+  "page.toast.speedAd": "لا يمكن تغيير سرعة التشغيل أثناء الإعلان.",
+  "page.toast.speedError": "تعذّر تغيير سرعة التشغيل. يُرجى المحاولة مرة أخرى.",
   "page.tooltip.loading": "جارٍ فحص الترجمات المتاحة…",
   "page.tooltip.switching": "جارٍ تبديل المسار الصوتي…",
   "page.tooltip.active": "إيقاف الترجمة والعودة إلى الصوت الأصلي",

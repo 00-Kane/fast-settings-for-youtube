@@ -119,7 +119,7 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.normalize('zh-CN'), 'zh');
   assert.equal(I18N.normalize('ar-EG'), 'ar');
   const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
-  assert.equal(enKeys.length, 109);
+  assert.equal(enKeys.length, 116);
   for (const code of I18N.SUPPORTED) {
     assert.deepEqual(Object.keys(I18N.DICTIONARIES[code]).sort(), enKeys, `${code} keys`);
   }
@@ -145,6 +145,8 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.translate('de', 'page.panel.title.settings'), 'Einstellungen');
   assert.equal(I18N.translate('zh', 'page.panel.title.settings'), '设置');
   assert.equal(I18N.translate('ar', 'page.panel.title.settings'), 'الإعدادات');
+  assert.equal(I18N.translate('en', 'page.speed.toggle', { rate: '1.25×' }), 'Playback speed 1.25×. Choose a speed.');
+  assert.equal(I18N.translate('ru', 'page.speed.increase', { rate: '1.5×' }), 'Повысить скорость воспроизведения до 1.5×');
   assert.equal(I18N.translate('es-ES', 'popup.active.title'), 'La traducción está activa');
   assert.equal(I18N.translate('unknown', 'popup.active.title'), 'Translation is on');
   assert.equal(I18N.translate('ru', 'missing.key'), 'missing.key');
@@ -368,4 +370,34 @@ test('regression: localized original label wins over isDefault on a Russian UI',
   assert.equal(CORE.pickOriginalTrack(tracks).id, 'en-US.4');
   assert.equal(CORE.pickTranslationTrack(tracks, 'ru').id, 'ru.3');
   assert.equal(tracks.find((item) => item.id === 'ru.3').isOriginal, false);
+});
+
+test('playback rate: clamps to 0.25–2×, snaps to 0.05× and steps around boundaries', () => {
+  assert.deepEqual([...CORE.PLAYBACK_RATE_PRESETS], [1, 1.25, 1.5, 1.75, 2]);
+  assert.deepEqual(
+    [0, 0.1, 0.25, 0.26, 1, 1.02, 1.07, 1.55, 1.99, 2, 2.1, 10].map((value) => CORE.normalizePlaybackRate(value)),
+    [0.25, 0.25, 0.25, 0.25, 1, 1, 1.05, 1.55, 2, 2, 2, 2]
+  );
+  assert.equal(CORE.normalizePlaybackRate('1.25'), 1.25);
+  for (const invalid of [null, undefined, '', 'abc', NaN, Infinity, -Infinity, {}]) {
+    assert.equal(CORE.normalizePlaybackRate(invalid), 1, String(invalid));
+  }
+  assert.equal(CORE.stepPlaybackRate(1, 1), 1.05);
+  assert.equal(CORE.stepPlaybackRate(1, -1), 0.95);
+  assert.equal(CORE.stepPlaybackRate(1.25, 1), 1.3);
+  assert.equal(CORE.stepPlaybackRate(1.25, -1), 1.2);
+  assert.equal(CORE.stepPlaybackRate(1.95, 1), 2);
+  assert.equal(CORE.stepPlaybackRate(2, 1), 2);
+  assert.equal(CORE.stepPlaybackRate(0.3, -1), 0.25);
+  assert.equal(CORE.stepPlaybackRate(0.25, -1), 0.25);
+  assert.equal(CORE.stepPlaybackRate(1.5, 0), 1.5);
+});
+
+test('playback rate formatting: compact numeric labels without trailing zeros', () => {
+  assert.deepEqual(
+    [0.25, 0.3, 1, 1.05, 1.25, 1.5, 1.75, 2].map((value) => CORE.formatPlaybackRate(value)),
+    ['0.25', '0.3', '1', '1.05', '1.25', '1.5', '1.75', '2']
+  );
+  assert.equal(CORE.formatPlaybackRate('1.333'), '1.33');
+  assert.equal(CORE.formatPlaybackRate(NaN), '1');
 });

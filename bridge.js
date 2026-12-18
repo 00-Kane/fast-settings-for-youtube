@@ -9,6 +9,7 @@
   const AUTO_ENABLE_KEY = 'autoEnable';
   const SHOW_FLAGS_KEY = 'showFlags';
   const UI_LANGUAGE_KEY = 'uiLanguage';
+  const PLAYBACK_RATE_KEY = 'playbackRate';
   const UI_LANGUAGES = new Set(['en', 'ru', 'es', 'fr', 'de', 'zh', 'ar']);
 
   let lastState = null;
@@ -16,6 +17,7 @@
   let autoEnable = false;
   let showFlags = true;
   let uiLanguage = 'en';
+  let playbackRate = null;
   let configRequest = 0;
 
   function normalizeCode(value) {
@@ -29,6 +31,12 @@
   function normalizeUiLanguage(value) {
     const code = normalizeCode(value).split('-')[0];
     return UI_LANGUAGES.has(code) ? code : 'en';
+  }
+
+  function normalizePlaybackRate(value) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+    const clamped = Math.min(2, Math.max(0.25, value));
+    return Math.round(clamped * 20) / 20;
   }
 
   // Мост намеренно самодостаточен и не использует общие файлы из MAIN-мира:
@@ -65,8 +73,9 @@
     let auto = false;
     let flags = true;
     let ui = 'en';
+    let rate = null;
     try {
-      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY]);
+      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY, PLAYBACK_RATE_KEY]);
       const languageValue = stored && stored[LANGUAGE_KEY];
       if (typeof languageValue === 'string') {
         const normalized = normalizeCode(languageValue);
@@ -75,10 +84,11 @@
       auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
       if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
       if (stored) ui = normalizeUiLanguage(stored[UI_LANGUAGE_KEY]);
+      if (stored) rate = normalizePlaybackRate(stored[PLAYBACK_RATE_KEY]);
     } catch (_) {
       // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
-    return { language, autoEnable: auto, showFlags: flags, uiLanguage: ui };
+    return { language, autoEnable: auto, showFlags: flags, uiLanguage: ui, playbackRate: rate };
   }
 
   async function sendConfig() {
@@ -89,11 +99,13 @@
     autoEnable = config.autoEnable;
     showFlags = config.showFlags;
     uiLanguage = config.uiLanguage;
+    playbackRate = config.playbackRate;
     postToPage('CONFIG', {
       lang: config.language,
       autoEnable: config.autoEnable,
       showFlags: config.showFlags,
       uiLanguage: config.uiLanguage,
+      playbackRate: config.playbackRate,
     });
   }
 
@@ -121,6 +133,14 @@
     const normalized = normalizeUiLanguage(value);
     try {
       await chrome.storage.local.set({ [UI_LANGUAGE_KEY]: normalized });
+    } catch (_) {}
+  }
+
+  async function savePlaybackRate(value) {
+    const normalized = normalizePlaybackRate(value);
+    if (normalized === null) return;
+    try {
+      await chrome.storage.local.set({ [PLAYBACK_RATE_KEY]: normalized });
     } catch (_) {}
   }
 
@@ -193,6 +213,10 @@
     }
     if (message.type === 'SET_UI_LANGUAGE') {
       saveUiLanguage(message.value);
+      return;
+    }
+    if (message.type === 'SET_PLAYBACK_RATE') {
+      savePlaybackRate(message.value);
     }
   });
 
@@ -206,11 +230,12 @@
         autoEnable,
         showFlags,
         uiLanguage,
+        playbackRate,
       });
       return undefined;
     }
     if (message.type === 'YAS_GET_PREFERENCE') {
-      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags, uiLanguage });
+      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags, uiLanguage, playbackRate });
       return undefined;
     }
     return undefined;
@@ -221,7 +246,8 @@
     if (Object.prototype.hasOwnProperty.call(changes, LANGUAGE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)
-      || Object.prototype.hasOwnProperty.call(changes, UI_LANGUAGE_KEY)) {
+      || Object.prototype.hasOwnProperty.call(changes, UI_LANGUAGE_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, PLAYBACK_RATE_KEY)) {
       lastState = null;
       sendConfig();
     }

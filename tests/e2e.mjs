@@ -147,12 +147,93 @@ async function getSetCalls(page) {
   return page.evaluate(() => window.__mock.setCalls);
 }
 
+async function speedInfo(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('#movie_player .yas-speed');
+    if (!root) return null;
+    const toggle = root.querySelector('.yas-speed__toggle');
+    const rail = root.querySelector('.yas-speed__rail');
+    const value = root.querySelector('.yas-speed__value');
+    const voice = root.parentElement.querySelector('.yas-btn');
+    const rectOf = (element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+        width: rect.width, height: rect.height,
+      };
+    };
+    const toggleRect = rectOf(toggle);
+    const railRect = rectOf(rail);
+    const voiceRect = rectOf(voice);
+    const style = getComputedStyle(rail);
+    const controlsId = toggle.getAttribute('aria-controls') || '';
+    return {
+      exists: true,
+      text: value ? value.textContent : '',
+      open: root.dataset.open === 'true',
+      modified: root.dataset.modified === 'true',
+      expanded: toggle.getAttribute('aria-expanded') === 'true',
+      toggleLabel: toggle.getAttribute('aria-label') || '',
+      toggleTitle: toggle.title || '',
+      controlsId,
+      railIdMatches: Boolean(controlsId && document.getElementById(controlsId) === rail),
+      railLabel: rail.getAttribute('aria-label') || '',
+      railVisibility: style.visibility,
+      railOpacity: style.opacity,
+      railPointerEvents: style.pointerEvents,
+      railWidth: Math.round(railRect.width),
+      railHeight: Math.round(railRect.height),
+      toggleRect,
+      railRect,
+      voiceRect,
+      isFirstInGroup: root.parentElement.firstElementChild === root,
+      staysAnchored: Math.abs(railRect.right - toggleRect.right) <= 1,
+      extendsLeft: railRect.left < toggleRect.left - 1,
+      clearsVoice: railRect.right <= voiceRect.left + 0.5,
+      buttons: Array.from(rail.querySelectorAll('button')).map((button) => ({
+        action: button.dataset.speedAction || '',
+        value: button.dataset.speedValue || '',
+        text: button.textContent || '',
+        pressed: button.getAttribute('aria-pressed') === 'true',
+        disabled: button.disabled,
+        label: button.getAttribute('aria-label') || '',
+        title: button.title || '',
+      })),
+    };
+  });
+}
+
+async function waitForSpeedOpen(page, timeout = 2500) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector('#movie_player .yas-speed');
+    const rail = root && root.querySelector('.yas-speed__rail');
+    if (!root || !rail || root.dataset.open !== 'true') return false;
+    const style = getComputedStyle(rail);
+    const rect = rail.getBoundingClientRect();
+    return style.visibility === 'visible' && parseFloat(style.opacity) > 0.99
+      && rect.width >= 359.99 && style.pointerEvents === 'auto';
+  }, null, { timeout });
+  return speedInfo(page);
+}
+
+async function waitForSpeedClosed(page, timeout = 2500) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector('#movie_player .yas-speed');
+    const rail = root && root.querySelector('.yas-speed__rail');
+    if (!root || !rail || root.dataset.open !== 'false') return false;
+    const style = getComputedStyle(rail);
+    const rect = rail.getBoundingClientRect();
+    return style.visibility === 'hidden' && rect.width <= 55;
+  }, null, { timeout });
+  return speedInfo(page);
+}
+
 async function getCounters(page) {
   return page.evaluate(() => ({ player: window.__playerClicks || 0, controls: window.__controlClicks || 0 }));
 }
 
 async function getStorage(worker) {
-  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable', 'showFlags', 'uiLanguage']));
+  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable', 'showFlags', 'uiLanguage', 'playbackRate']));
 }
 
 async function waitForStorage(worker, expected, timeout = 2500) {
@@ -166,10 +247,12 @@ async function waitForStorage(worker, expected, timeout = 2500) {
   throw new Error(`Storage did not reach ${JSON.stringify(expected)}; got ${JSON.stringify(last)}`);
 }
 
-async function openScenario(page, worker, videoId, { lang, auto }) {
-  await worker.evaluate(async ({ language, autoEnable }) => {
+async function openScenario(page, worker, videoId, { lang, auto, speed }) {
+  await worker.evaluate(async ({ language, autoEnable, playbackRate }) => {
     await chrome.storage.local.set({ preferredLanguage: language, autoEnable, showFlags: true, uiLanguage: 'en' });
-  }, { language: lang, autoEnable: auto });
+    if (typeof playbackRate === 'number') await chrome.storage.local.set({ playbackRate });
+    else await chrome.storage.local.remove('playbackRate');
+  }, { language: lang, autoEnable: auto, playbackRate: speed });
   await page.goto('https://www.youtube.com/watch?v=' + encodeURIComponent(videoId), { waitUntil: 'load' });
   await page.waitForSelector('#movie_player .ytp-right-controls-left .yas-control .yas-btn', { timeout: 8000 });
 }
@@ -1425,6 +1508,222 @@ async function main() {
     await popup.close();
     popup = null;
     ok(popupErrors.length === 0, `popup idle state also has no console errors${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
+
+    console.log('\n12. Playback speed: hover rail, preset segments, ±0.05, persistence and keyboard fallback');
+    await openScenario(page, worker, 'speed-hover', { lang: 'uk', auto: false });
+    await waitForButtonState(page, 'unavailable');
+    await page.mouse.move(520, 70);
+    const initialSpeed = await speedInfo(page);
+    ok(Boolean(initialSpeed && initialSpeed.exists), 'the speed control exists in the player');
+    eq(initialSpeed.text, '1×', 'the collapsed speed control shows only the current number');
+    eq(initialSpeed.open, false, 'the speed rail starts closed');
+    eq(initialSpeed.expanded, false, 'the toggle reports its collapsed state');
+    eq(initialSpeed.toggleLabel, 'Playback speed 1×. Choose a speed.', 'the compact control has a descriptive English label');
+    eq(initialSpeed.toggleTitle, initialSpeed.toggleLabel, 'title and aria-label match for the speed toggle');
+    eq(initialSpeed.railLabel, 'Playback speed', 'the expanded rail has an accessible group name');
+    ok(initialSpeed.railIdMatches, 'aria-controls points to the speed rail');
+    eq(initialSpeed.railVisibility, 'hidden', 'the collapsed rail is not exposed to the pointer');
+    eq(initialSpeed.railPointerEvents, 'none', 'a closed rail cannot receive input');
+    eq(initialSpeed.railWidth, 54, 'closed speed control takes only the compact footprint');
+    ok(initialSpeed.isFirstInGroup, 'speed is the first control in the group, before the voice toggle');
+    ok(initialSpeed.clearsVoice, 'the closed speed control sits left of the voice switch without overlapping it');
+    ok(initialSpeed.modified === false, 'default speed is not marked as changed');
+    sameJson(
+      initialSpeed.buttons.map((button) => button.text),
+      ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'],
+      'the rail contains minus, five preset segments, and plus'
+    );
+    sameJson(
+      initialSpeed.buttons.map((button) => button.action),
+      ['minus', 'preset', 'preset', 'preset', 'preset', 'preset', 'plus'],
+      'the rail buttons are ordered minus, presets, plus'
+    );
+    sameJson(
+      initialSpeed.buttons.filter((button) => button.action === 'preset').map((button) => button.value),
+      ['1', '1.25', '1.5', '1.75', '2'],
+      'the five preset segments are exactly 1, 1.25, 1.5, 1.75 and 2'
+    );
+    sameJson(initialSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1'], 'the 1× preset is marked active while the actual speed is 1×');
+    eq(initialSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 0.95×', 'minus announces the fine target 0.95×');
+    eq(initialSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.05×', 'plus announces the fine target 1.05×');
+    eq(initialSpeed.buttons.find((button) => button.action === 'preset' && button.value === '1.25').label, 'Set playback speed to 1.25×', 'each preset segment has its own accessible label');
+    ok(initialSpeed.buttons.every((button) => !button.disabled), 'minus and plus are both enabled at 1×');
+    eq(await getActiveId(page), 'en-US.4', 'speed UI is present independently of lacking a preferred translation');
+    eq((await buttonInfo(page)).state, 'unavailable', 'the voice switch is still locked because Ukrainian is unavailable');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'showing the speed control does not change playback');
+    eq((await getStorage(worker)).playbackRate, undefined, 'no speed preference is written before the user chooses one');
+    const speedCounters = await getCounters(page);
+
+    await page.locator('#movie_player .yas-speed__toggle').hover();
+    let openedSpeed = await waitForSpeedOpen(page);
+    eq(openedSpeed.open, true, 'hovering the speed toggle opens the rail without a click');
+    eq(openedSpeed.expanded, true, 'the toggle reports its expanded state');
+    eq(openedSpeed.railVisibility, 'visible', 'the opened rail is visible');
+    eq(openedSpeed.railOpacity, '1', 'the opened rail is fully opaque');
+    eq(openedSpeed.railPointerEvents, 'auto', 'the opened rail accepts pointer input');
+    eq(openedSpeed.railWidth, 360, 'the opened rail is the wide segmented strip');
+    eq(openedSpeed.railHeight, 34, 'the rail keeps the control-bar height');
+    ok(openedSpeed.staysAnchored, 'the rail right edge stays anchored to the compact speed control');
+    ok(openedSpeed.extendsLeft, 'the rail grows to the left, away from the voice switch');
+    ok(openedSpeed.clearsVoice, 'the wide rail does not overlap the voice switch');
+    sameJson(openedSpeed.toggleRect, initialSpeed.toggleRect, 'the compact speed number stays under the pointer');
+    sameJson(openedSpeed.voiceRect, initialSpeed.voiceRect, 'hover expansion does not shift the voice switch or other controls');
+    eq(openedSpeed.text, '1×', 'opening the rail does not change the displayed speed');
+    eq(openedSpeed.modified, false, 'opening the rail does not mark speed as changed');
+    sameJson(openedSpeed.buttons.map((button) => button.text), ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'], 'all seven speed choices are laid out in the opened strip');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'hover alone makes no setPlaybackRate call');
+    eq((await getStorage(worker)).playbackRate, undefined, 'hover alone writes no speed preference');
+    sameJson(await getCounters(page), speedCounters, 'hover expansion does not trigger the native player controls');
+    await page.screenshot({ path: path.join(artifactsDir, 'speed-hover.png'), fullPage: true });
+
+    await page.locator('#movie_player .yas-speed__preset[data-speed-value="1.5"]').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 1.5);
+    await waitForStorage(worker, { playbackRate: 1.5 });
+    let chosenSpeed = await speedInfo(page);
+    eq(chosenSpeed.text, '1.5×', 'clicking the 1.5 segment updates the compact value');
+    eq(chosenSpeed.modified, true, 'non-default speed is marked as changed');
+    eq(chosenSpeed.open, true, 'the rail remains open while the pointer stays on it after choosing');
+    eq(chosenSpeed.expanded, true, 'the expanded aria state remains true after choosing');
+    sameJson(chosenSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'exactly the 1.5× preset is shown as active');
+    eq(chosenSpeed.toggleLabel, 'Playback speed 1.5×. Choose a speed.', 'the toggle label reflects the new actual speed');
+    eq(chosenSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.45×', 'minus now targets 1.45×');
+    eq(chosenSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.55×', 'plus now targets 1.55×');
+    eq(await page.evaluate(() => window.__mock.playbackRate), 1.5, 'the player itself is actually playing at 1.5×');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5], 'setPlaybackRate received 1.5 exactly once');
+    eq(await getActiveId(page), 'en-US.4', 'changing speed does not change the active audio track');
+    sameJson(await getSetCalls(page), [], 'changing speed makes no setAudioTrack call');
+    eq((await getStorage(worker)).preferredLanguage, 'uk', 'the preferred-language preference is untouched by speed');
+    eq((await getStorage(worker)).autoEnable, false, 'the autoplay setting is untouched by speed');
+    eq((await getStorage(worker)).showFlags, true, 'the marker-style setting is untouched by speed');
+    eq((await getStorage(worker)).uiLanguage, 'en', 'the interface-language setting is untouched by speed');
+    sameJson(await getCounters(page), speedCounters, 'choosing a speed segment does not trigger native click handlers');
+
+    await page.locator('#movie_player .yas-speed__step--plus').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 1.55);
+    await waitForStorage(worker, { playbackRate: 1.55 });
+    let fineSpeed = await speedInfo(page);
+    eq(fineSpeed.text, '1.55×', 'plus moves from 1.5× to 1.55× in a 0.05 step');
+    eq(fineSpeed.buttons.filter((button) => button.pressed).length, 0, 'a non-preset fine speed highlights no preset segment');
+    eq(fineSpeed.toggleLabel, 'Playback speed 1.55×. Choose a speed.', 'the compact label shows the fine value with two decimals');
+    eq(fineSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.5×', 'minus from 1.55× targets 1.5×');
+    eq(fineSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.6×', 'plus from 1.55× targets 1.6×');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5, 1.55], 'plus sent the 1.55 rate to the player');
+
+    await page.locator('#movie_player .yas-speed__step--minus').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 1.5);
+    await waitForStorage(worker, { playbackRate: 1.5 });
+    fineSpeed = await speedInfo(page);
+    eq(fineSpeed.text, '1.5×', 'minus returns from 1.55× to 1.5× in a 0.05 step');
+    sameJson(fineSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'the preset segment lights up again when the fine value lands on it');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5, 1.55, 1.5], 'minus sent the 1.5 rate to the player');
+
+    await page.locator('#movie_player .yas-speed__preset[data-speed-value="2"]').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 2);
+    await waitForStorage(worker, { playbackRate: 2 });
+    let maxSpeed = await speedInfo(page);
+    eq(maxSpeed.text, '2×', 'the 2 segment reaches 2×');
+    eq(maxSpeed.buttons.find((button) => button.action === 'plus').disabled, true, 'plus is disabled at the 2× upper bound');
+    eq(maxSpeed.buttons.find((button) => button.action === 'minus').disabled, false, 'minus stays enabled at 2×');
+    eq(maxSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.95×', 'minus from the upper bound steps to 1.95×');
+    eq(maxSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 2×', 'the disabled plus remains clamped at 2×');
+    sameJson(maxSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['2'], 'the 2× preset is the active segment');
+    const callsAtMax = await page.evaluate(() => window.__mock.playbackRateCalls);
+    await page.locator('#movie_player .yas-speed__step--plus').evaluate((button) => button.click());
+    await delay(120);
+    eq(await page.evaluate(() => window.__mock.playbackRate), 2, 'attempting to exceed the maximum leaves playback at 2×');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), callsAtMax, 'disabled plus makes no player call at the upper bound');
+
+    await page.evaluate(() => window.__mock.setNativePlaybackRate(1.25));
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-speed__value')?.textContent === '1.25×');
+    let nativeSpeed = await speedInfo(page);
+    eq(nativeSpeed.text, '1.25×', 'a native YouTube speed change updates the compact number');
+    sameJson(nativeSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.25'], 'the native 1.25× speed highlights the matching segment');
+    eq(nativeSpeed.modified, true, 'native non-default speed is shown as modified');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), callsAtMax, 'mirroring a native change does not call setPlaybackRate');
+    eq((await getStorage(worker)).playbackRate, 2, 'native playback changes are mirrored without overwriting the speed saved through the extension');
+
+    await page.locator('#movie_player .yas-speed__step--plus').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 1.3);
+    await waitForStorage(worker, { playbackRate: 1.3 });
+    let afterNative = await speedInfo(page);
+    eq(afterNative.text, '1.3×', 'plus after a native 1.25× change starts from the actual value and reaches 1.3×');
+    sameJson(afterNative.buttons.filter((button) => button.pressed), [], '1.3× matches none of the five preset segments');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [...callsAtMax, 1.3], 'the fine step after a native change sends the expected rate');
+
+    await page.locator('#movie_player .yas-speed__preset[data-speed-value="1.5"]').click();
+    await page.waitForFunction(() => window.__mock.playbackRate === 1.5);
+    await waitForStorage(worker, { playbackRate: 1.5 });
+    let rememberedSpeed = await speedInfo(page);
+    eq(rememberedSpeed.text, '1.5×', 'final remembered speed in the first tab is 1.5×');
+    await page.screenshot({ path: path.join(artifactsDir, 'speed-chosen.png'), fullPage: true });
+
+    await page.mouse.move(520, 70);
+    let autoClosed = await waitForSpeedClosed(page);
+    eq(autoClosed.open, false, 'the rail closes automatically after the pointer leaves');
+    eq(autoClosed.expanded, false, 'the toggle reports collapsed after pointer leave');
+    eq(autoClosed.railVisibility, 'hidden', 'the closed rail becomes hidden again');
+    eq(autoClosed.railWidth, 54, 'the closed rail shrinks back to the compact footprint');
+    eq(autoClosed.text, '1.5×', 'collapsing keeps the chosen 1.5× number visible');
+    eq(autoClosed.modified, true, 'the selected non-default speed stays highlighted after collapse');
+
+    await page.locator('#movie_player .yas-speed__toggle').hover();
+    await waitForSpeedOpen(page);
+    await page.locator('#movie_player .yas-speed__toggle').click();
+    await page.mouse.move(520, 70);
+    await delay(330);
+    let pinnedSpeed = await speedInfo(page);
+    eq(pinnedSpeed.open, true, 'clicking the compact speed number pins the rail open on pointer leave');
+    eq(pinnedSpeed.railVisibility, 'visible', 'the pinned rail remains visible away from the control');
+    await page.locator('.mock-meta h1').click();
+    let outsideClosed = await waitForSpeedClosed(page);
+    eq(outsideClosed.open, false, 'clicking outside dismisses a pinned speed rail');
+
+    await page.locator('#movie_player .yas-speed__toggle').focus();
+    await page.keyboard.press('Enter');
+    let keyboardOpened = await waitForSpeedOpen(page);
+    eq(keyboardOpened.open, true, 'Enter on the focused speed toggle opens the rail without a mouse');
+    await delay(300);
+    eq((await speedInfo(page)).open, true, 'the keyboard-opened rail stays open without hover');
+    await page.keyboard.press('Escape');
+    let escapedSpeed = await waitForSpeedClosed(page);
+    eq(escapedSpeed.open, false, 'Escape closes the keyboard-opened speed rail');
+    eq(await page.evaluate(() => document.activeElement?.classList.contains('yas-speed__toggle')), true, 'Escape returns focus to the compact speed toggle');
+
+    await worker.evaluate(async () => chrome.storage.local.set({ uiLanguage: 'ru' }));
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-speed__toggle')?.getAttribute('aria-label') === 'Скорость воспроизведения 1.5×. Выберите скорость.');
+    const ruSpeed = await speedInfo(page);
+    eq(ruSpeed.toggleLabel, 'Скорость воспроизведения 1.5×. Выберите скорость.', 'the speed toggle label follows the Russian interface');
+    eq(ruSpeed.railLabel, 'Скорость воспроизведения', 'the speed rail group name is Russian');
+    eq(ruSpeed.buttons.find((button) => button.action === 'minus').label, 'Снизить скорость воспроизведения до 1.45×', 'minus aria-label is Russian and names the target');
+    eq((await buttonInfo(page)).armLabel, 'Элементы управления воспроизведением YouTube', 'the parent control group label now reflects audio and speed controls');
+    await worker.evaluate(async () => chrome.storage.local.set({ uiLanguage: 'en' }));
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-speed__toggle')?.getAttribute('aria-label') === 'Playback speed 1.5×. Choose a speed.');
+    eq((await speedInfo(page)).railLabel, 'Playback speed', 'the speed labels return to English with the interface');
+
+    await page.evaluate(() => window.__mock.navigate('speed-next', window.__mock.DEFAULT_TRACKS, 'en-US.4'));
+    await page.waitForFunction(() => window.__mock.videoId === 'speed-next' && window.__mock.playbackRate === 1.5);
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-speed__value')?.textContent === '1.5×');
+    const nextVideoSpeed = await speedInfo(page);
+    eq(nextVideoSpeed.text, '1.5×', 'the next video in the same tab restores the remembered 1.5× speed');
+    eq(nextVideoSpeed.open, false, 'the speed rail stays collapsed on the next video');
+    sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [1.5], 'the saved speed is applied once after the mock player resets the new video to 1×');
+    eq(await getActiveId(page), 'en-US.4', 'applying remembered speed on the next video does not switch audio');
+    eq((await getStorage(worker)).playbackRate, 1.5, 'storage still holds the chosen speed after navigation');
+
+    const speedTab = await context.newPage();
+    attachErrors(speedTab, newTabErrors, 'speed new tab');
+    await speedTab.setViewportSize({ width: 1280, height: 880 });
+    await speedTab.goto('https://www.youtube.com/watch?v=speed-brand-new-tab', { waitUntil: 'load' });
+    await speedTab.waitForFunction(() => window.__mock && window.__mock.playbackRate === 1.5, null, { timeout: 8000 });
+    await speedTab.waitForFunction(() => document.querySelector('#movie_player .yas-speed__value')?.textContent === '1.5×', null, { timeout: 8000 });
+    const speedInNewTab = await speedInfo(speedTab);
+    eq(speedInNewTab.text, '1.5×', 'a brand-new tab opens with the remembered speed already applied');
+    eq(speedInNewTab.open, false, 'the new tab shows only the compact collapsed speed control');
+    eq(speedInNewTab.modified, true, 'the remembered non-default speed is visible as modified in the new tab');
+    sameJson(await speedTab.evaluate(() => window.__mock.playbackRateCalls), [1.5], 'the brand-new tab calls setPlaybackRate once with the remembered speed');
+    eq(await getActiveId(speedTab), 'en-US.4', 'the remembered speed does not change audio or enable translation by itself');
+    await speedTab.close();
+    await page.bringToFront();
 
     ok(pageErrors.length === 0, `main mock YouTube tab has no console errors${pageErrors.length ? ': ' + pageErrors.join(' | ') : ''}`);
     ok(newTabErrors.length === 0, `new mock YouTube tab has no console errors${newTabErrors.length ? ': ' + newTabErrors.join(' | ') : ''}`);

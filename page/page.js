@@ -15,6 +15,8 @@
   const POLL_INTERVAL_MS = 600;
   const NO_DATA_GRACE_MS = 7000;
   const SWITCH_CONFIRM_TIMEOUT_MS = 3500;
+  const SPEED_CLOSE_DELAY_MS = 220;
+  const SPEED_RAIL_ID = 'yas-speed-rail';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -85,6 +87,7 @@
   let autoEnable = false;
   let showFlags = true;
   let uiLanguage = I18N.DEFAULT;
+  let playbackRatePreference = null;
   let configReceived = false;
   let switching = false;
 
@@ -96,6 +99,19 @@
   let toggleBtn = null;
   let arrowBtn = null;
   let controlHost = null;
+  let speedEl = null;
+  let speedToggle = null;
+  let speedValueEl = null;
+  let speedRail = null;
+  let speedMinusBtn = null;
+  let speedPlusBtn = null;
+  let speedPresetButtons = [];
+  let speedOpen = false;
+  let speedPinned = false;
+  let speedHovered = false;
+  let speedCloseTimer = 0;
+  let actualPlaybackRate = CORE.PLAYBACK_RATE_DEFAULT;
+  let speedAppliedVideoId = '';
 
   let panelEl = null;
   let panelPlayer = null;
@@ -267,6 +283,315 @@
     return t('page.tooltip.unavailable', { name });
   }
 
+  /* ── Скорость воспроизведения ───────────────────────────────────────── */
+
+  function speedRateText(value) {
+    return `${CORE.formatPlaybackRate(value)}×`;
+  }
+
+  function clearSpeedCloseTimer() {
+    if (speedCloseTimer) {
+      clearTimeout(speedCloseTimer);
+      speedCloseTimer = 0;
+    }
+  }
+
+  function renderSpeedControl() {
+    if (!speedEl || !speedToggle || !speedValueEl) return;
+    const normalized = CORE.normalizePlaybackRate(actualPlaybackRate);
+    const displayText = speedRateText(actualPlaybackRate);
+    if (speedValueEl.textContent !== displayText) speedValueEl.textContent = displayText;
+
+    const toggleLabel = t('page.speed.toggle', { rate: displayText });
+    speedToggle.setAttribute('aria-label', toggleLabel);
+    speedToggle.title = toggleLabel;
+    speedToggle.setAttribute('aria-expanded', String(speedOpen));
+    speedEl.dataset.open = String(speedOpen);
+    speedEl.dataset.modified = String(Math.abs(normalized - CORE.PLAYBACK_RATE_DEFAULT) > 0.0001);
+    if (speedRail) speedRail.setAttribute('aria-label', t('page.speed.group'));
+
+    if (speedMinusBtn) {
+      const target = CORE.stepPlaybackRate(normalized, -1);
+      const label = t('page.speed.decrease', { rate: speedRateText(target) });
+      speedMinusBtn.disabled = normalized <= CORE.PLAYBACK_RATE_MIN + 0.0001;
+      speedMinusBtn.setAttribute('aria-label', label);
+      speedMinusBtn.title = label;
+    }
+    if (speedPlusBtn) {
+      const target = CORE.stepPlaybackRate(normalized, 1);
+      const label = t('page.speed.increase', { rate: speedRateText(target) });
+      speedPlusBtn.disabled = normalized >= CORE.PLAYBACK_RATE_MAX - 0.0001;
+      speedPlusBtn.setAttribute('aria-label', label);
+      speedPlusBtn.title = label;
+    }
+    for (const entry of speedPresetButtons) {
+      const active = Math.abs(normalized - entry.value) <= 0.0001;
+      entry.button.setAttribute('aria-pressed', String(active));
+      entry.button.dataset.active = String(active);
+      entry.button.setAttribute('aria-label', t('page.speed.preset', { rate: speedRateText(entry.value) }));
+    }
+  }
+
+  function readPlaybackRateFromPlayer(player) {
+    try {
+      if (player && typeof player.getPlaybackRate === 'function') {
+        const value = Number(player.getPlaybackRate());
+        if (Number.isFinite(value) && value > 0) return value;
+      }
+    } catch (_) {}
+    try {
+      const video = player && (player.querySelector('video.html5-main-video') || player.querySelector('video'));
+      if (video) {
+        const value = Number(video.playbackRate);
+        if (Number.isFinite(value) && value > 0) return value;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /**
+   * The public YouTube player exposes get/setPlaybackRate. Fall back to the
+   * underlying HTMLVideoElement for player variants or future API changes.
+   */
+  function writePlaybackRateToPlayer(player, rate, notify) {
+    if (!player) return false;
+    let methodWasCalled = false;
+    try {
+      if (typeof player.setPlaybackRate === 'function') {
+        const result = player.setPlaybackRate(rate);
+        methodWasCalled = true;
+        if (result && typeof result.then === 'function') {
+          result.catch((error) => {
+            console.warn('[Audio Switch] Could not change playback speed:', error);
+            if (notify) showToast(t('page.toast.speedError'));
+            const livePlayer = document.querySelector('#movie_player');
+            if (livePlayer) syncActualPlaybackRate(livePlayer);
+          });
+          return true;
+        }
+        const actual = readPlaybackRateFromPlayer(player);
+        if (actual !== null && Math.abs(actual - rate) <= 0.011) return true;
+      }
+    } catch (error) {
+      console.warn('[Audio Switch] setPlaybackRate failed; trying the video element:', error);
+    }
+    try {
+      const video = player.querySelector('video.html5-main-video') || player.querySelector('video');
+      if (video) {
+        video.playbackRate = rate;
+        return true;
+      }
+    } catch (error) {
+      console.warn('[Audio Switch] Could not set video.playbackRate:', error);
+    }
+    if (methodWasCalled) return true;
+    if (notify) showToast(t('page.toast.speedError'));
+    return false;
+  }
+
+  function syncActualPlaybackRate(player) {
+    const actual = readPlaybackRateFromPlayer(player);
+    if (actual === null) return;
+    if (Math.abs(actual - actualPlaybackRate) > 0.0005) {
+      actualPlaybackRate = actual;
+      renderSpeedControl();
+    }
+  }
+
+  function applyPreferredPlaybackRate(player, videoId) {
+    if (!player || playbackRatePreference === null) return;
+    speedAppliedVideoId = videoId;
+    actualPlaybackRate = playbackRatePreference;
+    renderSpeedControl();
+    if (!writePlaybackRateToPlayer(player, playbackRatePreference, false)) {
+      speedAppliedVideoId = '';
+    }
+  }
+
+  function syncPlaybackRate(player, videoId, playerVideoId) {
+    if (isAdPlaying(player)) {
+      speedAppliedVideoId = '';
+      syncActualPlaybackRate(player);
+      return;
+    }
+    if (configReceived && playbackRatePreference !== null
+      && playerVideoId === videoId && speedAppliedVideoId !== videoId) {
+      applyPreferredPlaybackRate(player, videoId);
+      return;
+    }
+    syncActualPlaybackRate(player);
+  }
+
+  /**
+   * Called only for an explicit click on the extension's speed controls. A
+   * hover expands the rail but never changes playback by itself.
+   */
+  function changePlaybackRate(nextRate) {
+    const player = document.querySelector('#movie_player');
+    if (!player) return;
+    if (isAdPlaying(player)) {
+      showToast(t('page.toast.speedAd'));
+      return;
+    }
+    const normalized = CORE.normalizePlaybackRate(nextRate);
+    const previousActual = actualPlaybackRate;
+    actualPlaybackRate = normalized;
+    renderSpeedControl();
+    if (!writePlaybackRateToPlayer(player, normalized, true)) {
+      actualPlaybackRate = previousActual;
+      renderSpeedControl();
+      return;
+    }
+    playbackRatePreference = normalized;
+    speedAppliedVideoId = getVideoIdFromUrl();
+    post({ type: 'SET_PLAYBACK_RATE', value: normalized });
+    renderSpeedControl();
+  }
+
+  function handleSpeedPointerEnter() {
+    speedHovered = true;
+    clearSpeedCloseTimer();
+    if (panelOpen) return;
+    if (!speedOpen) {
+      speedOpen = true;
+      renderSpeedControl();
+    }
+  }
+
+  function handleSpeedPointerLeave() {
+    speedHovered = false;
+    if (speedPinned) return;
+    clearSpeedCloseTimer();
+    speedCloseTimer = setTimeout(() => {
+      speedCloseTimer = 0;
+      if (!speedOpen || speedPinned || speedHovered) return;
+      speedOpen = false;
+      renderSpeedControl();
+    }, SPEED_CLOSE_DELAY_MS);
+  }
+
+  function handleSpeedToggleClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (speedPinned) {
+      speedPinned = false;
+      clearSpeedCloseTimer();
+      if (!speedHovered) speedOpen = false;
+      renderSpeedControl();
+      return;
+    }
+    if (panelOpen) closePanel(false);
+    clearSpeedCloseTimer();
+    speedPinned = true;
+    speedOpen = true;
+    renderSpeedControl();
+  }
+
+  function handleSpeedKeydown(event) {
+    event.stopPropagation();
+    if (event.key !== 'Escape' || !speedOpen) return;
+    event.preventDefault();
+    const active = document.activeElement;
+    const shouldMoveFocus = Boolean(active && speedEl && speedEl.contains(active) && active !== speedToggle);
+    speedPinned = false;
+    speedHovered = false;
+    clearSpeedCloseTimer();
+    speedOpen = false;
+    renderSpeedControl();
+    if (shouldMoveFocus && speedToggle) speedToggle.focus({ preventScroll: true });
+  }
+
+  function onDocumentSpeedPointerDown(event) {
+    if (!speedPinned) return;
+    const target = event.target;
+    if (speedEl && target instanceof Node && speedEl.contains(target)) return;
+    speedPinned = false;
+    clearSpeedCloseTimer();
+    speedOpen = false;
+    renderSpeedControl();
+  }
+
+  function onDocumentRateChange(event) {
+    const player = document.querySelector('#movie_player');
+    if (!player || !(event.target instanceof Node) || !player.contains(event.target)) return;
+    syncActualPlaybackRate(player);
+  }
+
+  function createSpeedControl() {
+    const root = createEl('span', 'yas-speed');
+    root.dataset.open = 'false';
+    root.dataset.modified = 'false';
+
+    const toggle = createEl('button', 'yas-speed__toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', SPEED_RAIL_ID);
+    toggle.setAttribute('aria-expanded', 'false');
+    const value = createEl('span', 'yas-speed__value', speedRateText(actualPlaybackRate));
+    value.setAttribute('aria-hidden', 'true');
+    toggle.appendChild(value);
+    toggle.addEventListener('click', handleSpeedToggleClick);
+
+    const rail = createEl('div', 'yas-speed__rail');
+    rail.id = SPEED_RAIL_ID;
+    rail.setAttribute('role', 'group');
+
+    const minus = createEl('button', 'yas-speed__step yas-speed__step--minus', '−');
+    minus.type = 'button';
+    minus.dataset.speedAction = 'minus';
+    minus.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, -1));
+    });
+    rail.appendChild(minus);
+
+    const presets = [];
+    for (const preset of CORE.PLAYBACK_RATE_PRESETS) {
+      const button = createEl('button', 'yas-speed__preset', speedRateText(preset));
+      button.type = 'button';
+      button.dataset.speedAction = 'preset';
+      button.dataset.speedValue = String(preset);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        changePlaybackRate(preset);
+      });
+      presets.push({ button, value: preset });
+      rail.appendChild(button);
+    }
+
+    const plus = createEl('button', 'yas-speed__step yas-speed__step--plus', '+');
+    plus.type = 'button';
+    plus.dataset.speedAction = 'plus';
+    plus.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, 1));
+    });
+    rail.appendChild(plus);
+
+    root.appendChild(toggle);
+    root.appendChild(rail);
+    root.addEventListener('pointerenter', handleSpeedPointerEnter);
+    root.addEventListener('pointerleave', handleSpeedPointerLeave);
+    root.addEventListener('keydown', handleSpeedKeydown);
+    root.addEventListener('keyup', stopEvents);
+    root.addEventListener('click', stopEvents);
+    ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
+      .forEach((type) => root.addEventListener(type, stopEvents));
+
+    speedEl = root;
+    speedToggle = toggle;
+    speedValueEl = value;
+    speedRail = rail;
+    speedMinusBtn = minus;
+    speedPlusBtn = plus;
+    speedPresetButtons = presets;
+    renderSpeedControl();
+    return root;
+  }
+
   function createControlGroup() {
     const group = createEl('span', 'yas-control');
     group.dataset.yasState = 'loading';
@@ -317,6 +642,7 @@
     arrow.addEventListener('keydown', stopEvents);
     arrow.addEventListener('keyup', stopEvents);
 
+    group.appendChild(createSpeedControl());
     group.appendChild(btn);
     group.appendChild(arrow);
     toggleBtn = btn;
@@ -343,14 +669,28 @@
 
   function removeControl() {
     closePanel(false);
+    clearSpeedCloseTimer();
+    speedOpen = false;
+    speedPinned = false;
+    speedHovered = false;
     if (controlEl) controlEl.remove();
     controlEl = null;
     toggleBtn = null;
     arrowBtn = null;
     controlHost = null;
+    speedEl = null;
+    speedToggle = null;
+    speedValueEl = null;
+    speedRail = null;
+    speedMinusBtn = null;
+    speedPlusBtn = null;
+    speedPresetButtons = [];
+    speedAppliedVideoId = '';
   }
 
   function renderControls() {
+    renderSpeedControl();
+    if (controlEl) controlEl.setAttribute('aria-label', t('page.control.ariaLabel'));
     if (!controlEl || !toggleBtn || !arrowBtn || !lastState) return;
     const state = lastState;
     const meta = LANGS.getLanguageInfo(state.preferred || preferredCode);
@@ -1158,6 +1498,7 @@
       );
       return;
     }
+    syncPlaybackRate(player, videoId, playerVideoId);
 
     let rawTracks = null;
     try {
@@ -1314,17 +1655,27 @@
       const nextAuto = Boolean(message.autoEnable);
       const nextFlags = message.showFlags !== false;
       const nextUi = I18N.normalize(message.uiLanguage);
+      const nextPlaybackRate = message.playbackRate == null
+        ? null
+        : CORE.normalizePlaybackRate(message.playbackRate);
       const hadConfig = configReceived;
       const languageChanged = Boolean(nextLanguage) && nextLanguage !== preferredCode;
       const autoChanged = nextAuto !== autoEnable;
       const flagsChanged = nextFlags !== showFlags;
       const uiChanged = nextUi !== uiLanguage;
+      const playbackRateChanged = nextPlaybackRate !== playbackRatePreference;
 
       if (nextLanguage) preferredCode = nextLanguage;
       autoEnable = nextAuto;
       showFlags = nextFlags;
       uiLanguage = nextUi;
+      playbackRatePreference = nextPlaybackRate;
       configReceived = true;
+
+      if (playbackRateChanged) {
+        speedAppliedVideoId = '';
+        renderSpeedControl();
+      }
 
       // Изменение только настройки автозапуска (например, в другой вкладке)
       // не должно задним числом переключать уже открытые ролики.
@@ -1353,6 +1704,8 @@
   window.addEventListener('yt-player-updated', () => {
     if (!switching) refresh();
   }, true);
+  document.addEventListener('pointerdown', onDocumentSpeedPointerDown, true);
+  document.addEventListener('ratechange', onDocumentRateChange, true);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
   });

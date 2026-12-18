@@ -1,8 +1,8 @@
 {
   "name": "youtube-audio-switch",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
-  "description": "Chrome/Yandex Browser extension: toggle YouTube translated audio tracks, pick from the languages the video offers, and control autoplay on new tabs.",
+  "description": "Chrome/Yandex Browser extension: toggle YouTube translated audio tracks, pick from the languages a video offers, and quickly adjust playback speed.",
   "scripts": {
     "test": "node --test tests/core.test.mjs",
     "test:e2e": "node tests/e2e.mjs",

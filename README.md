@@ -13,6 +13,8 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 ## Features
 
 - **One-click translation toggle.** White means off; red means a translation is playing. Click the red button to return to the original track.
+- **Playback speed on hover.** The current speed sits as a compact number immediately left of the audio switch. Hovering expands it into a wide strip with `−`, five preset segments (`1×`, `1.25×`, `1.5×`, `1.75×`, `2×`), and `+`. Use `−`/`+` for fine `0.05×` steps in the `0.25–2×` range. Hovering only reveals the strip; a click applies the speed. On a touch screen, tap the number; with a keyboard, focus it and press `Enter`, use `Tab` to reach the choices, and `Esc` to close.
+- **Remembers your pace.** A speed chosen in the strip is saved locally and applied to new tabs and videos. The displayed number always follows the player, including changes made in YouTube's own speed menu. Speed can be changed even when the preferred translation is unavailable, and it never changes which audio track is playing or your other preferences.
 - **Real tracks only.** The accordion lists exactly what the video offers, with the original track first. Click any row to switch to it directly.
 - **Native names, two marker styles.** Language names stay in their own script. Show colorful country flags or turn on **Gray code badges** to replace them with minimal neutral markers.
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
@@ -32,16 +34,18 @@ Full step-by-step guide: [INSTALL.md](INSTALL.md).
 
 If you cloned this repository, load the repository root as the unpacked extension — no build step is needed. After updating an already loaded extension, click reload on its card and refresh the YouTube tab.
 
+The published `v1.0.1` download contains the audio-track controls only. Playback speed is in the `v1.1.0` development build on `main`: load a fresh clone of the repository root (or a locally built archive) to test it until that version is released.
+
 ## How to use
 
-1. Open a regular YouTube video that offers more than one audio track.
-2. Hover the player: the audio button and its arrow appear just left of the autoplay control, marked with the current translation language. Click the button to enable the translation; click the red button again to restore the original. A locked button means the preferred translation is unavailable for this video; the arrow still opens the track list.
+1. Open any regular desktop YouTube video. To switch translations, the video must offer more than one audio track; playback speed works independently.
+2. Hover the player: the speed number, audio button, and arrow appear just left of the autoplay control. The audio button is marked with the current translation language. Click the audio button to enable the translation; click the red button again to restore the original. A locked button means the preferred translation is unavailable for this video; the arrow still opens the track list.
 3. Click the arrow to open **Audio tracks**. The original is tagged **Original** and appears first; below it are all other tracks the player returned. Click a row to switch. Click the gear to change autoplay, flag style or interface language. Settings are optional.
 ## Privacy and permissions
 
 Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.ru.md)).
 
-- `storage` keeps four preferences locally: `preferredLanguage`, `autoEnable`, `showFlags` and `uiLanguage`. Nothing is sent anywhere.
+- `storage` keeps five preferences locally: `preferredLanguage`, `autoEnable`, `showFlags`, `uiLanguage` and `playbackRate`. Speed is written only after you choose it with the strip. Nothing is sent anywhere.
 - `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and switch audio on the YouTube player.
 - No accounts, analytics, remote code or extension-initiated network requests. Flags are bundled and work offline. The extension is independent of YouTube and not affiliated with Google.
 
@@ -50,16 +54,17 @@ Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.
 - The extension switches only audio tracks that YouTube already provides; it does not generate translations. A missing preferred translation locks the button, while other available tracks remain selectable.
 - The original is identified by YouTube's original label (including localized labels), not by the `isDefault` flag. The player's internal audio methods may change over time.
 - Audio switching is unavailable during ads. Shorts and mobile YouTube are not supported; the main target is the desktop watch page.
+- Speed chosen with the extension's strip is remembered for new tabs and videos. Changes made in YouTube's native speed menu update the number but do not overwrite the speed saved by the extension. Speed changes are unavailable during ads.
 
 ## Development
 
 ```powershell
 npm install
 npx playwright-core install chromium
-npm test               # 21 unit checks
-npm run test:e2e       # 519 Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/youtube-audio-switch-v1.0.1.zip
-npm run build:store    # dist/youtube-audio-switch-v1.0.1-store.zip, manifest at the ZIP root
+npm test               # 23 unit checks
+npm run test:e2e       # 634 Chromium checks; screenshots go to tests/artifacts
+npm run build          # dist/youtube-audio-switch-v1.1.0.zip
+npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.

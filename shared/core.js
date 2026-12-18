@@ -17,6 +17,11 @@
     hk: 'hant',
     mo: 'hant',
   });
+  const PLAYBACK_RATE_MIN = 0.25;
+  const PLAYBACK_RATE_MAX = 2;
+  const PLAYBACK_RATE_STEP = 0.05;
+  const PLAYBACK_RATE_DEFAULT = 1;
+  const PLAYBACK_RATE_PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2]);
   // YouTube подписывает оригинальную дорожку словом «original» на языке
   // интерфейса: "English (US) original", "Английский (США) оригинал" и т.п.
   // Флаг isDefault для этого не подходит: YouTube может поставить его
@@ -208,6 +213,42 @@
     return { original, translations };
   }
 
+  /**
+   * Playback-speed values are stored as plain numbers. User choices are snapped
+   * to the 0.05 step and clamped to YouTube's regular 0.25–2 range. Keeping the
+   * value numeric (rather than an index of a preset) leaves room for a future
+   * slider without changing stored preferences.
+   */
+  function normalizePlaybackRate(value, fallback = PLAYBACK_RATE_DEFAULT) {
+    let number = null;
+    if (typeof value === 'number') number = value;
+    else if (typeof value === 'string' && value.trim() !== '') number = Number(value);
+    if (!Number.isFinite(number)) {
+      const fallbackNumber = typeof fallback === 'number' ? fallback : PLAYBACK_RATE_DEFAULT;
+      return Number.isFinite(fallbackNumber) ? fallbackNumber : PLAYBACK_RATE_DEFAULT;
+    }
+    const clamped = Math.min(PLAYBACK_RATE_MAX, Math.max(PLAYBACK_RATE_MIN, number));
+    const ticks = Math.round(clamped / PLAYBACK_RATE_STEP);
+    return Number((ticks * PLAYBACK_RATE_STEP).toFixed(2));
+  }
+
+  function stepPlaybackRate(value, direction) {
+    const current = normalizePlaybackRate(value);
+    const numericDirection = Number(direction);
+    const sign = numericDirection > 0 ? 1 : (numericDirection < 0 ? -1 : 0);
+    if (!sign) return current;
+    const ticks = Math.round(current / PLAYBACK_RATE_STEP) + sign;
+    const minTicks = Math.round(PLAYBACK_RATE_MIN / PLAYBACK_RATE_STEP);
+    const maxTicks = Math.round(PLAYBACK_RATE_MAX / PLAYBACK_RATE_STEP);
+    return Number((Math.min(maxTicks, Math.max(minTicks, ticks)) * PLAYBACK_RATE_STEP).toFixed(2));
+  }
+
+  function formatPlaybackRate(value) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric) || numeric <= 0) return '1';
+    return String(Number(numeric.toFixed(2)));
+  }
+
   return Object.freeze({
     isOriginalTrackLabel,
     normalizeTrackIdToCode,
@@ -218,5 +259,13 @@
     pickTranslationTrack,
     pickOriginalTrack,
     splitTracksOriginalFirst,
+    PLAYBACK_RATE_MIN,
+    PLAYBACK_RATE_MAX,
+    PLAYBACK_RATE_STEP,
+    PLAYBACK_RATE_DEFAULT,
+    PLAYBACK_RATE_PRESETS,
+    normalizePlaybackRate,
+    stepPlaybackRate,
+    formatPlaybackRate,
   });
 });
