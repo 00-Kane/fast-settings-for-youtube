@@ -152,7 +152,7 @@ async function getCounters(page) {
 }
 
 async function getStorage(worker) {
-  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable']));
+  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable', 'showFlags']));
 }
 
 async function waitForStorage(worker, expected, timeout = 2500) {
@@ -168,7 +168,7 @@ async function waitForStorage(worker, expected, timeout = 2500) {
 
 async function openScenario(page, worker, videoId, { lang, auto }) {
   await worker.evaluate(async ({ language, autoEnable }) => {
-    await chrome.storage.local.set({ preferredLanguage: language, autoEnable });
+    await chrome.storage.local.set({ preferredLanguage: language, autoEnable, showFlags: true });
   }, { language: lang, autoEnable: auto });
   await page.goto('https://www.youtube.com/watch?v=' + encodeURIComponent(videoId), { waitUntil: 'load' });
   await page.waitForSelector('#movie_player .ytp-right-controls-left .yas-control .yas-btn', { timeout: 8000 });
@@ -189,12 +189,14 @@ async function panelInfo(page) {
     const controlRect = document.querySelector('#movie_player .yas-control').getBoundingClientRect();
     const gear = panel.querySelector('.yas-panel__gear');
     const head = panel.querySelector('.yas-panel__head');
-    const input = panel.querySelector('.yas-switch__input');
+    const input = panel.querySelector('.yas-setting--autoplay .yas-switch__input') || panel.querySelector('.yas-switch__input');
+    const flagsInput = panel.querySelector('.yas-setting--flags .yas-switch__input');
     const list = panel.querySelector('.yas-langs');
     const divider = panel.querySelector('.yas-langs__divider');
     const dividerStyle = divider ? getComputedStyle(divider) : null;
     const rows = Array.from(panel.querySelectorAll('.yas-lang')).map((btn) => {
       const flag = btn.querySelector('.yas-lang__flag');
+      const badge = btn.querySelector('.yas-lang__code');
       const name = btn.querySelector('.yas-lang__name');
       const check = btn.querySelector('.yas-lang__check');
       return {
@@ -210,6 +212,10 @@ async function panelInfo(page) {
         flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
         hasCheck: Boolean(check && check.querySelector('svg')),
         glyphCount: btn.querySelectorAll('img.yas-lang__flag').length,
+        hasFlag: Boolean(flag),
+        badgeText: badge ? badge.textContent : '',
+        badgeIsSpan: Boolean(badge && badge.tagName === 'SPAN'),
+        badgeBeforeName: Boolean(badge && name && (badge.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
       };
     });
     const sequence = list ? Array.from(list.children).map((child) => {
@@ -234,9 +240,14 @@ async function panelInfo(page) {
       dividerVisible: Boolean(divider && dividerStyle.height === '1px' && dividerStyle.backgroundImage !== 'none'),
       emptyText: panel.querySelector('.yas-langs__empty')?.textContent || '',
       switchChecked: input ? input.checked : null,
-      settingState: panel.querySelector('.yas-setting__state')?.textContent || '',
-      settingTitle: panel.querySelector('.yas-setting__title')?.textContent || '',
-      settingSub: panel.querySelector('.yas-setting__sub')?.textContent || '',
+      settingState: panel.querySelector('.yas-setting__state--autoplay')?.textContent || '',
+      settingTitle: panel.querySelector('.yas-setting--autoplay .yas-setting__title')?.textContent || '',
+      settingSub: panel.querySelector('.yas-setting--autoplay .yas-setting__sub')?.textContent || '',
+      flagsSwitchChecked: flagsInput ? flagsInput.checked : null,
+      flagsSettingState: panel.querySelector('.yas-setting__state--flags')?.textContent || '',
+      flagsSettingTitle: panel.querySelector('.yas-setting--flags .yas-setting__title')?.textContent || '',
+      flagsSettingSub: panel.querySelector('.yas-setting--flags .yas-setting__sub')?.textContent || '',
+      settingCardCount: panel.querySelectorAll('.yas-setting').length,
       note: panel.querySelector('.yas-panel__note')?.textContent || '',
     };
   });
@@ -290,6 +301,7 @@ async function popupInfo(popup) {
     const selectedFlag = document.querySelector('#selectedFlag');
     return {
       htmlLang: document.documentElement.lang,
+      flagsMode: document.documentElement.dataset.flags || '',
       pageTitle: document.title,
       title: document.querySelector('#statusTitle')?.textContent || '',
       text: document.querySelector('#statusText')?.textContent || '',
@@ -300,6 +312,7 @@ async function popupInfo(popup) {
       selectedCode: document.querySelector('#selectedCode')?.textContent || '',
       selectedFlagKey: selectedFlag ? selectedFlag.dataset.flag || '' : '',
       selectedFlagLoaded: Boolean(selectedFlag && selectedFlag.complete && selectedFlag.naturalWidth > 0),
+      selectedFlagVisible: Boolean(selectedFlag && getComputedStyle(selectedFlag).display !== 'none'),
       buttonDisabled: button ? button.disabled : null,
       menuHidden: menu ? menu.hidden : null,
       menuExpanded: button ? button.getAttribute('aria-expanded') : null,
@@ -310,6 +323,7 @@ async function popupInfo(popup) {
       count: document.querySelector('#trackCount')?.textContent || '',
       tracks: Array.from(document.querySelectorAll('.track')).map((li) => {
         const flag = li.querySelector('.track__flag');
+        const codeEl = li.querySelector('.track__code');
         const name = li.querySelector('.track__name');
         return {
           code: li.dataset.code || '',
@@ -322,10 +336,14 @@ async function popupInfo(popup) {
           flagKey: flag ? flag.dataset.flag || '' : '',
           flagLoaded: Boolean(flag && flag.complete && flag.naturalWidth > 0),
           flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          flagVisible: Boolean(flag && getComputedStyle(flag).display !== 'none'),
+          codeText: codeEl ? codeEl.textContent : '',
+          codeVisible: Boolean(codeEl && getComputedStyle(codeEl).display !== 'none'),
         };
       }),
       options: Array.from(document.querySelectorAll('#languageMenu .lang-option')).map((option) => {
         const flag = option.querySelector('img.flag');
+        const codeEl = option.querySelector('.lang-option__code');
         const name = option.querySelector('.lang-option__name');
         return {
           code: option.dataset.code || '',
@@ -333,6 +351,9 @@ async function popupInfo(popup) {
           flagKey: flag ? flag.dataset.flag || '' : '',
           flagLoaded: Boolean(flag && flag.complete && flag.naturalWidth > 0),
           flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          flagVisible: Boolean(flag && getComputedStyle(flag).display !== 'none'),
+          codeText: codeEl ? codeEl.textContent : '',
+          codeVisible: Boolean(codeEl && getComputedStyle(codeEl).display !== 'none'),
           selected: option.getAttribute('aria-selected') === 'true',
           checkVisible: getComputedStyle(option.querySelector('.lang-option__check')).visibility === 'visible',
         };
@@ -718,8 +739,8 @@ async function main() {
     await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'panel-settings.png'), fullPage: true });
 
-    await page.locator('#movie_player .yas-panel .yas-switch').click();
-    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel .yas-switch__input')?.checked === false);
+    await page.locator('#movie_player .yas-setting--autoplay .yas-switch').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-setting--autoplay .yas-switch__input')?.checked === false);
     await waitForStorage(worker, { autoEnable: false });
     panel = await panelInfo(page);
     eq(panel.switchChecked, false, 'clicking the switch turns autoplay off');
@@ -741,8 +762,8 @@ async function main() {
     await page.locator('#movie_player .yas-panel__gear').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
     eq((await panelInfo(page)).switchChecked, false, 'the next video still shows the autoplay switch off');
-    await page.locator('#movie_player .yas-panel .yas-switch').click();
-    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel .yas-switch__input')?.checked === true);
+    await page.locator('#movie_player .yas-setting--autoplay .yas-switch').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-setting--autoplay .yas-switch__input')?.checked === true);
     await waitForStorage(worker, { autoEnable: true });
     await delay(240);
     eq(await getActiveId(page), 'en-US.4', 'turning autoplay on for loaded videos does not switch this video retroactively');
@@ -759,6 +780,114 @@ async function main() {
     await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
     sameJson(await getSetCalls(page), ['ru.3'], 'autoplay keeps working on one more new video');
+
+    console.log('\n6b. Settings: colorful flags can be replaced by neutral gray code badges everywhere');
+    await openAccordion(page);
+    await page.locator('#movie_player .yas-panel__gear').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
+    panel = await panelInfo(page);
+    eq(panel.settingCardCount, 2, 'settings now has two cards: autoplay and language marker style');
+    eq(panel.flagsSwitchChecked, true, 'colorful flags are on by default');
+    eq(panel.flagsSettingTitle, 'Colorful language flags', 'marker setting has a clear English title');
+    eq(panel.flagsSettingSub, 'Off: neutral gray code badges', 'the subtitle explains what turning flags off does');
+    eq(panel.flagsSettingState, 'Currently: Colorful flags', 'marker state line says colorful flags');
+    await page.locator('#movie_player .yas-setting--flags .yas-switch').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-setting--flags .yas-switch__input')?.checked === false);
+    await waitForStorage(worker, { showFlags: false });
+    panel = await panelInfo(page);
+    eq(panel.flagsSwitchChecked, false, 'clicking the flags switch turns colorful flags off');
+    eq(panel.flagsSettingState, 'Currently: Gray code badges', 'marker state line updates to Gray code badges');
+    eq(panel.switchChecked, true, 'the autoplay switch stays unchanged when flags are turned off');
+    eq(await getActiveId(page), 'ru.3', 'changing the marker style does not change current audio');
+    eq((await buttonInfo(page)).state, 'active', 'changing the marker style does not change the active red button');
+    storage = await getStorage(worker);
+    eq(storage.autoEnable, true, 'autoplay storage is not touched by the marker setting');
+
+    await page.locator('#movie_player .yas-panel__back').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'languages');
+    panel = await panelInfo(page);
+    eq(panel.view, 'languages', 'the back button returns from settings to the track list');
+    eq(panel.rows.length, 8, 'all actual tracks remain listed in neutral mode');
+    sameJson(panel.rows.map((row) => row.name), labels, 'native language names are unchanged in neutral mode');
+    sameJson(panel.rows.map((row) => row.badgeText), ['EN', 'RU', 'DE', 'FR', 'ES', 'JA', 'KO', 'ZH'], 'each flag is replaced by a rectangle with the short language code');
+    ok(panel.rows.every((row) => row.badgeIsSpan && row.badgeBeforeName && !row.hasFlag && row.glyphCount === 0), 'neutral rows show only a rectangle badge immediately left of the name, with no flag image');
+    eq(panel.rows[0].original, true, 'the original row remains at the top in neutral mode');
+    eq(panel.rows[0].checked, false, 'the original row remains unchecked while Russian plays in neutral mode');
+    eq(panel.rows[1].checked, true, 'the playing Русский row remains checked in neutral mode');
+    eq(panel.rows.filter((row) => row.checked).length, 1, 'neutral mode still marks exactly the playing track');
+    eq((await getActiveId(page)).startsWith('ru.'), true, 'neutral marker style leaves the Russian audio active');
+    await delay(240);
+    await page.screenshot({ path: path.join(artifactsDir, 'panel-languages-neutral.png'), fullPage: true });
+    await page.locator('#movie_player .yas-arrow').click();
+    await waitPanelClosed(page);
+
+    const neutralTab = await context.newPage();
+    attachErrors(neutralTab, newTabErrors, 'neutral tab');
+    await neutralTab.setViewportSize({ width: 1280, height: 880 });
+    await neutralTab.goto('https://www.youtube.com/watch?v=neutral-badges-tab', { waitUntil: 'load' });
+    await waitForButtonState(neutralTab, 'active');
+    await neutralTab.waitForFunction(() => window.__mock.activeId === 'ru.3');
+    await openAccordion(neutralTab);
+    const neutralPanel = await panelInfo(neutralTab);
+    eq(neutralPanel.rows.length, 8, 'a new tab still lists all tracks from the player');
+    eq(neutralPanel.rows[2].badgeText, 'DE', 'the new tab renders gray code badges instead of flags');
+    ok(neutralPanel.rows.every((row) => row.badgeIsSpan && row.badgeBeforeName && !row.hasFlag), 'the neutral marker setting persists in a new tab');
+    await neutralTab.close();
+    await page.bringToFront();
+
+    const tabsNow = await worker.evaluate(async () => {
+      const tabs = await chrome.tabs.query({ url: 'https://www.youtube.com/*' });
+      return tabs.map((tab) => ({ id: tab.id, url: tab.url, title: tab.title }));
+    });
+    eq(tabsNow.length, 1, 'one YouTube tab remains for the neutral-mode popup check');
+    let neutralPopup = await openPopup(context, extensionId, tabsNow[0], popupErrors);
+    await waitPopupState(neutralPopup, 'Translation is on', 'RU');
+    let neutralView = await popupInfo(neutralPopup);
+    eq(neutralView.flagsMode, 'off', 'popup receives the neutral marker mode from the real page bridge');
+    eq(neutralView.selectedFlagVisible, false, 'closed preferred-language control hides its flag in neutral mode');
+    eq(neutralView.selectedCode, 'RU', 'closed preferred-language control still shows short code RU');
+    sameJson(neutralView.tracks.map((track) => track.codeText), ['EN', 'RU', 'DE', 'FR', 'ES', 'JA', 'KO', 'ZH'], 'popup track rows use gray letter rectangles instead of flags');
+    ok(neutralView.tracks.every((track) => track.codeVisible && !track.flagVisible), 'popup hides colorful flags and shows only gray code badges on track rows');
+    sameJson(neutralView.tracks.map((track) => track.name), labels, 'popup keeps native names in neutral mode');
+    ok(neutralView.bodyHeight <= 600, `neutral-mode popup still fits Chrome's 600px limit (${neutralView.bodyHeight}px ≤ 600px)`);
+    await delay(280);
+    await neutralPopup.locator('body').screenshot({ path: path.join(artifactsDir, 'popup-neutral.png') });
+
+    await neutralPopup.locator('#languageButton').click();
+    await neutralPopup.locator('#languageMenu').waitFor({ state: 'visible', timeout: 2000 });
+    neutralView = await popupInfo(neutralPopup);
+    eq(neutralView.options.length, LANGS.LANGUAGES.length, 'the full preferred-language catalog remains available in neutral mode');
+    const optionRuNeutral = neutralView.options.find((option) => option.code === 'ru');
+    const optionZhNeutral = neutralView.options.find((option) => option.code === 'zh-hans');
+    const optionDeNeutral = neutralView.options.find((option) => option.code === 'de');
+    eq(optionRuNeutral?.codeText, 'RU', 'neutral preference row for Russian is a RU rectangle');
+    eq(optionRuNeutral?.name, 'Русский', 'neutral preference row keeps native name Русский');
+    eq(optionZhNeutral?.codeText, 'ZH', 'neutral preference row for Chinese is a ZH rectangle');
+    eq(optionZhNeutral?.name, '简体中文', 'neutral preference row keeps native name 简体中文');
+    eq(optionDeNeutral?.codeText, 'DE', 'neutral preference row for German is a DE rectangle');
+    ok(neutralView.options.every((option) => option.codeVisible && !option.flagVisible), 'no colorful flags are visible in the neutral preference menu; every option has a code rectangle');
+    await delay(120);
+    await neutralPopup.locator('#languageMenu').screenshot({ path: path.join(artifactsDir, 'popup-language-menu-neutral.png') });
+    await neutralPopup.close();
+    neutralPopup = null;
+    await page.bringToFront();
+
+    await openAccordion(page);
+    await page.locator('#movie_player .yas-panel__gear').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
+    eq((await panelInfo(page)).flagsSwitchChecked, false, 'reopening settings shows the flags switch still off');
+    await page.locator('#movie_player .yas-setting--flags .yas-switch').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-setting--flags .yas-switch__input')?.checked === true);
+    await waitForStorage(worker, { showFlags: true });
+    eq((await panelInfo(page)).flagsSettingState, 'Currently: Colorful flags', 'turning the switch back on updates the marker state line');
+    await page.locator('#movie_player .yas-panel__back').click();
+    await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'languages');
+    await waitForFlags(page, '#movie_player .yas-panel .yas-lang__flag');
+    panel = await panelInfo(page);
+    sameJson(panel.rows.map((row) => row.flagKey), ['us', 'ru', 'de', 'fr', 'es', 'jp', 'kr', 'cn'], 'turning flags back on restores the country flags for every row');
+    ok(panel.rows.every((row) => row.flagLoaded && row.flagBeforeName && !row.badgeText), 'flags replace the neutral rectangles again after the switch is turned on');
+    await page.locator('#movie_player .yas-arrow').click();
+    await waitPanelClosed(page);
 
     console.log('\n7. Loading state: locked toggle, empty accordion message, then recovery');
     await openScenario(page, worker, 'loading-state', { lang: 'ru', auto: false });

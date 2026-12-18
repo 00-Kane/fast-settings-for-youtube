@@ -7,10 +7,12 @@
   const CHANNEL = 'yt-audio-switch:v2';
   const LANGUAGE_KEY = 'preferredLanguage';
   const AUTO_ENABLE_KEY = 'autoEnable';
+  const SHOW_FLAGS_KEY = 'showFlags';
 
   let lastState = null;
   let preferredLanguage = null;
   let autoEnable = false;
+  let showFlags = true;
   let configRequest = 0;
 
   function normalizeCode(value) {
@@ -53,18 +55,20 @@
   async function readConfig() {
     let language = browserLanguage();
     let auto = false;
+    let flags = true;
     try {
-      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY]);
+      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY]);
       const languageValue = stored && stored[LANGUAGE_KEY];
       if (typeof languageValue === 'string') {
         const normalized = normalizeCode(languageValue);
         if (isValidCode(normalized)) language = normalized;
       }
       auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
+      if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
     } catch (_) {
       // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
-    return { language, autoEnable: auto };
+    return { language, autoEnable: auto, showFlags: flags };
   }
 
   async function sendConfig() {
@@ -73,7 +77,12 @@
     if (request !== configRequest) return;
     preferredLanguage = config.language;
     autoEnable = config.autoEnable;
-    postToPage('CONFIG', { lang: config.language, autoEnable: config.autoEnable });
+    showFlags = config.showFlags;
+    postToPage('CONFIG', {
+      lang: config.language,
+      autoEnable: config.autoEnable,
+      showFlags: config.showFlags,
+    });
   }
 
   async function saveLanguage(value) {
@@ -87,6 +96,12 @@
   async function saveAutoEnable(value) {
     try {
       await chrome.storage.local.set({ [AUTO_ENABLE_KEY]: Boolean(value) });
+    } catch (_) {}
+  }
+
+  async function saveShowFlags(value) {
+    try {
+      await chrome.storage.local.set({ [SHOW_FLAGS_KEY]: Boolean(value) });
     } catch (_) {}
   }
 
@@ -120,6 +135,7 @@
       preferredName: sanitizeText(raw.preferredName, 100),
       preferredShort: sanitizeText(raw.preferredShort, 8),
       autoEnable: Boolean(raw.autoEnable),
+      showFlags: raw.showFlags !== false,
       targetTrackId: raw.targetTrackId ? sanitizeText(raw.targetTrackId, 80) : null,
       activeTrackId: raw.activeTrackId ? sanitizeText(raw.activeTrackId, 80) : null,
       activeTrackName: raw.activeTrackName ? sanitizeText(raw.activeTrackName, 160) : null,
@@ -150,6 +166,10 @@
     }
     if (message.type === 'SET_AUTO_ENABLE') {
       saveAutoEnable(message.value);
+      return;
+    }
+    if (message.type === 'SET_SHOW_FLAGS') {
+      saveShowFlags(message.value);
     }
   });
 
@@ -161,11 +181,12 @@
         state: lastState,
         preferredLanguage,
         autoEnable,
+        showFlags,
       });
       return undefined;
     }
     if (message.type === 'YAS_GET_PREFERENCE') {
-      sendResponse({ ok: true, preferredLanguage, autoEnable });
+      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags });
       return undefined;
     }
     return undefined;
@@ -174,7 +195,8 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local') return;
     if (Object.prototype.hasOwnProperty.call(changes, LANGUAGE_KEY)
-      || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)) {
+      || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)) {
       lastState = null;
       sendConfig();
     }

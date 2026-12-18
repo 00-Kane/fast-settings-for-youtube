@@ -82,6 +82,7 @@
 
   let preferredCode = LANGS.getDefaultLanguage(navigator.language || 'en');
   let autoEnable = false;
+  let showFlags = true;
   let configReceived = false;
   let switching = false;
 
@@ -100,6 +101,8 @@
   let panelView = 'languages';
   let panelAutoInput = null;
   let panelAutoState = null;
+  let panelFlagsInput = null;
+  let panelFlagsState = null;
 
   let toastEl = null;
   let toastTimer = 0;
@@ -175,6 +178,7 @@
       state.videoId || '',
       state.status || '',
       state.preferred || '',
+      state.showFlags === false ? '0' : '1',
       state.targetTrackId || '',
       state.originalTrackId || '',
       state.activeTrackId || '',
@@ -224,6 +228,7 @@
       preferredName: meta.name,
       preferredShort: meta.short,
       autoEnable,
+      showFlags,
       targetTrackId: null,
       activeTrackId: null,
       activeTrackName: null,
@@ -564,6 +569,11 @@
     if (panelAutoState) panelAutoState.textContent = autoEnable ? 'On' : 'Off';
   }
 
+  function syncPanelFlagsSetting() {
+    if (panelFlagsInput) panelFlagsInput.checked = showFlags;
+    if (panelFlagsState) panelFlagsState.textContent = showFlags ? 'Colorful flags' : 'Gray code badges';
+  }
+
   function createPanelHead() {
     const head = createEl('div', 'yas-panel__head');
 
@@ -614,8 +624,16 @@
     btn.setAttribute('role', 'radio');
     btn.setAttribute('aria-checked', String(active));
 
-    const flag = createFlagIcon(meta.flag, 'yas-lang__flag yas-flag');
-    if (flag) btn.appendChild(flag);
+    // Флаги можно заменить нейтральными серыми прямоугольниками с кодом
+    // языка. Это только оформление строк; логика выбора дорожки не меняется.
+    const flag = showFlags ? createFlagIcon(meta.flag, 'yas-lang__flag yas-flag') : null;
+    if (flag) {
+      btn.appendChild(flag);
+    } else {
+      const marker = createEl('span', 'yas-lang__code', meta.short);
+      marker.setAttribute('aria-hidden', 'true');
+      btn.appendChild(marker);
+    }
     const name = createEl('span', 'yas-lang__name', meta.nativeName);
     btn.appendChild(name);
     if (isOriginal) btn.appendChild(createEl('span', 'yas-lang__tag', 'Original'));
@@ -663,7 +681,7 @@
 
   function createSettingsBody() {
     const body = createEl('div', 'yas-panel__body yas-panel__body--settings');
-    const row = createEl('div', 'yas-setting');
+    const row = createEl('div', 'yas-setting yas-setting--autoplay');
 
     const copy = createEl('div', 'yas-setting__copy');
     copy.appendChild(createEl('div', 'yas-setting__title', 'Autoplay translation'));
@@ -683,7 +701,7 @@
     switchLabel.appendChild(track);
     row.appendChild(switchLabel);
 
-    const stateLine = createEl('div', 'yas-setting__state');
+    const stateLine = createEl('div', 'yas-setting__state yas-setting__state--autoplay');
     stateLine.setAttribute('aria-live', 'polite');
     stateLine.appendChild(document.createTextNode('Currently: '));
     const stateValue = createEl('strong', '', autoEnable ? 'On' : 'Off');
@@ -703,6 +721,40 @@
     body.appendChild(row);
     body.appendChild(stateLine);
     body.appendChild(note);
+
+    // Второй переключатель: вместо цветных флагов можно показывать
+    // минималистичные серые плашки с кодом языка.
+    const flagsRow = createEl('div', 'yas-setting yas-setting--flags');
+    const flagsCopy = createEl('div', 'yas-setting__copy');
+    flagsCopy.appendChild(createEl('div', 'yas-setting__title', 'Colorful language flags'));
+    flagsCopy.appendChild(createEl('div', 'yas-setting__sub', 'Off: neutral gray code badges'));
+    flagsRow.appendChild(flagsCopy);
+
+    const flagsSwitchLabel = createEl('label', 'yas-switch');
+    const flagsInput = document.createElement('input');
+    flagsInput.type = 'checkbox';
+    flagsInput.className = 'yas-switch__input yas-flags__input';
+    flagsInput.checked = showFlags;
+    flagsInput.setAttribute('role', 'switch');
+    flagsInput.setAttribute('aria-label', 'Show colorful flags next to language names');
+    const flagsTrack = createEl('span', 'yas-switch__track');
+    flagsTrack.appendChild(createEl('span', 'yas-switch__thumb'));
+    flagsSwitchLabel.appendChild(flagsInput);
+    flagsSwitchLabel.appendChild(flagsTrack);
+    flagsRow.appendChild(flagsSwitchLabel);
+
+    const flagsState = createEl('div', 'yas-setting__state yas-setting__state--flags');
+    flagsState.setAttribute('aria-live', 'polite');
+    flagsState.appendChild(document.createTextNode('Currently: '));
+    const flagsValue = createEl('strong', '', showFlags ? 'Colorful flags' : 'Gray code badges');
+    flagsState.appendChild(flagsValue);
+
+    flagsInput.addEventListener('change', (event) => handleFlagsSettingChange(event.target.checked));
+    panelFlagsInput = flagsInput;
+    panelFlagsState = flagsValue;
+
+    body.appendChild(flagsRow);
+    body.appendChild(flagsState);
     return body;
   }
 
@@ -711,6 +763,8 @@
     panelEl.dataset.view = panelView;
     panelAutoInput = null;
     panelAutoState = null;
+    panelFlagsInput = null;
+    panelFlagsState = null;
     renderedPanelSig = panelView === 'languages' ? statePanelSignature(lastState) : '';
     const head = createPanelHead();
     const body = panelView === 'settings' ? createSettingsBody() : createLanguagesBody();
@@ -894,6 +948,25 @@
     syncPanelSetting();
   }
 
+  function handleFlagsSettingChange(checked) {
+    const next = Boolean(checked);
+    if (next === showFlags) {
+      syncPanelFlagsSetting();
+      return;
+    }
+    showFlags = next;
+    post({ type: 'SET_SHOW_FLAGS', value: showFlags });
+    if (lastState) {
+      publishState(
+        Object.assign({}, lastState, { showFlags }),
+        lastTargetRaw,
+        lastOriginalRaw,
+        false
+      );
+    }
+    syncPanelFlagsSetting();
+  }
+
   /* ── Чтение состояния плеера ───────────────────────────────────────── */
 
   function refresh(force) {
@@ -1041,6 +1114,7 @@
       preferredName: meta.name,
       preferredShort: meta.short,
       autoEnable,
+      showFlags,
       targetTrackId: target ? target.id : null,
       activeTrackId: activeId,
       activeTrackName,
@@ -1091,12 +1165,15 @@
     if (message.type === 'CONFIG') {
       const nextLanguage = LANGS.normalizeCode(message.lang);
       const nextAuto = Boolean(message.autoEnable);
+      const nextFlags = message.showFlags !== false;
       const hadConfig = configReceived;
       const languageChanged = Boolean(nextLanguage) && nextLanguage !== preferredCode;
       const autoChanged = nextAuto !== autoEnable;
+      const flagsChanged = nextFlags !== showFlags;
 
       if (nextLanguage) preferredCode = nextLanguage;
       autoEnable = nextAuto;
+      showFlags = nextFlags;
       configReceived = true;
 
       // Изменение только настройки автозапуска (например, в другой вкладке)
@@ -1107,7 +1184,7 @@
       }
 
       if (panelOpen) {
-        if (languageChanged) renderPanel();
+        if (languageChanged || flagsChanged) renderPanel();
         else syncPanelSetting();
       }
       if (!switching) refresh(true);

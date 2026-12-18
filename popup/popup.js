@@ -53,6 +53,7 @@
   let lastTracksKey = '';
   let lastEmptyKey = '';
   let menuOpen = false;
+  let popupShowFlags = true;
   const optionByCode = new Map();
 
   function sleep(ms) {
@@ -139,6 +140,12 @@
     flag.draggable = false;
     flag.setAttribute('aria-hidden', 'true');
     option.appendChild(flag);
+
+    const code = document.createElement('span');
+    code.className = 'lang-option__code';
+    code.setAttribute('aria-hidden', 'true');
+    code.textContent = language.short;
+    option.appendChild(code);
 
     const name = document.createElement('span');
     name.className = 'lang-option__name';
@@ -463,6 +470,12 @@
       flag.draggable = false;
       flagWrap.appendChild(flag);
 
+      const code = document.createElement('span');
+      code.className = 'track__code';
+      code.setAttribute('aria-hidden', 'true');
+      code.textContent = meta.short;
+      flagWrap.appendChild(code);
+
       const name = document.createElement('span');
       name.className = 'track__name';
       name.textContent = meta.nativeName || meta.name || track.name || 'Audio track';
@@ -494,6 +507,7 @@
     const view = computeView();
     const displayCode = pendingCode || selectedCode;
     const selectDisabled = Boolean(pendingCode);
+    document.documentElement.dataset.flags = popupShowFlags ? 'on' : 'off';
     if (pendingCode && menuOpen) setMenuOpen(false, false);
     if (elements.languageButton.disabled !== selectDisabled) {
       elements.languageButton.disabled = selectDisabled;
@@ -539,6 +553,7 @@
         activeTab = null;
         bridgeState = null;
         reachable = false;
+        popupShowFlags = true;
         render();
         return;
       }
@@ -551,6 +566,7 @@
       if (activeTab.url && !isSupportedYoutubeUrl(activeTab.url)) {
         bridgeState = null;
         reachable = false;
+        popupShowFlags = true;
         render();
         return;
       }
@@ -566,12 +582,15 @@
       if (failed || !response || !response.ok) {
         reachable = false;
         bridgeState = null;
+        popupShowFlags = true;
         render();
         return;
       }
 
       reachable = true;
       const incoming = response.state || null;
+      if (typeof response.showFlags === 'boolean') popupShowFlags = response.showFlags;
+      else if (incoming && typeof incoming.showFlags === 'boolean') popupShowFlags = incoming.showFlags;
 
       if (pendingCode) {
         if (incoming && incoming.preferred === pendingCode) {

@@ -340,6 +340,32 @@ select {
   vertical-align: middle;
 }
 
+/* Neutral mode: no colorful flags, only quiet gray short-code rectangles. */
+html[data-flags="off"] .select-code .flag,
+html[data-flags="off"] .lang-option > .flag,
+html[data-flags="off"] .track__flag,
+html[data-flags="on"] .lang-option__code,
+html[data-flags="on"] .track__code {
+  display: none !important;
+}
+
+.lang-option__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(25, 26, 22, 0.08);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
 .select-code .flag {
   box-shadow: 0 0 0 1px rgba(251, 248, 239, 0.32);
 }
@@ -915,8 +941,29 @@ select {
   border-radius: 3px;
 }
 
+.track__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(25, 26, 22, 0.075);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
 .track[data-active="true"] .track__flag {
   box-shadow: 0 0 0 1px rgba(251, 248, 239, 0.38);
+}
+
+.track[data-active="true"] .track__code {
+  background: rgba(247, 242, 229, 0.14);
+  color: #faf5e8;
 }
 
 .track__name {

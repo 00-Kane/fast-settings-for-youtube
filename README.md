@@ -2,21 +2,32 @@
 
 A **Chrome / Yandex Browser** extension (Chromium, Manifest V3) that adds a translated-audio toggle to the YouTube player. One click turns on a translation into your preferred language; clicking the active red button again returns the **original audio track**.
 
-Next to the toggle is an arrow. It opens an accordion with **only the audio tracks this video actually offers**: the original language sits at the very top, above a divider, and every other available language is listed below it. Language names are written in their own script, with a country flag to the left. The whole interface is in **English**; native language names stay native.
+Next to the toggle is an arrow. It opens an accordion with **only the audio tracks this video actually offers**: the original language sits at the very top, above a divider, and every other available language is listed below it. Language names are written in their own script, with a country flag to the left by default. A setting can replace every flag with a quiet neutral gray short-code badge. The whole interface is in **English**; native language names stay native.
 
-[Public repository](https://github.com/00-Kane/youtube-audio-switch) · [Release v1.2.1](https://github.com/00-Kane/youtube-audio-switch/releases/tag/v1.2.1)
+[Public repository](https://github.com/00-Kane/youtube-audio-switch) · [Release v1.3.0](https://github.com/00-Kane/youtube-audio-switch/releases/tag/v1.3.0)
 
 ![Demo player: original English track is playing, the white RU toggle is left of Autoplay, and the accordion lists this video's tracks with flags](docs/panel-languages.png)
 
 *Screenshot from the local test player, not real YouTube. The original track is at the top, marked **Original** and checked while it plays. Below the divider are the other tracks this video returned. Each row has a flag immediately left of the native language name.*
 
-| Accordion: video's actual audio tracks | Accordion: settings via the top gear |
+| Accordion: video's actual audio tracks (flags, default) | Accordion: settings via the top gear |
 | --- | --- |
-| ![Audio tracks accordion with flags and native names](docs/panel-languages.png) | ![Settings with Autoplay translation switch](docs/panel-settings.png) |
+| ![Audio tracks accordion with flags and native names](docs/panel-languages.png) | ![Settings with autoplay and colorful flags switches](docs/panel-settings.png) |
+
+| Accordion: neutral gray code badges | Popup: neutral badges | Preferred-language menu: neutral badges |
+| --- | --- | --- |
+| ![Accordion in neutral marker mode](docs/panel-languages-neutral.png) | ![Popup in neutral marker mode](docs/popup-neutral.png) | ![Neutral language picker without colorful flags](docs/popup-language-menu-neutral.png) |
 
 | Popup: translation is on | Popup: preferred language menu | Popup: translation available | Popup: preferred language unavailable |
 | --- | --- | --- | --- |
 | ![Popup active state](docs/popup-active.png) | ![Native language picker with flags](docs/popup-language-menu.png) | ![Popup available state](docs/popup-available.png) | ![Popup unavailable state](docs/popup-unavailable.png) |
+
+## What's new in 1.3.0
+
+- **New setting: Colorful language flags.** Settings now has a second switch below **Autoplay translation**. “Colorful language flags” is **on by default** and shows the country flags. Turn it off to replace every flag in the in-player accordion, the popup's preferred-language menu and the popup's audio-track list with the minimalist **gray rounded rectangle carrying the short language code** (`EN`, `RU`, `DE`, `ZH`, `JA` and so on) from the first design. The native names and all playback logic stay exactly the same.
+- **Display-only, saved and global.** The choice is stored as `showFlags` in `chrome.storage.local`. It applies immediately across the current player and popup, persists in new tabs, and does not change the preferred language, autoplay state, playing track or button color. The setting is independent of autoplay: turning flags off leaves autoplay on if it was on. Switch it back on and the same colorful flags return.
+- **Why flags remain the default.** Flags are faster to recognise at a glance and were the primary marker requested for the international version, so they remain on for new installations and existing users. The neutral mode is a deliberate opt-out for people who prefer a calmer palette, fewer colors or more abstract markers. Both modes keep the language name visible, so meaning never depends on a flag or color alone.
+- **Coverage.** E2E now also verifies both settings cards, the flags switch on by default, switching to neutral badges in the in-player accordion and popup menus, persistence in a brand-new tab, no audio/autoplay changes while switching style, and restoring flags.
 
 ## What's new in 1.2.1
 
@@ -64,7 +75,7 @@ The arrow opens a dark panel inside the player, above the controls. Its head con
 - While tracks are still loading, the accordion shows **“Looking for audio tracks…”** and no invented rows. If tracks never arrive, it shows **“No audio tracks available for this video.”**
 - The arrow stays enabled when the preferred translation is unavailable or tracks are loading. The accordion closes with the arrow, `Escape`, a click outside, or a row choice. The current keyboard focus and ARIA radiogroup state are maintained.
 
-### Gear: autoplay settings
+### Gear: settings
 
 Press the gear at the top right of the accordion (or the back button when in settings) to open **Settings**.
 
@@ -73,6 +84,7 @@ Press the gear at the top right of the accordion (or the back button when in set
 - The explanation says: *“When a Russian translation is available, it turns on automatically in new tabs and videos. The player button remembers your last choice; this setting does not affect the current video.”*
 - Changing the gear switch does **not** change the audio of the video already loaded. It applies to newly opened tabs and videos. The button's own toggle-on/off remains the way to change both the current sound and the remembered default.
 - Enabling the gear on an already loaded video marks that video as processed, so it does not switch retroactively. A newly opened tab with the setting on and a matching translation available will start with that translated track automatically (once tracks are available and not during an ad).
+- **Colorful language flags** / **Off: neutral gray code badges** — the second setting controls how language markers look. With it on (default), every row starts with its country flag. With it off, that same slot shows a small gray rounded rectangle with the short language code (`RU`, `DE`, `ZH` and so on) in the accordion, popup preferred-language menu and popup track list. Below the switch, the state line reads **“Currently: Colorful flags”** or **“Currently: Gray code badges”**. It is a display preference only; it never changes audio, autoplay or the current track, and it applies globally to all lists and tabs.
 
 Relationship between the button, the gear and the list:
 
@@ -87,21 +99,21 @@ Relationship between the button, the gear and the list:
 
 The toolbar popup is in English. It has three sections:
 
-1. **Preferred language** — a global picker showing all languages in the catalog with their native names and flags. This is intentionally the place to choose a default for videos you have not opened yet; the full catalog is needed because a video currently on screen may not offer the language you want for future videos. The selected option shows a single check mark. The closed control shows the current flag, short code and native name. Keyboard support: `Enter`/`Space` opens, arrow keys/Home/End move, `Escape` closes.
+1. **Preferred language** — a global picker showing all languages in the catalog with their native names and the active marker style: country flags by default, or neutral gray code badges when **Colorful language flags** is off. This is intentionally the place to choose a default for videos you have not opened yet; the full catalog is needed because a video currently on screen may not offer the language you want for future videos. The selected option shows a single check mark. The closed control shows the current flag, short code and native name in flag mode; in neutral mode the flag is hidden and the short code remains. Keyboard support: `Enter`/`Space` opens, arrow keys/Home/End move, `Escape` closes.
 2. **In this video** — the current state, a large language-code readout and a mini preview of the player button. The state changes among checking/connecting/waiting, **Translation available**, **Translation is on**, **No translation yet**, no-data unavailable, and idle/outside-video views, all in English.
-3. **Audio tracks** — the real tracks of the current video. Each row has the same offline flag on the left and the native language name, with `now`, `target` or `original` badges. The count equals the number of tracks the player returned.
+3. **Audio tracks** — the real tracks of the current video. Each row has the same marker style on the left (offline flag or neutral gray code badge) and the native language name, with `now`, `target` or `original` badges. The count equals the number of tracks the player returned.
 
-The preferred-language selector also works outside a video tab: it stores the language in `chrome.storage.local` for future videos. Selecting a language in the popup updates the preferred target in the open YouTube tab; if autoplay is on it auto-switches to that translation when available, and if autoplay is off it only updates the white target button without changing the current audio. Unavailable preferred languages show a lock and native flag while still listing the video's real tracks.
+The preferred-language selector also works outside a video tab: it stores the language in `chrome.storage.local` for future videos. Selecting a language in the popup updates the preferred target in the open YouTube tab; if autoplay is on it auto-switches to that translation when available, and if autoplay is off it only updates the white target button without changing the current audio. Unavailable preferred languages show a lock and the native flag (or neutral code badge) while still listing the video's real tracks.
 
 ## Installation
 
 ### Where the files live
 
 - **The repository root is the single source copy of the extension**, and it is itself a ready unpacked extension: `manifest.json` is in the root. Point Chrome or Yandex Browser at a cloned repository root to load it directly.
-- **`dist/` is a local build folder only.** It is in `.gitignore`, never pushed to GitHub, and contains only one release archive — `youtube-audio-switch-v1.2.1.zip`. There is no second unpacked copy inside the project: `npm run build` stages the files in a temporary directory outside the repository, builds the ZIP and removes the staging directory. The committed root folder is the only unpacked copy.
+- **`dist/` is a local build folder only.** It is in `.gitignore`, never pushed to GitHub, and contains only one release archive — `youtube-audio-switch-v1.3.0.zip`. There is no second unpacked copy inside the project: `npm run build` stages the files in a temporary directory outside the repository, builds the ZIP and removes the staging directory. The committed root folder is the only unpacked copy.
 - **GitHub Releases** hosts the same built archive. Inside the ZIP there is a single top-level folder `youtube-audio-switch/` with the extension, README, screenshots and third-party notice.
 
-Download [youtube-audio-switch-v1.2.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.2.1/youtube-audio-switch-v1.2.1.zip) and extract it. You need the `youtube-audio-switch` folder containing `manifest.json` next to `README.md`. Locally the same archive is produced by `npm run build` at `dist/youtube-audio-switch-v1.2.1.zip`. If you cloned the repository instead, no extraction is needed: select the repository root.
+Download [youtube-audio-switch-v1.3.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.3.0/youtube-audio-switch-v1.3.0.zip) and extract it. You need the `youtube-audio-switch` folder containing `manifest.json` next to `README.md`. Locally the same archive is produced by `npm run build` at `dist/youtube-audio-switch-v1.3.0.zip`. If you cloned the repository instead, no extraction is needed: select the repository root.
 
 ### Chrome (and other Chromium browsers)
 
@@ -152,7 +164,7 @@ Chrome may remind you that the unpacked extension is not from the store; for thi
 
 | Permission | Why |
 | --- | --- |
-| `storage` | Stores `preferredLanguage` and `autoEnable` in `chrome.storage.local`. |
+| `storage` | Stores `preferredLanguage`, `autoEnable` and the display preference `showFlags` in `chrome.storage.local`. |
 | `https://www.youtube.com/*`, `https://youtube.com/*` | Needed for the extension content scripts to run on YouTube and for the popup to talk to the open tab. |
 
 The extension makes no network requests of its own, does not read the YouTube account and does not send browsing history anywhere. Track data is kept only in the tab's memory and in the popup response. All flags are embedded SVG data URIs and load offline.
@@ -160,9 +172,9 @@ The extension makes no network requests of its own, does not read the YouTube ac
 ## Project structure
 
 ```text
-manifest.json            Manifest V3, version 1.2.1
+manifest.json            Manifest V3, version 1.3.0
 background.js            minimal service worker (no background work needed)
-bridge.js                ISOLATED world: storage.local (language + autoEnable) and popup messaging
+bridge.js                ISOLATED world: storage.local (language + autoEnable + showFlags) and popup messaging
 shared/
   languages.js           language catalog: English names, native names, short codes, flags, browser default
   core.js                pure logic: track id → code, matching translation, localized original-label detection, original-first split
@@ -190,9 +202,10 @@ How it fits together:
 
 1. `page/page.js` runs in the page's MAIN world, sees the real `#movie_player` object and its methods. It inserts the control group as the first element of `.ytp-right-controls-left` (fallback: beginning of `.ytp-right-controls`) — left of Autoplay. Toggle and arrow are two buttons in one pill group. Every ~0.6 s it re-reads state and also reacts to `yt-navigate-finish`, `yt-player-updated`, `pageshow` and `visibilitychange`.
 2. Track specs come from each player track's `getLanguageInfo()`. `CORE.normalizeTracks` cleans and deduplicates by track id; `CORE.splitTracksOriginalFirst` puts the original above the divider and keeps every other track in player order. Native names and flag keys come from `shared/languages.js`; SVG data URIs come from `shared/flags.js`.
-3. `bridge.js` lives in the isolated world: it reads `preferredLanguage` and `autoEnable` from `chrome.storage.local`, receives page state over `window.postMessage`, saves `SET_LANGUAGE` / `SET_AUTO_ENABLE`, and answers the popup via `chrome.runtime.onMessage`.
+3. `bridge.js` lives in the isolated world: it reads `preferredLanguage`, `autoEnable` and `showFlags` from `chrome.storage.local`, receives page state over `window.postMessage`, saves `SET_LANGUAGE` / `SET_AUTO_ENABLE` / `SET_SHOW_FLAGS`, includes `showFlags` in `CONFIG` and popup responses, and answers the popup via `chrome.runtime.onMessage`.
 4. Popup and accordion change the same stored settings. Selecting a language in the popup saves it and bridge announces the new config to the page; the page updates its target button without a reload. Choosing a track row in the accordion switches directly to that player track, stores its code and sends the updated preference to storage.
 5. Autoplay runs once per video+language pair after tracks appear, is confirmed by `getAudioTrack()`, waits through ads, and does not fight a manual native menu switch on the same video.
+6. The flags switch sends `SET_SHOW_FLAGS` and stores `showFlags`. The bridge forwards it in `CONFIG`; the player re-renders its track rows with either flag images or gray code spans, while the popup toggles the same marker style via its `data-flags` attribute. Both modes still show native names, so only decoration changes.
 
 ## Development and tests
 
@@ -202,9 +215,9 @@ Requires Node.js 20+ (tested on Node 25). End-to-end tests use `playwright-core`
 npm install
 npx playwright-core install chromium
 npm test               # 19 unit checks, including native names, flags and original-first ordering
-npm run test:e2e       # 293 checks in Chromium + screenshots in tests/artifacts
+npm run test:e2e       # 336 checks in Chromium + screenshots in tests/artifacts
 npm run flags          # regenerate shared/flags.js from the flag-icons dev dependency
-npm run build          # dist/youtube-audio-switch-v1.2.1.zip (only the archive)
+npm run build          # dist/youtube-audio-switch-v1.3.0.zip (only the archive)
 ```
 
 If Chromium is already installed and you do not want to download Playwright's browser, set:
@@ -217,7 +230,7 @@ npm run test:e2e
 Testing the freshly built archive:
 
 ```powershell
-Expand-Archive dist\youtube-audio-switch-v1.2.1.zip $env:TEMP\yas-release -Force
+Expand-Archive dist\youtube-audio-switch-v1.3.0.zip $env:TEMP\yas-release -Force
 $env:YT_AUDIO_TEST_EXTENSION = "$env:TEMP\yas-release\youtube-audio-switch"
 npm run test:e2e
 ```
