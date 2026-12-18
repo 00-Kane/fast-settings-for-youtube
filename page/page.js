@@ -6,6 +6,7 @@
 
   const LANGS = globalThis.YASLanguages;
   const CORE = globalThis.YASCore;
+  const FLAGS = globalThis.YASFlags || {};
   if (!LANGS || !CORE) return;
 
   const CHANNEL = 'yt-audio-switch:v2';
@@ -106,7 +107,9 @@
   let lastState = null;
   let lastTargetRaw = null;
   let lastOriginalRaw = null;
+  let lastRawTracks = new Map();
   let lastPostedKey = '';
+  let renderedPanelSig = '';
   let pollTimer = 0;
 
   function post(message) {
@@ -148,6 +151,35 @@
   function createUiIcon(name) {
     const spec = UI_ICON_SPECS[name];
     return spec ? createSvgFromSpec(spec) : null;
+  }
+
+  function createFlagIcon(flagKey, className) {
+    const src = FLAGS[flagKey] || FLAGS._generic;
+    if (!src) return null;
+    const img = document.createElement('img');
+    img.className = className || 'yas-flag';
+    img.dataset.flag = FLAGS[flagKey] ? flagKey : '_generic';
+    img.src = src;
+    img.alt = '';
+    img.width = 22;
+    img.height = 16;
+    img.draggable = false;
+    img.decoding = 'async';
+    img.setAttribute('aria-hidden', 'true');
+    return img;
+  }
+
+  function statePanelSignature(state) {
+    if (!state) return '';
+    return JSON.stringify([
+      state.videoId || '',
+      state.status || '',
+      state.preferred || '',
+      state.targetTrackId || '',
+      state.originalTrackId || '',
+      state.activeTrackId || '',
+      (state.tracks || []).map((track) => [track.id, track.active, track.target, track.isOriginal]),
+    ]);
   }
 
   function createMarkIcon(kind) {
@@ -197,6 +229,8 @@
       activeTrackName: null,
       originalTrackId: null,
       originalTrackName: null,
+      originalTrackCode: null,
+      activeTrackCode: null,
       tracks: [],
       videoId: videoId || '',
     };
@@ -205,27 +239,27 @@
   function tooltipForState(state) {
     const name = state.preferredName
       || LANGS.getLanguageInfo(state.preferred || preferredCode).name;
-    if (state.status === 'loading') return 'Проверяем доступные переводы…';
-    if (state.status === 'switching') return 'Переключаем звуковую дорожку…';
-    if (state.status === 'active') return 'Выключить перевод и вернуть оригинал';
-    if (state.status === 'available') return `Включить перевод на «${name}»`;
+    if (state.status === 'loading') return 'Checking available translations…';
+    if (state.status === 'switching') return 'Switching audio track…';
+    if (state.status === 'active') return 'Turn off translation and return to original audio';
+    if (state.status === 'available') return `Turn on translation — ${name}`;
     if (state.reason === 'no-data') {
-      return 'Не удалось проверить доступные переводы. Обновите страницу.';
+      return "Couldn't check available translations. Refresh the page.";
     }
-    return `Перевод на «${name}» недоступен для этого видео`;
+    return `${name} translation isn't available for this video`;
   }
 
   function createControlGroup() {
     const group = createEl('span', 'yas-control');
     group.dataset.yasState = 'loading';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Перевод звука YouTube');
+    group.setAttribute('aria-label', 'YouTube audio translation');
 
     const btn = createEl('button', 'ytp-button yas-btn');
     btn.type = 'button';
     btn.dataset.yasState = 'loading';
     btn.disabled = true;
-    btn.title = 'Проверяем доступные переводы…';
+    btn.title = 'Checking available translations…';
     btn.setAttribute('aria-label', btn.title);
 
     // Только DOM API, без строковой HTML-разметки: YouTube включает
@@ -253,11 +287,11 @@
 
     const arrow = createEl('button', 'ytp-button yas-arrow');
     arrow.type = 'button';
-    arrow.setAttribute('aria-label', 'Выбрать язык перевода и настроек');
+    arrow.setAttribute('aria-label', 'Choose audio track and settings');
     arrow.setAttribute('aria-haspopup', 'dialog');
     arrow.setAttribute('aria-expanded', 'false');
     arrow.setAttribute('aria-controls', PANEL_ID);
-    arrow.title = 'Выбрать язык и настройки';
+    arrow.title = 'Choose audio track and settings';
     arrow.appendChild(createUiIcon('chevron'));
     arrow.addEventListener('click', handleArrowClick);
     ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
@@ -331,10 +365,10 @@
     }
 
     const arrowLabel = panelOpen
-      ? 'Закрыть выбор языка и настроек'
-      : 'Выбрать язык перевода и настроек';
+      ? 'Close audio tracks and settings'
+      : 'Choose audio track and settings';
     arrowBtn.setAttribute('aria-expanded', String(panelOpen));
-    arrowBtn.title = panelOpen ? 'Закрыть выбор языка' : 'Выбрать язык и настройки';
+    arrowBtn.title = panelOpen ? 'Close audio tracks' : 'Choose audio track and settings';
     arrowBtn.setAttribute('aria-label', arrowLabel);
   }
 
@@ -343,6 +377,10 @@
     lastTargetRaw = targetRaw || null;
     lastOriginalRaw = originalRaw || null;
     renderControls();
+    if (panelOpen && panelView === 'languages') {
+      const signature = statePanelSignature(state);
+      if (signature !== renderedPanelSig) renderPanel();
+    }
     const key = JSON.stringify(state);
     if (force || key !== lastPostedKey) {
       lastPostedKey = key;
@@ -437,15 +475,18 @@
 
       if (!options.auto && getVideoIdFromUrl() === videoIdAtCall) {
         if (options.direction === 'toTranslation') {
-          showToast(`Включён перевод: ${LANGS.getLanguageInfo(preferredCode).name}`);
+          showToast(`Translation on: ${LANGS.getLanguageInfo(preferredCode).name}`);
         } else {
-          showToast(`Включён оригинал: ${baseState.originalTrackName || 'оригинальная дорожка'}`);
+          const originalLabel = baseState.originalTrackCode
+            ? LANGS.getLanguageInfo(baseState.originalTrackCode).name
+            : 'original track';
+          showToast(`Original audio restored: ${originalLabel}`);
         }
       }
     } catch (error) {
-      console.warn('[Дубляж] Не удалось переключить звуковую дорожку:', error);
+      console.warn('[Audio Switch] Could not switch the audio track:', error);
       if (!options.auto && getVideoIdFromUrl() === videoIdAtCall) {
-        showToast('Не удалось переключить звуковую дорожку. Попробуйте ещё раз.');
+        showToast("Couldn't switch the audio track. Please try again.");
       }
     } finally {
       switching = false;
@@ -463,7 +504,7 @@
     const player = document.querySelector('#movie_player');
     if (!player) return;
     if (isAdPlaying(player)) {
-      showToast('Во время рекламы переключить дорожку нельзя');
+      showToast("Audio can't be switched during an ad.");
       return;
     }
     if (getVideoIdFromUrl() !== state.videoId) return;
@@ -472,7 +513,7 @@
 
     if (state.status === 'active') {
       if (!lastOriginalRaw || !state.originalTrackId) {
-        showToast('Не удалось найти оригинальную дорожку');
+        showToast("Couldn't find the original audio track.");
         return;
       }
       autoAppliedFor = key;
@@ -506,7 +547,7 @@
     }
   }
 
-  /* ── Аккордеон выбора языка и настроек ───────────────────────────── */
+  /* ── Аккордеон: доступные дорожки ролика и настройки ───────────────── */
 
   function focusPanelElement(selector) {
     if (!panelEl) return false;
@@ -520,7 +561,7 @@
 
   function syncPanelSetting() {
     if (panelAutoInput) panelAutoInput.checked = autoEnable;
-    if (panelAutoState) panelAutoState.textContent = autoEnable ? 'включён' : 'выключен';
+    if (panelAutoState) panelAutoState.textContent = autoEnable ? 'On' : 'Off';
   }
 
   function createPanelHead() {
@@ -529,8 +570,8 @@
     if (panelView === 'settings') {
       const back = createEl('button', 'yas-panel__back');
       back.type = 'button';
-      back.title = 'Назад к выбору языка';
-      back.setAttribute('aria-label', 'Назад к выбору языка');
+      back.title = 'Back to audio tracks';
+      back.setAttribute('aria-label', 'Back to audio tracks');
       back.appendChild(createUiIcon('back'));
       back.addEventListener('click', () => {
         panelView = 'languages';
@@ -541,13 +582,13 @@
     }
 
     const heading = createEl('div', 'yas-panel__heading');
-    heading.appendChild(createEl('span', 'yas-panel__eyebrow', panelView === 'settings' ? 'Перевод звука' : 'По умолчанию'));
-    heading.appendChild(createEl('strong', 'yas-panel__title', panelView === 'settings' ? 'Настройки' : 'Язык перевода'));
+    heading.appendChild(createEl('span', 'yas-panel__eyebrow', panelView === 'settings' ? 'Translation settings' : 'This video'));
+    heading.appendChild(createEl('strong', 'yas-panel__title', panelView === 'settings' ? 'Settings' : 'Audio tracks'));
     head.appendChild(heading);
 
     const gear = createEl('button', 'yas-panel__gear');
     gear.type = 'button';
-    gear.title = panelView === 'settings' ? 'Назад к выбору языка' : 'Настройки перевода';
+    gear.title = panelView === 'settings' ? 'Back to audio tracks' : 'Translation settings';
     gear.setAttribute('aria-label', gear.title);
     gear.setAttribute('aria-expanded', String(panelView === 'settings'));
     gear.appendChild(createUiIcon('gear'));
@@ -560,54 +601,62 @@
     return head;
   }
 
-  function appendLanguageSection(list, title, entries) {
-    const label = createEl('div', 'yas-langs__label', title);
-    label.setAttribute('aria-hidden', 'true');
-    list.appendChild(label);
+  function createTrackRow(track, state) {
+    const meta = LANGS.getLanguageInfo(track.code);
+    const active = Boolean(state.activeTrackId && state.activeTrackId === track.id);
+    const isOriginal = track.id === state.originalTrackId || Boolean(track.isOriginal);
+    const btn = createEl('button', 'yas-lang');
+    btn.type = 'button';
+    btn.dataset.code = LANGS.normalizeCode(track.code);
+    btn.dataset.trackId = track.id;
+    btn.dataset.original = String(isOriginal);
+    btn.title = `Play ${meta.nativeName}`;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(active));
 
-    for (const entry of entries) {
-      const selected = entry.code === preferredCode;
-      const btn = createEl('button', 'yas-lang');
-      btn.type = 'button';
-      btn.dataset.code = entry.code;
-      btn.title = `Перевод на «${entry.name}»`;
-      btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(selected));
+    const flag = createFlagIcon(meta.flag, 'yas-lang__flag yas-flag');
+    if (flag) btn.appendChild(flag);
+    const name = createEl('span', 'yas-lang__name', meta.nativeName);
+    btn.appendChild(name);
+    if (isOriginal) btn.appendChild(createEl('span', 'yas-lang__tag', 'Original'));
 
-      const code = createEl('span', 'yas-lang__code', entry.short || LANGS.getLanguageInfo(entry.code).short);
-      code.setAttribute('aria-hidden', 'true');
-      const name = createEl('span', 'yas-lang__name', entry.name);
-      const check = createEl('span', 'yas-lang__check');
-      check.setAttribute('aria-hidden', 'true');
-      if (selected) check.appendChild(createUiIcon('check'));
-
-      btn.appendChild(code);
-      btn.appendChild(name);
-      btn.appendChild(check);
-      btn.addEventListener('click', () => choosePanelLanguage(entry.code));
-      list.appendChild(btn);
-    }
+    const check = createEl('span', 'yas-lang__check');
+    check.setAttribute('aria-hidden', 'true');
+    if (active) check.appendChild(createUiIcon('check'));
+    btn.appendChild(check);
+    btn.addEventListener('click', () => choosePanelTrack(track.id));
+    return btn;
   }
 
   function createLanguagesBody() {
     const body = createEl('div', 'yas-panel__body yas-panel__body--languages');
-    const list = createEl('div', 'yas-langs');
-    list.setAttribute('role', 'radiogroup');
-    list.setAttribute('aria-label', 'Язык перевода');
-
-    const entries = LANGS.LANGUAGES.map((language) => ({
-      code: language.code,
-      name: language.name,
-      short: language.short,
-      popular: Boolean(language.popular),
-    }));
-    if (!entries.some((entry) => entry.code === preferredCode)) {
-      const info = LANGS.getLanguageInfo(preferredCode);
-      entries.push({ code: preferredCode, name: info.name, short: info.short, popular: false });
+    const state = lastState;
+    const tracks = state && Array.isArray(state.tracks) ? state.tracks : [];
+    if (tracks.length === 0) {
+      const loading = state && state.status === 'loading';
+      body.appendChild(createEl(
+        'div',
+        'yas-langs__empty',
+        loading ? 'Looking for audio tracks…' : 'No audio tracks available for this video.'
+      ));
+      return body;
     }
 
-    appendLanguageSection(list, 'Популярные', entries.filter((entry) => entry.popular));
-    appendLanguageSection(list, 'Другие языки', entries.filter((entry) => !entry.popular));
+    // Ровно те дорожки, которые вернул YouTube: ничего не добавляем из
+    // справочника языков и не скрываем региональные варианты. Оригинал(ы)
+    // показываем сверху, после разделителя — все остальные дорожки.
+    const groups = CORE.splitTracksOriginalFirst(tracks, state.originalTrackId || '');
+    const list = createEl('div', 'yas-langs');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-label', 'Audio tracks in this video');
+
+    for (const track of groups.original) list.appendChild(createTrackRow(track, state));
+    if (groups.original.length && groups.translations.length) {
+      const divider = createEl('div', 'yas-langs__divider');
+      divider.setAttribute('role', 'separator');
+      list.appendChild(divider);
+    }
+    for (const track of groups.translations) list.appendChild(createTrackRow(track, state));
     body.appendChild(list);
     return body;
   }
@@ -617,8 +666,8 @@
     const row = createEl('div', 'yas-setting');
 
     const copy = createEl('div', 'yas-setting__copy');
-    copy.appendChild(createEl('div', 'yas-setting__title', 'Автозапуск перевода'));
-    copy.appendChild(createEl('div', 'yas-setting__sub', 'На новых вкладках и роликах'));
+    copy.appendChild(createEl('div', 'yas-setting__title', 'Autoplay translation'));
+    copy.appendChild(createEl('div', 'yas-setting__sub', 'On new tabs and videos'));
     row.appendChild(copy);
 
     const switchLabel = createEl('label', 'yas-switch');
@@ -627,7 +676,7 @@
     input.className = 'yas-switch__input';
     input.checked = autoEnable;
     input.setAttribute('role', 'switch');
-    input.setAttribute('aria-label', 'Включать перевод по умолчанию на новых вкладках');
+    input.setAttribute('aria-label', 'Turn translation on by default in new tabs');
     const track = createEl('span', 'yas-switch__track');
     track.appendChild(createEl('span', 'yas-switch__thumb'));
     switchLabel.appendChild(input);
@@ -636,15 +685,15 @@
 
     const stateLine = createEl('div', 'yas-setting__state');
     stateLine.setAttribute('aria-live', 'polite');
-    stateLine.appendChild(document.createTextNode('Сейчас: '));
-    const stateValue = createEl('strong', '', autoEnable ? 'включён' : 'выключен');
+    stateLine.appendChild(document.createTextNode('Currently: '));
+    const stateValue = createEl('strong', '', autoEnable ? 'On' : 'Off');
     stateLine.appendChild(stateValue);
 
     const languageName = LANGS.getLanguageInfo(preferredCode).name;
     const note = createEl(
       'p',
       'yas-panel__note',
-      `Если перевод на языке «${languageName}» доступен, он включится сам на новых вкладках. Кнопка в плеере запоминает последнее действие; на текущий ролик эта настройка не влияет.`
+      `When a ${languageName} translation is available, it turns on automatically in new tabs and videos. The player button remembers your last choice; this setting does not affect the current video.`
     );
 
     input.addEventListener('change', (event) => handleAutoSettingChange(event.target.checked));
@@ -662,6 +711,7 @@
     panelEl.dataset.view = panelView;
     panelAutoInput = null;
     panelAutoState = null;
+    renderedPanelSig = panelView === 'languages' ? statePanelSignature(lastState) : '';
     const head = createPanelHead();
     const body = panelView === 'settings' ? createSettingsBody() : createLanguagesBody();
     panelEl.replaceChildren(head, body);
@@ -678,7 +728,7 @@
       panelEl = createEl('section', 'yas-panel');
       panelEl.id = PANEL_ID;
       panelEl.setAttribute('role', 'dialog');
-      panelEl.setAttribute('aria-label', 'Перевод звука YouTube');
+      panelEl.setAttribute('aria-label', 'Audio tracks and translation settings');
       panelEl.tabIndex = -1;
       ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'contextmenu']
         .forEach((type) => panelEl.addEventListener(type, stopEvents));
@@ -728,18 +778,90 @@
     openPanel('languages');
   }
 
-  function choosePanelLanguage(code) {
+  function choosePanelTrack(trackId) {
     if (switching) return;
-    const next = LANGS.normalizeCode(code);
-    if (!next) return;
-    const changed = next !== preferredCode;
-    if (changed) {
-      preferredCode = next;
-      post({ type: 'SET_LANGUAGE', lang: next });
+    const state = lastState;
+    if (!state || !Array.isArray(state.tracks) || !state.videoId
+      || getVideoIdFromUrl() !== state.videoId) return;
+    const track = state.tracks.find((item) => item.id === trackId);
+    if (!track) return;
+    const raw = lastRawTracks.get(track.id);
+    if (!raw) return;
+    const player = document.querySelector('#movie_player');
+    if (!player) return;
+    if (isAdPlaying(player)) {
+      showToast("Audio can't be switched during an ad.");
+      return;
     }
+
+    const videoId = state.videoId;
+    const originalId = state.originalTrackId
+      || (state.tracks.find((item) => item.isOriginal) || {}).id
+      || null;
+    const isOriginalRow = track.id === originalId || Boolean(track.isOriginal);
+    const originalRaw = originalId ? (lastRawTracks.get(originalId) || null) : null;
+
+    if (isOriginalRow) {
+      // Выбор оригинала в списке — такое же выключение перевода, как клик по
+      // красной кнопке: звук возвращается к оригиналу, автозапуск выключается.
+      autoEnable = false;
+      post({ type: 'SET_AUTO_ENABLE', value: false });
+      autoAppliedFor = autoKey(videoId, preferredCode);
+      closePanel(true);
+      if (state.activeTrackId === track.id) {
+        publishState(
+          Object.assign({}, state, { autoEnable: false }),
+          lastTargetRaw,
+          raw,
+          false
+        );
+        return;
+      }
+      launchSwitch({
+        rawTrack: raw,
+        expectedId: track.id,
+        direction: 'toOriginal',
+        auto: false,
+        baseState: Object.assign({}, state, { autoEnable: false }),
+        targetRaw: lastTargetRaw,
+        originalRaw: raw,
+      });
+      return;
+    }
+
+    // Выбор переведённой дорожки сразу включает её и запоминает этот язык
+    // как предпочтительный для новых роликов/вкладок.
+    const nextLanguage = LANGS.normalizeCode(track.code) || preferredCode;
+    const meta = LANGS.getLanguageInfo(nextLanguage);
+    const languageChanged = nextLanguage !== preferredCode;
+    preferredCode = nextLanguage;
+    autoEnable = true;
+    if (languageChanged) post({ type: 'SET_LANGUAGE', lang: preferredCode });
+    post({ type: 'SET_AUTO_ENABLE', value: true });
+    autoAppliedFor = autoKey(videoId, preferredCode);
     closePanel(true);
-    if (changed) refresh(true);
-    else renderControls();
+
+    const baseState = Object.assign({}, state, {
+      preferred: preferredCode,
+      preferredName: meta.name,
+      preferredShort: meta.short,
+      autoEnable: true,
+      targetTrackId: track.id,
+      tracks: state.tracks.map((item) => Object.assign({}, item, { target: item.id === track.id })),
+    });
+    if (state.activeTrackId === track.id) {
+      publishState(Object.assign({}, baseState, { status: 'active', reason: null }), raw, originalRaw, true);
+      return;
+    }
+    launchSwitch({
+      rawTrack: raw,
+      expectedId: track.id,
+      direction: 'toTranslation',
+      auto: false,
+      baseState,
+      targetRaw: raw,
+      originalRaw,
+    });
   }
 
   function handleAutoSettingChange(checked) {
@@ -776,6 +898,7 @@
 
   function refresh(force) {
     if (switching) return;
+    lastRawTracks = new Map();
     if (location.href !== lastHref) {
       lastHref = location.href;
       navigationAt = Date.now();
@@ -866,6 +989,10 @@
     const target = CORE.pickTranslationTrack(tracks, preferredCode);
     let original = CORE.pickOriginalTrack(tracks);
     if (original && target && original.id === target.id) original = null;
+    for (const track of tracks) {
+      const raw = findRawTrackById(rawTracks, track.id);
+      if (raw) lastRawTracks.set(track.id, raw);
+    }
     const current = readCurrentAudioInfo(player);
     const activeId = current ? current.id : null;
     const activeTrack = activeId ? tracks.find((track) => track.id === activeId) : null;
@@ -874,7 +1001,7 @@
     let targetRaw = null;
     let originalRaw = null;
     if (target) {
-      targetRaw = findRawTrackById(rawTracks, target.id);
+      targetRaw = lastRawTracks.get(target.id) || null;
       if (!targetRaw) {
         // Дорожка есть в нормализованном списке, но сам объект игрока недоступен.
         // Не показываем активную кнопку, которой нельзя воспользоваться.
@@ -888,7 +1015,7 @@
         return;
       }
     }
-    if (original) originalRaw = findRawTrackById(rawTracks, original.id);
+    if (original) originalRaw = lastRawTracks.get(original.id) || null;
 
     let status = 'unavailable';
     let reason = 'no-track';
@@ -903,7 +1030,7 @@
       id: track.id,
       code: track.code,
       name: track.name,
-      isOriginal: track.isOriginal,
+      isOriginal: Boolean(track.isOriginal || (original && track.id === original.id)),
       isAutoDubbed: track.isAutoDubbed,
       target: Boolean(target && track.id === target.id),
       active: Boolean(activeId && track.id === activeId),
@@ -920,6 +1047,8 @@
       activeTrackName,
       originalTrackId: original ? original.id : null,
       originalTrackName: original ? (original.name || original.id || null) : null,
+      originalTrackCode: original ? original.code : null,
+      activeTrackCode: activeTrack ? activeTrack.code : null,
       tracks: publicTracks,
       videoId,
     };

@@ -120,10 +120,10 @@ select {
 .wordmark {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 31px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.045em;
   color: var(--ink);
 }
 
@@ -193,6 +193,8 @@ select {
 }
 
 .language-panel {
+  position: relative;
+  z-index: 5;
   margin-bottom: 9px;
 }
 
@@ -268,20 +270,23 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 49px;
-  width: 49px;
+  gap: 5px;
+  flex: 0 0 57px;
+  width: 57px;
   border-right: 1px solid rgba(251, 248, 239, 0.18);
   border-radius: 10px 0 0 10px;
   background: var(--ink);
   color: var(--paper-bright);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.03em;
 }
 
 .language-select {
+  display: flex;
+  align-items: center;
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
@@ -297,6 +302,7 @@ select {
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.2;
+  text-align: left;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -315,6 +321,126 @@ select {
   margin-top: -7px;
   pointer-events: none;
   color: var(--ink);
+  transition: transform 150ms ease;
+}
+
+.language-select[aria-expanded="true"] + .select-chevron {
+  transform: rotate(180deg);
+}
+
+.flag {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+  background: #d6d0c0;
+  box-shadow: 0 0 0 1px rgba(25, 26, 22, 0.2), 0 1px 1px rgba(25, 26, 22, 0.12);
+  vertical-align: middle;
+}
+
+.select-code .flag {
+  box-shadow: 0 0 0 1px rgba(251, 248, 239, 0.32);
+}
+
+.language-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 40;
+  max-height: 286px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-bright);
+  box-shadow: 0 12px 28px rgba(25, 26, 22, 0.28), 0 2px 0 rgba(25, 26, 22, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(25, 26, 22, 0.28) transparent;
+  overscroll-behavior: contain;
+}
+
+.language-menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.language-menu::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(25, 26, 22, 0.25);
+}
+
+.language-menu__label {
+  margin: 0;
+  padding: 6px 8px 4px;
+  color: var(--muted);
+  font-family: var(--font-cond);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lang-option:hover {
+  background: rgba(25, 26, 22, 0.06);
+}
+
+.lang-option[aria-selected="true"] {
+  border-color: rgba(255, 0, 51, 0.28);
+  background: rgba(255, 0, 51, 0.08);
+}
+
+.lang-option:focus-visible {
+  box-shadow: 0 0 0 2px var(--paper-bright), 0 0 0 4px var(--signal-deep);
+}
+
+.lang-option__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lang-option__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--signal-deep);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  visibility: hidden;
+}
+
+.lang-option[aria-selected="true"] .lang-option__check {
+  visibility: visible;
 }
 
 .panel__hint {
@@ -775,25 +901,22 @@ select {
   color: var(--paper-bright);
 }
 
-.track__code {
+.track__flag-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
   height: 22px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: rgba(25, 26, 22, 0.075);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
 }
 
-.track[data-active="true"] .track__code {
-  background: rgba(247, 242, 229, 0.14);
-  color: #faf5e8;
+.track__flag {
+  width: 23px;
+  height: 17px;
+  border-radius: 3px;
+}
+
+.track[data-active="true"] .track__flag {
+  box-shadow: 0 0 0 1px rgba(251, 248, 239, 0.38);
 }
 
 .track__name {

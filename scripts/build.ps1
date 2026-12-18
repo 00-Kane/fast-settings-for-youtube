@@ -9,7 +9,7 @@ $manifestPath = Join-Path $root 'manifest.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $Version) { $Version = [string]$manifest.version }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {
-  throw "Version must contain only digits and dots, for example 1.1.0. Got: $Version"
+  throw "Version must contain only digits and dots, for example 1.2.0. Got: $Version"
 }
 
 $dist = [System.IO.Path]::GetFullPath((Join-Path $root 'dist'))
@@ -26,7 +26,7 @@ $appDir = Join-Path $stagingRoot 'youtube-audio-switch'
 try {
   New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 
-  $files = @('manifest.json', 'background.js', 'bridge.js', 'README.md')
+  $files = @('manifest.json', 'background.js', 'bridge.js', 'README.md', 'THIRD_PARTY_NOTICES.md')
   foreach ($file in $files) {
     $source = Join-Path $root $file
     if (-not (Test-Path -LiteralPath $source)) { throw "Missing file: $source" }

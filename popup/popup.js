@@ -2,6 +2,7 @@
   'use strict';
 
   const LANGS = globalThis.YASLanguages;
+  const FLAGS = globalThis.YASFlags || {};
   if (!LANGS) return;
 
   const STORAGE_KEY = 'preferredLanguage';
@@ -18,7 +19,10 @@
 
   const elements = {};
   const elementIds = [
-    'languageSelect',
+    'languageButton',
+    'languageMenu',
+    'languageValue',
+    'selectedFlag',
     'selectedCode',
     'autoNote',
     'statusCard',
@@ -48,6 +52,8 @@
   let pollTimer = 0;
   let lastTracksKey = '';
   let lastEmptyKey = '';
+  let menuOpen = false;
+  const optionByCode = new Map();
 
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -59,6 +65,10 @@
 
   function normalize(value) {
     return LANGS.normalizeCode(value);
+  }
+
+  function flagSource(language) {
+    return FLAGS[language.flag] || FLAGS._generic || '';
   }
 
   function defaultFromBrowser() {
@@ -89,52 +99,167 @@
     return Boolean(url && url.pathname.startsWith('/shorts/'));
   }
 
+  /* ── Preferred-language picker: native names and flags ─────────────── */
+
+  function optionList() {
+    return Array.from(optionByCode.values()).filter((option) => option.isConnected);
+  }
+
+  function setMenuOpen(open, focusButton) {
+    menuOpen = Boolean(open);
+    elements.languageMenu.hidden = !menuOpen;
+    elements.languageButton.setAttribute('aria-expanded', String(menuOpen));
+    if (menuOpen) {
+      const current = optionByCode.get(selectedCode) || optionList()[0];
+      if (current) {
+        current.focus({ preventScroll: true });
+        if (typeof current.scrollIntoView === 'function') current.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (focusButton) {
+      elements.languageButton.focus({ preventScroll: true });
+    }
+  }
+
+  function createOption(language) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'lang-option';
+    option.dataset.code = language.code;
+    option.dataset.flag = language.flag || '_generic';
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+
+    const flag = document.createElement('img');
+    flag.className = 'flag';
+    flag.src = flagSource(language);
+    flag.dataset.flag = language.flag || '_generic';
+    flag.alt = '';
+    flag.width = 22;
+    flag.height = 16;
+    flag.draggable = false;
+    flag.setAttribute('aria-hidden', 'true');
+    option.appendChild(flag);
+
+    const name = document.createElement('span');
+    name.className = 'lang-option__name';
+    name.textContent = language.nativeName || language.name;
+    name.lang = language.code.split('-')[0];
+    option.appendChild(name);
+
+    const check = document.createElement('span');
+    check.className = 'lang-option__check';
+    check.setAttribute('aria-hidden', 'true');
+    check.textContent = '✓';
+    option.appendChild(check);
+    option.addEventListener('click', () => {
+      if (pendingCode) return;
+      setMenuOpen(false, false);
+      onLanguageChange(language.code);
+    });
+    optionByCode.set(language.code, option);
+    return option;
+  }
+
   function ensureOption(code) {
     if (!code) return;
-    const exists = Array.from(elements.languageSelect.options)
-      .some((option) => option.value === code);
-    if (exists) return;
-    const option = document.createElement('option');
-    option.value = code;
-    option.textContent = LANGS.getLanguageInfo(code).name;
-    otherGroup.appendChild(option);
+    if (optionByCode.has(code)) return;
+    const option = createOption(LANGS.getLanguageInfo(code));
+    (otherGroup || elements.languageMenu).appendChild(option);
   }
 
   function setSelectCode(code) {
     ensureOption(code);
-    if (elements.languageSelect.value !== code) elements.languageSelect.value = code;
+    const info = LANGS.getLanguageInfo(code);
+    setText(elements.languageValue, info.nativeName || info.name);
+    setText(elements.selectedCode, info.short);
+    elements.selectedFlag.src = flagSource(info);
+    elements.selectedFlag.dataset.flag = info.flag || '_generic';
+    for (const [optionCode, option] of optionByCode) {
+      option.setAttribute('aria-selected', String(optionCode === code));
+    }
+  }
+
+  function createGroup(labelText) {
+    const group = document.createElement('div');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', labelText);
+    const label = document.createElement('div');
+    label.className = 'language-menu__label';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = labelText;
+    group.appendChild(label);
+    return group;
   }
 
   function buildLanguageControls() {
-    const popularGroup = document.createElement('optgroup');
-    popularGroup.label = 'Популярные';
-    otherGroup = document.createElement('optgroup');
-    otherGroup.label = 'Другие языки';
+    optionByCode.clear();
+    elements.languageMenu.replaceChildren();
+    const popularGroup = createGroup('Popular');
+    otherGroup = createGroup('More languages');
 
     for (const language of LANGS.LANGUAGES) {
-      const option = document.createElement('option');
-      option.value = language.code;
-      option.textContent = language.name;
+      const option = createOption(language);
       (language.popular ? popularGroup : otherGroup).appendChild(option);
     }
-    elements.languageSelect.appendChild(popularGroup);
-    elements.languageSelect.appendChild(otherGroup);
+    elements.languageMenu.appendChild(popularGroup);
+    elements.languageMenu.appendChild(otherGroup);
     ensureOption(selectedCode);
     setSelectCode(selectedCode);
+
+    elements.languageButton.addEventListener('click', () => {
+      if (pendingCode) return;
+      setMenuOpen(!menuOpen, false);
+    });
+    elements.languageButton.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setMenuOpen(true, false);
+      } else if (event.key === 'Escape' && menuOpen) {
+        event.preventDefault();
+        setMenuOpen(false, true);
+      }
+    });
+    elements.languageMenu.addEventListener('keydown', (event) => {
+      const options = optionList();
+      const index = options.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false, true);
+        return;
+      }
+      let next = -1;
+      if (event.key === 'ArrowDown') next = index < 0 ? 0 : (index + 1) % options.length;
+      else if (event.key === 'ArrowUp') next = index <= 0 ? options.length - 1 : index - 1;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = options.length - 1;
+      if (next >= 0 && options[next]) {
+        event.preventDefault();
+        options[next].focus({ preventScroll: true });
+        if (typeof options[next].scrollIntoView === 'function') options[next].scrollIntoView({ block: 'nearest' });
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!menuOpen) return;
+      const target = event.target;
+      if (elements.languageMenu.contains(target) || elements.languageButton.contains(target)) return;
+      setMenuOpen(false, false);
+    });
   }
+
+  /* ── Status views (English UI, native language names in track rows) ── */
 
   function previewLoadingView(code) {
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'loading',
-      chip: 'поиск',
+      chip: 'checking',
       code: meta.short,
-      title: 'Проверяем дорожки…',
-      text: `Ищем перевод на «${meta.name}» среди звуковых дорожек ролика.`,
+      title: 'Checking audio tracks…',
+      text: `Looking for a ${meta.name} translation among this video's audio tracks.`,
       preview: 'loading',
-      note: 'проверяем',
+      note: 'checking',
       tracks: [],
-      emptyText: 'Ждём список дорожек от плеера…',
+      emptyText: 'Waiting for the player to return its audio tracks…',
     };
   }
 
@@ -142,14 +267,14 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'idle',
-      chip: 'ожидание',
+      chip: 'waiting',
       code: meta.short,
-      title: 'Здесь нет ролика',
-      text: 'Откройте видео на YouTube. Кнопка появится в плеере — слева от автовоспроизведения.',
+      title: 'Open a video',
+      text: 'Open a video on YouTube. The translation button will appear in the player, just left of Autoplay.',
       preview: 'idle',
-      note: 'ждём ролик',
+      note: 'waiting for a video',
       tracks: [],
-      emptyText: 'Здесь появятся звуковые дорожки, когда вы откроете видео на YouTube.',
+      emptyText: 'Audio tracks will appear here when you open a video on YouTube.',
     };
   }
 
@@ -157,14 +282,14 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'error',
-      chip: 'обновление',
+      chip: 'refresh needed',
       code: meta.short,
-      title: 'Обновите вкладку',
-      text: 'Расширение подключится к плееру после перезагрузки страницы YouTube. Язык уже сохранён — кнопка появится сразу.',
+      title: 'Refresh this tab',
+      text: 'The extension connects to the player after you reload the YouTube page. Your language is saved — the button will appear right away.',
       preview: 'idle',
-      note: 'после перезагрузки',
+      note: 'after reload',
       tracks: [],
-      emptyText: 'Перезагрузите страницу YouTube — и здесь появятся дорожки этого ролика.',
+      emptyText: 'Reload the YouTube page to see this video\'s audio tracks here.',
     };
   }
 
@@ -172,14 +297,14 @@
     const meta = LANGS.getLanguageInfo(code);
     return {
       statusCard: 'loading',
-      chip: 'поиск',
+      chip: 'connecting',
       code: meta.short,
-      title: 'Подключаемся к плееру…',
-      text: 'Ещё мгновение — и проверим, какие переводы доступны для этого ролика.',
+      title: 'Connecting to the player…',
+      text: 'One moment — we will check which translations this video offers.',
       preview: 'loading',
-      note: 'проверяем',
+      note: 'checking',
       tracks: [],
-      emptyText: 'Ждём список дорожек от плеера…',
+      emptyText: 'Waiting for the player to return its audio tracks…',
     };
   }
 
@@ -194,109 +319,99 @@
       if (isShortsUrl(tabUrl)) {
         return {
           statusCard: 'idle',
-          chip: 'ожидание',
+          chip: 'waiting',
           code: short,
-          title: 'Откройте обычный ролик',
-          text: 'Shorts пока не поддерживаются. Откройте обычное видео — кнопка появится в плеере, слева от автовоспроизведения.',
+          title: 'Open a regular video',
+          text: 'Shorts are not supported yet. Open a regular YouTube video — the button will appear in the player, just left of Autoplay.',
           preview: 'idle',
-          note: 'ждём ролик',
+          note: 'waiting for a video',
           tracks: [],
-          emptyText: 'Для Shorts кнопка пока не появляется. Откройте обычное видео на YouTube.',
+          emptyText: 'On Shorts the button does not appear yet. Open a regular YouTube video.',
         };
       }
-      return {
-        statusCard: 'idle',
-        chip: 'ожидание',
-        code: short,
-        title: 'Откройте ролик',
-        text: 'Запустите видео на YouTube — кнопка появится в плеере, слева от автовоспроизведения.',
-        preview: 'idle',
-        note: 'ждём ролик',
-        tracks: [],
-        emptyText: 'Здесь появятся звуковые дорожки, когда вы откроете видео на YouTube.',
-      };
+      return outsideView(code);
     }
 
     if (status === 'loading') {
       return {
         statusCard: 'loading',
-        chip: 'поиск',
+        chip: 'checking',
         code: short,
-        title: 'Проверяем дорожки…',
-        text: `Ищем перевод на «${name}» среди звуковых дорожек ролика.`,
+        title: 'Checking audio tracks…',
+        text: `Looking for a ${name} translation among this video's audio tracks.`,
         preview: 'loading',
-        note: 'проверяем',
+        note: 'checking',
         tracks,
-        emptyText: 'Ждём список дорожек от плеера…',
+        emptyText: 'Waiting for the player to return its audio tracks…',
       };
     }
 
     if (status === 'switching') {
       return {
         statusCard: 'loading',
-        chip: 'настройка',
+        chip: 'switching',
         code: short,
-        title: 'Переключаем звук…',
-        text: `Включаем дорожку на языке «${name}».`,
+        title: 'Switching audio…',
+        text: `Turning on the ${name} track.`,
         preview: 'loading',
-        note: 'секунду…',
+        note: 'one moment…',
         tracks,
-        emptyText: 'Ждём список дорожек от плеера…',
+        emptyText: 'Waiting for the player to return its audio tracks…',
       };
     }
 
     if (status === 'available') {
       return {
         statusCard: 'available',
-        chip: 'доступен',
+        chip: 'available',
         code: short,
-        title: 'Перевод доступен',
-        text: `Нажмите кнопку в плеере — YouTube включит звук на языке «${name}».`,
+        title: 'Translation available',
+        text: `Click the player button to hear this video in ${name}.`,
         preview: 'available',
-        note: 'один клик',
+        note: 'one click',
         tracks,
-        emptyText: 'YouTube не вернул список звуковых дорожек.',
+        emptyText: 'YouTube did not return any audio tracks.',
       };
     }
 
     if (status === 'active') {
       return {
         statusCard: 'active',
-        chip: 'в эфире',
+        chip: 'on air',
         code: short,
-        title: 'Перевод включён',
-        text: 'Сейчас звучит перевод. Повторный клик по кнопке в плеере вернёт оригинальную дорожку.',
+        title: 'Translation is on',
+        text: 'You are hearing a translated track. Click the player button again to return to the original audio.',
         preview: 'active',
-        note: 'звучит сейчас',
+        note: 'playing now',
         tracks,
-        emptyText: 'YouTube не вернул список звуковых дорожек.',
+        emptyText: 'YouTube did not return any audio tracks.',
       };
     }
 
     if (status === 'unavailable' && state.reason === 'no-track') {
       return {
         statusCard: 'unavailable',
-        chip: 'недоступно',
+        chip: 'unavailable',
         code: short,
-        title: 'Перевода нет',
-        text: `В этом ролике нет звуковой дорожки на языке «${name}». Кнопка в плеере заблокирована.`,
+        title: 'No translation yet',
+        text: `This video does not offer a ${name} audio track. The player button is locked.`,
         preview: 'unavailable',
-        note: 'кнопка закрыта',
+        note: 'button locked',
         tracks,
-        emptyText: 'У этого ролика не нашлось звуковых дорожек.',
+        emptyText: 'No audio tracks were found for this video.',
       };
     }
 
     return {
       statusCard: 'unavailable',
-      chip: 'нет данных',
+      chip: 'no data',
       code: short,
-      title: 'Дорожки не прочитались',
-      text: 'Плеер не отдал список звуковых дорожек. Попробуйте обновить страницу или перезапустить ролик.',
+      title: 'Audio tracks unavailable',
+      text: 'The player did not return its audio tracks. Try refreshing the page or restarting the video.',
       preview: 'unavailable',
-      note: 'кнопка закрыта',
+      note: 'button locked',
       tracks,
-      emptyText: 'Плеер не прислал список дорожек. Попробуйте обновить страницу.',
+      emptyText: 'The player did not send any audio tracks. Try refreshing the page.',
     };
   }
 
@@ -316,12 +431,6 @@
     return refreshNeededView(code);
   }
 
-  function trackCodeLabel(track) {
-    const raw = String(track.code || track.id || '').toLowerCase();
-    const base = raw.split('-')[0].replace(/[^a-z0-9]/g, '');
-    return (base || '??').slice(0, 3).toUpperCase();
-  }
-
   function renderTracks(tracks, emptyText) {
     const key = JSON.stringify(tracks);
     if (key === lastTracksKey && emptyText === lastEmptyKey) return;
@@ -331,25 +440,39 @@
     const previousScroll = elements.trackList.scrollTop;
     const fragment = document.createDocumentFragment();
     for (const track of tracks) {
+      const meta = LANGS.getLanguageInfo(track.code);
+      const isOriginal = Boolean(track.isOriginal || (bridgeState && bridgeState.originalTrackId === track.id));
       const item = document.createElement('li');
       item.className = 'track';
+      item.dataset.code = LANGS.normalizeCode(track.code);
+      item.dataset.trackId = track.id;
+      item.dataset.original = String(isOriginal);
       item.dataset.target = String(Boolean(track.target));
       item.dataset.active = String(Boolean(track.active));
 
-      const code = document.createElement('span');
-      code.className = 'track__code';
-      code.setAttribute('aria-hidden', 'true');
-      code.textContent = trackCodeLabel(track);
+      const flagWrap = document.createElement('span');
+      flagWrap.className = 'track__flag-wrap';
+      flagWrap.setAttribute('aria-hidden', 'true');
+      const flag = document.createElement('img');
+      flag.className = 'flag track__flag';
+      flag.src = flagSource(meta);
+      flag.dataset.flag = meta.flag || '_generic';
+      flag.alt = '';
+      flag.width = 23;
+      flag.height = 17;
+      flag.draggable = false;
+      flagWrap.appendChild(flag);
 
       const name = document.createElement('span');
       name.className = 'track__name';
-      name.textContent = track.name || track.code || 'Звуковая дорожка';
+      name.textContent = meta.nativeName || meta.name || track.name || 'Audio track';
+      name.lang = (track.code || '').split('-')[0];
       name.title = name.textContent;
 
-      item.appendChild(code);
+      item.appendChild(flagWrap);
       item.appendChild(name);
 
-      const badgeText = track.active ? 'сейчас' : (track.target ? 'цель' : '');
+      const badgeText = track.active ? 'now' : (track.target ? 'target' : (isOriginal ? 'original' : ''));
       if (badgeText) {
         const badge = document.createElement('span');
         badge.className = 'track__badge';
@@ -371,21 +494,21 @@
     const view = computeView();
     const displayCode = pendingCode || selectedCode;
     const selectDisabled = Boolean(pendingCode);
-    if (elements.languageSelect.disabled !== selectDisabled) {
-      elements.languageSelect.disabled = selectDisabled;
+    if (pendingCode && menuOpen) setMenuOpen(false, false);
+    if (elements.languageButton.disabled !== selectDisabled) {
+      elements.languageButton.disabled = selectDisabled;
     }
-    if (elements.languageSelect.value !== displayCode) setSelectCode(displayCode);
+    setSelectCode(displayCode);
 
     elements.statusCard.dataset.status = view.statusCard;
     setText(elements.statusChip, view.chip);
     setText(elements.statusCode, view.code);
-    setText(elements.selectedCode, view.code);
     setText(elements.previewCode, view.code);
     setText(elements.footerCode, view.code);
     setText(elements.statusTitle, view.title);
     setText(elements.statusText, view.text);
     setText(elements.statusFootnote, view.note);
-    setText(elements.autoNote, displayCode === defaultLanguage ? 'язык браузера' : 'ваш выбор');
+    setText(elements.autoNote, displayCode === defaultLanguage ? 'browser language' : 'your choice');
 
     if (elements.buttonPreview.dataset.state !== view.preview) {
       elements.buttonPreview.dataset.state = view.preview;
@@ -478,9 +601,9 @@
     }
   }
 
-  async function onLanguageChange() {
+  async function onLanguageChange(nextCode) {
     if (pendingCode) return;
-    const next = normalize(elements.languageSelect.value);
+    const next = normalize(nextCode);
     if (!next) return;
     const previous = selectedCode;
     selectedCode = next;
@@ -557,7 +680,6 @@
     buildLanguageControls();
     render();
 
-    elements.languageSelect.addEventListener('change', onLanguageChange);
     window.addEventListener('pagehide', cleanup, { once: true });
 
     await refreshFromTab();

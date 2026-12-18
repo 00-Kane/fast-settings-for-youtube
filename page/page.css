@@ -372,31 +372,30 @@
   gap: 2px;
 }
 
-.yas-langs__label {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 0 -6px 2px;
-  padding: 9px 12px 5px;
-  background: linear-gradient(#1b1c17 80%, rgba(27, 28, 23, 0));
-  color: rgba(247, 242, 229, 0.47);
-  font-family: var(--yas-font-cond);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.yas-langs__divider {
+  flex: 0 0 1px;
+  height: 1px;
+  margin: 6px 9px 7px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+}
+
+.yas-langs__empty {
+  padding: 17px 13px 19px;
+  color: rgba(247, 242, 229, 0.62);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .yas-lang {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex: 0 0 auto;
   width: 100%;
   min-height: 35px;
   margin: 0;
-  padding: 4px 9px 4px 6px;
+  padding: 4px 9px 4px 7px;
   border: 1px solid transparent;
   border-radius: 9px;
   outline: none;
@@ -422,25 +421,33 @@
   background: rgba(255, 0, 51, 0.14);
 }
 
-.yas-lang__code {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 23px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(247, 242, 229, 0.84);
-  font-family: var(--yas-font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
+.yas-lang__flag {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+  background: #32342f;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
-.yas-lang[aria-checked="true"] .yas-lang__code {
-  background: var(--yas-red);
+.yas-lang__tag {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  color: rgba(247, 242, 229, 0.56);
+  font-family: var(--yas-font-cond);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.yas-lang[aria-checked="true"] .yas-lang__tag {
+  border-color: rgba(255, 255, 255, 0.28);
   color: #fff;
 }
 

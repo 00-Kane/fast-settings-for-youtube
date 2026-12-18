@@ -1,196 +1,229 @@
-# Дубляж — быстрый перевод звука YouTube
+# YouTube Audio Switch
 
-Расширение для **Chrome** и **Яндекс Браузера** (движок Chromium, Manifest V3). Добавляет в панель управления плеером YouTube кнопку-переключатель переведённой звуковой дорожки: один клик включает перевод на выбранном языке, повторный — возвращает оригинал. Рядом с кнопкой находится стрелка-аккордеон для выбора языка по умолчанию и настройки автозапуска на новых вкладках.
+A **Chrome / Yandex Browser** extension (Chromium, Manifest V3) that adds a translated-audio toggle to the YouTube player. One click turns on a translation into your preferred language; clicking the active red button again returns the **original audio track**.
 
-**Публичный репозиторий:** [github.com/00-Kane/youtube-audio-switch](https://github.com/00-Kane/youtube-audio-switch)
+Next to the toggle is an arrow. It opens an accordion with **only the audio tracks this video actually offers**: the original language sits at the very top, above a divider, and every other available language is listed below it. Language names are written in their own script, with a country flag to the left. The whole interface is in **English**; native language names stay native.
 
-> **Статус: версия 1.1.0.** Версия 1.0.0 была проверена на живом YouTube. Версия 1.1.0 прошла 14 unit-тестов и 190 end-to-end проверок в Chromium (с включённым Trusted Types, как на YouTube). Встраивание в панель, положение кнопки и аккордеон дополнительно проверены на реальной странице YouTube; полное переключение на живом многодорожечном ролике в среде разработки упирается в антибот-проверку и ждёт ручной проверки.
+[Public repository](https://github.com/00-Kane/youtube-audio-switch) · [Release v1.2.0](https://github.com/00-Kane/youtube-audio-switch/releases/tag/v1.2.0)
 
-![Демо-плеер: русский перевод включён, кнопка RU с галочкой красная, слева от переключателя автовоспроизведения](docs/player-active.png)
+![Demo player: original English track is playing, the white RU toggle is left of Autoplay, and the accordion lists this video's tracks with flags](docs/panel-languages.png)
 
-*На изображении — локальный демо-плеер из тестов, а не настоящий YouTube. Кнопка `RU` со стрелкой стоит самой первой в правой группе контролов — левее переключателя автовоспроизведения. Во включённом состоянии она окрашена в красный `#FF0033`, как логотип YouTube.*
+*Screenshot from the local test player, not real YouTube. The original track is at the top, marked **Original** and checked while it plays. Below the divider are the other tracks this video returned. Each row has a flag immediately left of the native language name.*
 
-| Аккордеон: выбор языка | Аккордеон: шестерёнка настроек |
+| Accordion: video's actual audio tracks | Accordion: settings via the top gear |
 | --- | --- |
-| ![Аккордеон со списком языков и шестерёнкой вверху](docs/panel-languages.png) | ![Настройки автозапуска перевода в аккордеоне](docs/panel-settings.png) |
+| ![Audio tracks accordion with flags and native names](docs/panel-languages.png) | ![Settings with Autoplay translation switch](docs/panel-settings.png) |
 
-| Перевод доступен (выключен) | Перевод включён | Перевода на выбранный язык нет |
+| Popup: translation is on | Popup: preferred language menu | Popup: translation available | Popup: preferred language unavailable |
+| --- | --- | --- | --- |
+| ![Popup active state](docs/popup-active.png) | ![Native language picker with flags](docs/popup-language-menu.png) | ![Popup available state](docs/popup-available.png) | ![Popup unavailable state](docs/popup-unavailable.png) |
+
+## What's new in 1.2.0
+
+- **Native language names.** The language lists use each language's own name: `Русский`, `简体中文`, `繁體中文`, `Deutsch`, `Français`, `日本語`, `한국어`, `Español`, `Português` and so on. English is used only for interface sentences, never for the names inside a language list.
+- **Flags to the left of each language.** Each row starts with an offline SVG flag of the language's native country. Regional tracks get a matching regional flag where one is known — for example `en-US` → United States, generic `en` → United Kingdom, `pt-BR` → Brazil, `es-419` → Mexico, `zh-Hans` → China, `zh-Hant` → Taiwan. Flags are embedded into the extension; no network requests are made to load them.
+- **Only real tracks of this video.** The in-player accordion no longer shows the 59-language catalog. It lists exactly what `getAvailableAudioTracks()` returns for the current video, including regional variants and multiple translations. No catalog languages are added.
+- **Original language at the top.** The original audio track of the current video is always the first row, marked **Original**, with a divider underneath it. All other languages offered by the video follow in YouTube's order.
+- **Choosing an available language works immediately.** Clicking a translated row switches to that exact player track, saves it as the preferred language and remembers autoplay as on. Clicking the original row switches back to the original track, clears the checked translation and remembers autoplay as off.
+- **Turning translation off returns the original track.** Clicking the active red button again calls `setAudioTrack()` with the original track, so both the sound and the checked row return to the original language. The preferred translation stays available for turning translation on again with one click.
+- **English interface.** Player tooltips, toasts, errors, the accordion, settings and popup are English. The extension name is now **Audio Switch** (repository: YouTube Audio Switch). The extension also remains usable in any browser language: the initial preferred language is derived from the browser UI language.
+
+## How the controls work
+
+### Main button
+
+The button sits at the left edge of the right-hand controls, immediately **left of the Autoplay toggle**. It shows the short code of the preferred translation (for example `RU`), a small wave icon and a state mark.
+
+| Look | Meaning | Click |
 | --- | --- | --- |
-| ![Popup: перевод доступен](docs/popup-available.png) | ![Popup: перевод включён](docs/popup-active.png) | ![Popup: перевода нет](docs/popup-unavailable.png) |
+| **White** `RU` + play mark + white arrow | A translation into the preferred language exists, but it is not playing right now | Turns on translation: switches to the preferred translated track, button becomes red, remembers autoplay on |
+| **Red `#FF0033`** `RU` + check mark + animated wave + red arrow | A translation is playing right now | Turns translation off: switches to the original audio track, button becomes white, remembers autoplay off |
+| Dimmed with a **lock** | This video offers no translation into the preferred language | Toggle is disabled; the arrow still opens the accordion |
+| Dimmed with a **spinner** | The player is still returning its tracks or a switch is in progress | Toggle is temporarily disabled; the arrow stays available while tracks are loading |
 
-## Что нового в версии 1.1.0
+The active red is the exact color of the YouTube logo, `#FF0033`. The inactive button is white with dark icons. Both halves (toggle and arrow) follow the state.
 
-1. **Кнопка стала переключателем.** Клик по белой кнопке включает перевод и делает её красной. Повторный клик по красной кнопке выключает перевод и возвращает **оригинальную звуковую дорожку**.
-2. **Стрелка-аккордеон.** Рядом с кнопкой есть отдельная стрелка. Она открывает список языков; выбранный язык сохраняется как язык перевода по умолчанию. В активном состоянии стрелка красная, в выключенном — белая.
-3. **Автозапуск запоминает последнее действие кнопки.** Включили перевод на одном ролике — на следующих роликах и в новых вкладках, где есть перевод на этот язык, он включится автоматически. Выключили кнопку — следующие ролики начнутся с оригинала.
-4. **Шестерёнка вверху аккордеона.** Открывает настройки. Переключатель **«Автозапуск перевода»** задаёт, будет ли перевод включаться по умолчанию на новых вкладках и роликах, если он доступен на выбранном языке. Настройка не меняет звук уже открытого текущего ролика.
-5. **Новое место и фирменные цвета.** Кнопка находится с левого края правой группы контролов — **левее переключателя автовоспроизведения**. Включённое состояние — красный `#FF0033` (точный цвет логотипа YouTube), выключенное — белый.
-6. **Проект перенесён в `02_Develop` и опубликован на GitHub.** Репозиторий открытый: [00-Kane/youtube-audio-switch](https://github.com/00-Kane/youtube-audio-switch).
+After turning translation on, a short English toast says **“Translation on: Russian”** (or the relevant language). After turning it off, it says **“Original audio restored: English (United States)”**. A failed switch shows **“Couldn't switch the audio track. Please try again.”** and unlocks the button. The switch is confirmed by reading `getAudioTrack()` after `setAudioTrack()`; an error alone is not treated as success.
 
-## Состояния кнопки
+### Accordion: this video's audio tracks
 
-| Как выглядит | Что означает | Что делает клик |
-| --- | --- | --- |
-| **Белая** `RU` + значок воспроизведения + белая стрелка | Перевод на выбранный язык доступен, но сейчас звучит другая дорожка (обычно оригинал) | Включает перевод; кнопка становится красной |
-| **Красная** `#FF0033` `RU` + галочка + анимация волн + красная стрелка | Перевод включён и звучит прямо сейчас | Выключает перевод и переключает плеер на оригинальную дорожку; кнопка снова белая |
-| Полупрозрачная с **замком**, стрелка остаётся активной | У этого ролика нет переведённой дорожки на выбранный язык | Переключатель заблокирован (`disabled`), но стрелкой можно открыть аккордеон и выбрать другой язык или настройки |
-| Полупрозрачная со **спиннером** | Плеер ещё читает список дорожек или идёт переключение | Переключатель временно заблокирован; стрелка доступна, пока идёт чтение |
+The arrow opens a dark panel inside the player, above the controls. Its head contains a small **THIS VIDEO** eyebrow, the title **Audio tracks**, and the settings **gear** at the top right.
 
-После включения перевода внизу плеера на пару секунд появляется подтверждение **«Включён перевод: Русский»**, после выключения — **«Включён оригинал: …»**. При ошибке показывается сообщение **«Не удалось переключить звуковую дорожку. Попробуйте ещё раз.»**, кнопка возвращается в доступное состояние.
+- Rows are built only from the current player's normalized track list. The original track is moved to the top; all remaining tracks follow in the player's original order. Every row has one flag image on the left, then the **native language name**. The original row also has an **Original** pill.
+- The currently playing track is checked: a red-tinted row, border and check mark. While original plays, that is the top row. While a translation plays, that translation row is checked and the original row is not.
+- Clicking a translated row immediately calls `setAudioTrack()` with that exact track object, saves its language code as `preferredLanguage`, sets `autoEnable = true`, closes the accordion and shows the confirmation toast.
+- Clicking the original row is the same as turning translation off: it switches back to the original track, sets `autoEnable = false`, closes the accordion and restores the original audio. The preferred translation code stays in the button, ready for a one-click toggle-on.
+- Regional and duplicate-language tracks are kept as separate rows — the list matches the player's track list one-to-one. No “Popular” or “Other languages” catalog is mixed into this accordion.
+- While tracks are still loading, the accordion shows **“Looking for audio tracks…”** and no invented rows. If tracks never arrive, it shows **“No audio tracks available for this video.”**
+- The arrow stays enabled when the preferred translation is unavailable or tracks are loading. The accordion closes with the arrow, `Escape`, a click outside, or a row choice. The current keyboard focus and ARIA radiogroup state are maintained.
 
-Оригинальная дорожка не считается переводом: если ролик уже на вашем языке, но отдельной переведённой дорожки на этот язык нет, кнопка будет заблокирована. Автозапуск срабатывает только при наличии переведённой дорожки.
+### Gear: autoplay settings
 
-## Аккордеон и настройки
+Press the gear at the top right of the accordion (or the back button when in settings) to open **Settings**.
 
-- **Стрелка** открывает аккордеон внутри плеера. Он расположен над панелью управления и не перекрывает её.
-- Вверху аккордеона — заголовок и **шестерёнка настроек** справа. Нажатие на шестерёнку открывает экран «Настройки»; повторное нажатие или кнопка «Назад» возвращает к списку языков.
-- **Список языков** разделён на «Популярные» и «Другие языки». Текущий язык отмечен красной плашкой кода и галочкой. Выбор языка сохраняется в браузере и сразу применяется к открытому ролику:
-  - если автозапуск включён — звук сразу переключится на перевод нового языка, когда он доступен;
-  - если автозапуск выключен — звук не меняется, но кнопка покажет доступность нового языка (белая или с замком).
-- **Настройки → «Автозапуск перевода»** — переключатель для новых вкладок и роликов. Под ним написано текущее состояние («Сейчас: включён» / «выключен») и пояснение. Переключатель не трогает звук уже открытого ролика.
-- Аккордеон закрывается повторным нажатием на стрелку, клавишей `Escape`, кликом вне панели или после выбора языка. При переходе на другое видео он тоже закрывается.
-- Стрелка остаётся активной, даже когда язык недоступен или дорожки ещё читаются.
+- **Autoplay translation** / **On new tabs and videos** — the switch sets whether a newly opened tab or a newly loaded video should start with a translation into the preferred language when that translation is offered.
+- Under the switch, the current state is written in English: **“Currently: On”** or **“Currently: Off”**.
+- The explanation says: *“When a Russian translation is available, it turns on automatically in new tabs and videos. The player button remembers your last choice; this setting does not affect the current video.”*
+- Changing the gear switch does **not** change the audio of the video already loaded. It applies to newly opened tabs and videos. The button's own toggle-on/off remains the way to change both the current sound and the remembered default.
+- Enabling the gear on an already loaded video marks that video as processed, so it does not switch retroactively. A newly opened tab with the setting on and a matching translation available will start with that translated track automatically (once tracks are available and not during an ad).
 
-### Как кнопка и настройка связаны с автозапуском
+Relationship between the button, the gear and the list:
 
-- **Включили кнопку** на ролике → перевод пошёл, и в памяти браузера сохранилось `autoEnable = true`. Новые вкладки и следующие ролики, где есть перевод на выбранный язык, будут запускаться с переводом автоматически.
-- **Выключили кнопку** → звук вернулся на оригинал, сохранилось `autoEnable = false`. Новые вкладки и следующие ролики начнутся с оригинала; белая кнопка ждёт клика.
-- **Шестерёнка → «Автозапуск перевода»** позволяет задать то же значение заранее: включён — новые вкладки и ролики с доступным переводом запускаются с ним; выключен — новые ролики начинаются с оригинала. Текущий ролик при переключении этой настройки не меняется.
-- Если включённый перевод вручную выключить через родное меню YouTube (шестерёнка → звуковая дорожка → оригинал), кнопка расширения станет белой, но автозапуск не будет насильно возвращать перевод на этом же ролике. На следующем новом ролике автозапуск снова сработает, если он включён.
-- Настройка хранится локально в браузере и общая для всех вкладок YouTube. Изменение автозапуска в одной вкладке не переключает звук в уже открытых других вкладках — оно влияет на новые вкладки и переходы на новые ролики.
+1. **Main button on** → switch to the preferred track; store `autoEnable = true`. New tabs and videos with this translation start with it automatically.
+2. **Main button off** (or choosing the original row) → switch to original; store `autoEnable = false`. New tabs and videos start with original; the white button waits for a click.
+3. **Gear switch** → sets the same stored `autoEnable` for new tabs/videos without changing the current video's sound.
+4. **Choosing a translated row in the accordion** → sets that language as preferred, sets `autoEnable = true`, and plays that exact track now. Choosing the original row sets `autoEnable = false` and returns to original.
+5. A manual switch through YouTube's native audio menu is respected: it updates the white/red button state but does not trigger a background auto-switch again on that same video.
+6. During an ad, auto-switch waits; clicking the toggle shows **“Audio can't be switched during an ad.”**
 
-## Установка
+## Popup: global preferred language
 
-### Где что лежит
+The toolbar popup is in English. It has three sections:
 
-- **Корень репозитория** — единственная исходная копия расширения. Здесь же лежит `manifest.json`, поэтому корневую папку можно сразу загрузить в Chrome или Яндекс Браузер как распакованное расширение.
-- **`dist/`** — локальная папка сборки. Она перечислена в `.gitignore`, на GitHub не попадает и содержит только один готовый архив `youtube-audio-switch-v1.1.0.zip`. Второй распакованной копии расширения внутри проекта нет: `npm run build` собирает архив во временной папке и удаляет её.
-- **GitHub Release** — тот же архив для скачивания. Внутри архива лежит одна папка `youtube-audio-switch/` с расширением и документацией.
+1. **Preferred language** — a global picker showing all languages in the catalog with their native names and flags. This is intentionally the place to choose a default for videos you have not opened yet; the full catalog is needed because a video currently on screen may not offer the language you want for future videos. The selected option shows a single check mark. The closed control shows the current flag, short code and native name. Keyboard support: `Enter`/`Space` opens, arrow keys/Home/End move, `Escape` closes.
+2. **In this video** — the current state, a large language-code readout and a mini preview of the player button. The state changes among checking/connecting/waiting, **Translation available**, **Translation is on**, **No translation yet**, no-data unavailable, and idle/outside-video views, all in English.
+3. **Audio tracks** — the real tracks of the current video. Each row has the same offline flag on the left and the native language name, with `now`, `target` or `original` badges. The count equals the number of tracks the player returned.
 
-Для установки скачайте [youtube-audio-switch-v1.1.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.1.0/youtube-audio-switch-v1.1.0.zip) и распакуйте его. Нужна папка `youtube-audio-switch`, внутри которой рядом с `README.md` лежит `manifest.json`. В локальной копии проекта этот же архив собирается командой `npm run build` в `dist/youtube-audio-switch-v1.1.0.zip`. Если вы клонировали репозиторий, распаковывать ничего не нужно: выберите корневую папку проекта.
+The preferred-language selector also works outside a video tab: it stores the language in `chrome.storage.local` for future videos. Selecting a language in the popup updates the preferred target in the open YouTube tab; if autoplay is on it auto-switches to that translation when available, and if autoplay is off it only updates the white target button without changing the current audio. Unavailable preferred languages show a lock and native flag while still listing the video's real tracks.
 
-### Chrome (и другие Chromium-браузеры)
+## Installation
 
-1. Откройте `chrome://extensions`.
-2. Включите **«Режим разработчика»** в правом верхнем углу.
-3. Нажмите **«Загрузить распакованное расширение»**.
-4. Выберите папку `youtube-audio-switch` (ту, где лежит `manifest.json`).
-5. Закрепите расширение на панели: значок пазла → булавка рядом с **«Дубляж»**.
-6. Перезагрузите уже открытые вкладки YouTube (`F5`), чтобы расширение подключилось к плееру.
+### Where the files live
 
-Chrome может при запуске напоминать, что распакованное расширение загружено не из магазина. Для тестовой версии это нормально: нажмите «Оставить» / закройте уведомление. Расширение не обновляется автоматически — после изменений файлов нажмите кнопку обновления на карточке расширения в `chrome://extensions` и перезагрузите вкладку YouTube. Если раньше была установлена версия из другой папки (например, из старой `dist/youtube-audio-switch`), удалите её и загрузите расширение заново из корня проекта или из распакованного архива.
+- **The repository root is the single source copy of the extension**, and it is itself a ready unpacked extension: `manifest.json` is in the root. Point Chrome or Yandex Browser at a cloned repository root to load it directly.
+- **`dist/` is a local build folder only.** It is in `.gitignore`, never pushed to GitHub, and contains only one release archive — `youtube-audio-switch-v1.2.0.zip`. There is no second unpacked copy inside the project: `npm run build` stages the files in a temporary directory outside the repository, builds the ZIP and removes the staging directory. The committed root folder is the only unpacked copy.
+- **GitHub Releases** hosts the same built archive. Inside the ZIP there is a single top-level folder `youtube-audio-switch/` with the extension, README, screenshots and third-party notice.
 
-### Яндекс Браузер
+Download [youtube-audio-switch-v1.2.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.2.0/youtube-audio-switch-v1.2.0.zip) and extract it. You need the `youtube-audio-switch` folder containing `manifest.json` next to `README.md`. Locally the same archive is produced by `npm run build` at `dist/youtube-audio-switch-v1.2.0.zip`. If you cloned the repository instead, no extraction is needed: select the repository root.
 
-1. Откройте `browser://extensions` (также можно через меню → **Дополнения** → **Управление дополнениями**).
-2. Включите **«Режим разработчика»**.
-3. Нажмите **«Загрузить расширение»** (в разных версиях подпись может быть «Загрузить распакованное расширение») и выберите папку `youtube-audio-switch` с `manifest.json` — из архива или корень клонированного репозитория.
-4. Закрепите **«Дубляж»** на панели браузера.
-5. Перезагрузите открытые вкладки YouTube (`F5`).
+### Chrome (and other Chromium browsers)
 
-Названия пунктов в Яндекс Браузере могут немного отличаться между версиями; смысл тот же — загрузить неподписанное расширение из папки в режиме разработчика.
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode** in the top-right corner.
+3. Click **Load unpacked**.
+4. Select the `youtube-audio-switch` folder (the one containing `manifest.json`).
+5. Pin the extension from the puzzle icon, then reload already open YouTube tabs (`F5`) so the content scripts connect to the player.
 
-## Как пользоваться
+Chrome may remind you that the unpacked extension is not from the store; for this development build that is expected. After changing files, click the reload button on the extension card in `chrome://extensions` and reload the YouTube tab. If you previously loaded a build from an old folder (for example the removed `dist/youtube-audio-switch`), remove that extension card and load the new root or extracted ZIP.
 
-1. Нажмите на значок **«Дубляж»** на панели браузера. При первом запуске в поле **«Язык перевода»** уже стоит язык интерфейса браузера. При желании выберите другой — он сохранится и применится к открытому ролику. Popup показывает состояние кнопки и список всех звуковых дорожек ролика с отметками «сейчас» (играет) и «цель» (выбранный язык).
-2. Откройте на YouTube видео, у которого есть переведённая звуковая дорожка: автоматический дубляж (в описании такие ролики помечены как «Автодубляж» / «Auto-dubbed») или дорожка, добавленная автором.
-3. Наведите курсор на плеер. Слева от переключателя автовоспроизведения появятся кнопка с кодом языка и стрелка:
-   - **белая кнопка** — перевод доступен; нажмите её один раз, чтобы включить;
-   - **красная кнопка** — перевод уже звучит; нажмите её, чтобы выключить и вернуть оригинал;
-   - **приглушённая кнопка с замком** — перевода на этот язык у ролика нет, переключатель заблокирован; стрелка при этом работает;
-   - **кнопка со спиннером** — плеер ещё отдаёт список дорожек, подождите пару секунд.
-4. Нажмите **стрелку**, чтобы открыть аккордеон и выбрать язык по умолчанию. Нажмите **шестерёнку** вверху аккордеона, чтобы включить или выключить автозапуск перевода на новых вкладках и роликах.
-5. Если после установки открыть YouTube без перезагрузки вкладки, popup покажет **«Обновите вкладку»**. Нажмите `F5` на вкладке YouTube — расширение подключится к плееру. Язык при этом уже сохранён.
+### Yandex Browser
 
-## Ограничения и важные детали
+1. Open `browser://extensions` (or menu → **Add-ons** → **Manage extensions**).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked extension** (the label can vary slightly by version) and choose the `youtube-audio-switch` folder containing `manifest.json` — from the extracted archive or the cloned repository root.
+4. Pin the extension and reload open YouTube tabs (`F5`).
 
-- **Перевод должен уже существовать.** Расширение не озвучивает и не переводит текст само: оно переключает звуковые дорожки, которые предлагает YouTube. Нет переведённой дорожки на выбранном языке — кнопка заблокирована, автозапуск ничего не включает.
-- **Оригинал не считается переводом.** Активная красная кнопка всегда означает, что играет именно переведённая дорожка; выключение возвращает оригинальную дорожку, определённую по `isDefault`/названию/id дорожки.
-- **Основной сценарий — обычные страницы видео на компьютере:** `www.youtube.com/watch?v=…`. В коде также предусмотрены адреса `/embed/ID` и `/live/ID` для верхнеуровневой страницы, но они не проверялись на живом YouTube.
-- **Shorts и мобильная версия `m.youtube.com` не поддерживаются.** На странице Shorts popup сообщает, что нужно открыть обычный ролик.
-- **Используется внутренний API плеера YouTube:** `getAvailableAudioTracks()`, `getAudioTrack()`, `setAudioTrack()`. Это не официальный публичный контракт; YouTube может изменить его без предупреждения, и тогда расширение потребует обновления.
-- **Trusted Types.** YouTube включает `require-trusted-types-for 'script'`, поэтому MAIN-скрипт расширения строит кнопку, стрелку, аккордеон и все SVG-иконки только через DOM API и не использует `innerHTML`. В тестовом макете этот заголовок тоже включён.
-- **Реклама.** Если в момент клика идёт рекламная вставка, расширение показывает сообщение, что переключить дорожку во время рекламы нельзя. Автозапуск на новом ролике дождётся окончания рекламы и затем включит доступный перевод.
-- **Настройка автозапуска действует на новые вкладки и новые ролики.** Уже открытые другие вкладки не переключают звук задним числом; текущий ролик не меняется при переключении шестерёнки.
-- **Пока это распакованная версия для тестирования.** Для публикации в Chrome Web Store потребуются отдельная сборка, политика конфиденциальности и проверка модерацией.
+## How to use it
 
-## Приватность и разрешения
+1. Click the **Audio Switch** toolbar icon to open the popup. On first run the preferred language follows the browser UI language. Choose another language with the native flag picker if you want a different default for future videos. The popup's **Audio tracks** section shows the current video's tracks.
+2. Open a YouTube video that offers a translated audio track: an automatic dub (videos marked **Auto-dubbed** in the description) or a track added by the creator.
+3. Hover over the player. The white/red language toggle and arrow appear to the left of Autoplay.
+   - A **white button** means the preferred translation is available: click it once to turn it on. The sound switches to the translated track; the button becomes red with a check.
+   - A **red button** means translation is on: click it once to return the sound to the original track. The button becomes white again.
+   - A **dimmed lock button** means this video offers no translation into the preferred language: the toggle is disabled, but the arrow still opens the real track list so you can choose another available translation or original.
+   - A **spinner button** means the player is still returning its track list, or a switch is in progress.
+4. Click the **arrow**. The accordion lists only the tracks of this video, with the original at the top above a divider. Pick any row to hear it immediately. The native name, flag and checked state make clear what is playing; original audio is always one click away.
+5. Click the **gear** at the top right of the accordion to control **Autoplay translation** for new tabs and videos. The setting is global and saved locally.
+6. If opening an already open YouTube tab after installation still shows **Refresh this tab**, reload the tab with `F5` — the connector is injected when the page loads. The preferred language is already saved.
 
-| Разрешение | Зачем нужно |
+## Limitations and important details
+
+- **A translation must already exist.** The extension does not synthesize speech, translate text or upload audio. It switches audio tracks that YouTube itself offers. No translated track for the preferred language means a locked toggle; the accordion shows only what the player actually returned.
+- **Original is not a translation.** A red active button always means a translated track is playing. If the video is already in your language and has no separate translated track into that language, the preferred target is unavailable. The original row in the accordion is the way to return to original audio.
+- **Two different language lists.** The in-player accordion is per-video and exact: only actual tracks of this video. The popup's **Preferred language** picker is global and lists the whole supported catalog so you can choose a default before opening future videos. Native names and flags are used everywhere; English is used only for interface copy.
+- **Flags are representative.** Some languages are native to many countries. Generic languages use a common origin/native country (for example English → United Kingdom, Spanish → Spain, Portuguese → Portugal, Arabic → Saudi Arabia, Swahili → Tanzania, Chinese Simplified → China, Chinese Traditional → Taiwan). Regional tracks override this when known (`en-US` → United States, `pt-BR` → Brazil, `es-419` → Mexico, etc.). Unknown language codes fall back to a neutral globe icon and an `Intl.DisplayNames` name.
+- **Main scenario: regular desktop video pages**, `www.youtube.com/watch?v=…`. The code also has URL handling for top-level `/embed/ID` and `/live/ID`, but those were not checked against live YouTube.
+- **Shorts and the mobile site `m.youtube.com` are not supported.** Popup explains that a regular video should be opened for Shorts.
+- **Undocumented player API.** The extension uses `getAvailableAudioTracks()`, `getAudioTrack()` and `setAudioTrack()`. This is not a stable public YouTube contract; a site change can require an update.
+- **Trusted Types.** YouTube enforces `require-trusted-types-for 'script'`. The MAIN-world script builds the toggle, arrow, accordion, settings and inline icons exclusively with DOM APIs and avoids `innerHTML` and other script sinks. The mock test uses the same CSP header. Flags are loaded as data-URI images (verified to load under the real YouTube CSP).
+- **Ads.** While an ad is showing, the extension refuses an audio switch and shows a toast. Autoplay on a new video waits for the ad to finish before applying the translation.
+- **Autoplay setting scope.** The gear switch applies to new tabs and videos, not retroactively to the current or already open tabs. The main toggle and choosing a row in the accordion also update the remembered value and the current audio.
+- **Development build.** Store publication would require a separate release, privacy policy and review.
+
+## Privacy and permissions
+
+| Permission | Why |
 | --- | --- |
-| `storage` | Хранит в `chrome.storage.local` язык перевода (`preferredLanguage`) и настройку автозапуска (`autoEnable`). |
-| `https://www.youtube.com/*`, `https://youtube.com/*` | Нужны, чтобы скрипты расширения работали на страницах YouTube и popup мог общаться с открытой вкладкой. |
+| `storage` | Stores `preferredLanguage` and `autoEnable` in `chrome.storage.local`. |
+| `https://www.youtube.com/*`, `https://youtube.com/*` | Needed for the extension content scripts to run on YouTube and for the popup to talk to the open tab. |
 
-Расширение не делает собственных сетевых запросов, не читает аккаунт YouTube и не передаёт историю просмотров. Список дорожек существует только в памяти вкладки и в ответе popup.
+The extension makes no network requests of its own, does not read the YouTube account and does not send browsing history anywhere. Track data is kept only in the tab's memory and in the popup response. All flags are embedded SVG data URIs and load offline.
 
-## Как устроено
+## Project structure
 
 ```text
-manifest.json          манифест Manifest V3, версия 1.1.0
-background.js          минимальный service worker (расширению не нужен фон)
-bridge.js              ISOLATED-мир: storage.local (язык + autoEnable) и обмен с popup
+manifest.json            Manifest V3, version 1.2.0
+background.js            minimal service worker (no background work needed)
+bridge.js                ISOLATED world: storage.local (language + autoEnable) and popup messaging
 shared/
-  languages.js         список языков, язык браузера по умолчанию, названия
-  core.js              чистая логика: id дорожек, выбор перевода и оригинала
+  languages.js           language catalog: English names, native names, short codes, flags, browser default
+  core.js                pure logic: track id → code, matching translation/original, original-first split
+  flags.js               generated embedded SVG flags (data URIs) for the catalog and regional flags
 page/
-  page.js              MAIN-мир: плеер, кнопка-переключатель, стрелка, аккордеон
-  page.css             стили контролов, аккордеона и сообщений внутри плеера
+  page.js                MAIN world: player, toggle, arrow, per-video accordion, settings
+  page.css               player controls, accordion, flags, toasts
 popup/
-  popup.html/.css/.js  выбор языка, статус и список дорожек
-icons/                 иконки 16/32/48/128 в красном #FF0033 и исходный SVG
+  popup.html/.css/.js    English UI: global preferred-language picker, status, actual tracks
+icons/                   icons 16/32/48/128 in #FF0033 and source SVG
 tests/
-  core.test.mjs        unit-тесты сопоставления языков и выбора оригинала
-  e2e.mjs              end-to-end проверка в Chromium
-  fixtures/            локальный макет плеера YouTube
-docs/                  скриншоты из тестового прогона
+  core.test.mjs          unit tests: languages, native names, flags, matching, original-first ordering
+  e2e.mjs                end-to-end Chromium test
+  fixtures/              local YouTube player mock
+docs/                    screenshots generated by E2E
 scripts/
-  build.ps1            сборка релизного ZIP в dist/ (без второй копии расширения в проекте)
-  make_icons.py        перерисовка PNG-иконок из геометрии SVG
-dist/                  создаётся локально (в .gitignore): только ZIP релиза
+  build.ps1              builds the release ZIP in dist/ using temporary staging
+  build_flags.mjs        regenerates shared/flags.js from flag-icons
+  make_icons.py          redraws PNG icons from the SVG geometry
+THIRD_PARTY_NOTICES.md   flag-icons MIT notice
+dist/                    local generated output (in .gitignore): only the release ZIP
 ```
 
-Взаимодействие частей:
+How it fits together:
 
-1. `page/page.js` работает в MAIN-мире страницы, поэтому видит настоящий объект `#movie_player` и его методы. Он встраивает группу кнопок первым элементом в `.ytp-right-controls-left` (в старой разметке — в начало `.ytp-right-controls`) — левее автовоспроизведения. Кнопка-переключатель и стрелка — два соседних элемента одной группы. Раз в ~0,6 с скрипт сверяет состояние и дополнительно реагирует на события `yt-navigate-finish`, `yt-player-updated`, `pageshow` и `visibilitychange`.
-2. `bridge.js` работает в изолированном мире: читает `preferredLanguage` и `autoEnable` из `chrome.storage.local`, получает состояние от `page.js` через `window.postMessage`, сохраняет команды `SET_LANGUAGE`/`SET_AUTO_ENABLE` и отвечает popup на `chrome.runtime.onMessage`.
-3. Popup и аккордеон меняют одни и те же настройки. Выбор языка сохраняется в `storage.local`; `bridge.js` получает `storage.onChanged`, передаёт новый язык в `page.js`, и кнопка обновляется без перезагрузки страницы.
-4. Автопереключение выполняется один раз для пары «видео + язык» после появления списка дорожек (и не во время рекламы). Ручное переключение через родное меню YouTube обновляет кнопку, но не запускает повторный автозапуск на этом же ролике. Переключение всегда подтверждается фактическим `getAudioTrack()`, а не только отсутствием ошибки `setAudioTrack()`.
+1. `page/page.js` runs in the page's MAIN world, sees the real `#movie_player` object and its methods. It inserts the control group as the first element of `.ytp-right-controls-left` (fallback: beginning of `.ytp-right-controls`) — left of Autoplay. Toggle and arrow are two buttons in one pill group. Every ~0.6 s it re-reads state and also reacts to `yt-navigate-finish`, `yt-player-updated`, `pageshow` and `visibilitychange`.
+2. Track specs come from each player track's `getLanguageInfo()`. `CORE.normalizeTracks` cleans and deduplicates by track id; `CORE.splitTracksOriginalFirst` puts the original above the divider and keeps every other track in player order. Native names and flag keys come from `shared/languages.js`; SVG data URIs come from `shared/flags.js`.
+3. `bridge.js` lives in the isolated world: it reads `preferredLanguage` and `autoEnable` from `chrome.storage.local`, receives page state over `window.postMessage`, saves `SET_LANGUAGE` / `SET_AUTO_ENABLE`, and answers the popup via `chrome.runtime.onMessage`.
+4. Popup and accordion change the same stored settings. Selecting a language in the popup saves it and bridge announces the new config to the page; the page updates its target button without a reload. Choosing a track row in the accordion switches directly to that player track, stores its code and sends the updated preference to storage.
+5. Autoplay runs once per video+language pair after tracks appear, is confirmed by `getAudioTrack()`, waits through ads, and does not fight a manual native menu switch on the same video.
 
-## Разработка и тесты
+## Development and tests
 
-Нужен Node.js 20+ (проверялось на Node 25). Для end-to-end тестов используется `playwright-core` и полноценный Chromium (не headless-shell).
+Requires Node.js 20+ (tested on Node 25). End-to-end tests use `playwright-core` and full Chromium (not headless-shell).
 
 ```powershell
 npm install
 npx playwright-core install chromium
-npm test               # 14 unit-проверок
-npm run test:e2e       # 190 проверок в Chromium + скриншоты в tests/artifacts
-npm run build          # dist/youtube-audio-switch-v1.1.0.zip (только архив; корень проекта уже распакованное расширение)
+npm test               # 16 unit checks, including native names, flags and original-first ordering
+npm run test:e2e       # 292 checks in Chromium + screenshots in tests/artifacts
+npm run flags          # regenerate shared/flags.js from the flag-icons dev dependency
+npm run build          # dist/youtube-audio-switch-v1.2.0.zip (only the archive)
 ```
 
-Если Chromium уже установлен и не хочется скачивать браузер Playwright, можно указать путь к нему:
+If Chromium is already installed and you do not want to download Playwright's browser, set:
 
 ```powershell
-$env:YT_AUDIO_TEST_EXECUTABLE = 'C:\путь\к\chrome.exe'
+$env:YT_AUDIO_TEST_EXECUTABLE = 'C:\path\to\chrome.exe'
 npm run test:e2e
 ```
 
-Проверка именно собранного архива:
+Testing the freshly built archive:
 
 ```powershell
-Expand-Archive dist\youtube-audio-switch-v1.1.0.zip $env:TEMP\yas-release -Force
+Expand-Archive dist\youtube-audio-switch-v1.2.0.zip $env:TEMP\yas-release -Force
 $env:YT_AUDIO_TEST_EXTENSION = "$env:TEMP\yas-release\youtube-audio-switch"
 npm run test:e2e
 ```
 
-End-to-end тест загружает распакованное расширение в Chromium, подменяет `https://www.youtube.com/*` локальным макетом плеера (с заголовком `Content-Security-Policy: require-trusted-types-for 'script'` и разметкой `.ytp-right-controls-left` как на YouTube) и проверяет: положение кнопки левее автовоспроизведения, белый/красный `#FF0033` цвета, включение и выключение с возвратом на оригинал, сохранение автозапуска на следующем ролике и в новой вкладке, открытие аккордеона, выбор языка, шестерёнку и переключатель автозапуска, состояние «недоступно», загрузку, ошибку переключения, ручное переключение через меню YouTube, popup в обоих режимах автозапуска, удаление кнопки вне страницы видео и отсутствие ошибок в консоли. Popup в тесте открывается как обычная вкладка расширения; для него подменяется только результат `chrome.tabs.query`, а обмен с реальной вкладкой YouTube идёт через настоящий `chrome.tabs.sendMessage`.
+The E2E test loads the unpacked extension in Chromium, substitutes `https://www.youtube.com/*` with a local mock player carrying `Content-Security-Policy: require-trusted-types-for 'script'` and YouTube's `.ytp-right-controls-left` markup, then verifies: placement left of Autoplay; white/off vs red `#FF0033`/on states via polling computed colors; toggle-on and toggle-off returning actual audio to the original track; accordion rows exactly matching the mock player's tracks (default and a custom video with a non-default original order and regional variants); original first above a divider; native endonyms and loaded flag images to the left of names; clicking a translated row switches to the exact track id and persists preference/autoplay; clicking the original row restores original audio; autoplay on next SPA video and in a brand-new tab; manual native switch not fought; gear settings On/Off and no retroactive current-video change; loading state with locked toggle and empty accordion message; timeout error and unlock; popup English and native UI, global flag picker (59 options with loaded flags and a single check mark), active/available/unavailable/idle views, native tracks with flags and badges, height ≤ 600 px in all tested states; controls removed outside a video; zero console errors. Popup tests stub only `chrome.tabs.query` to point at the real YouTube tab; `chrome.tabs.sendMessage` is real. A separate exploratory check loads the extension on a real YouTube watch page and verifies injection under live CSP and that a flag data URI loads (not part of the automated suite).
 
-Иконки перерисовываются скриптом `python scripts/make_icons.py` (нужен Pillow). Исходная геометрия продублирована в `icons/icon.svg`.
+## Credits
 
-## Что можно добавить дальше
+- Flag SVGs: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT license. The full notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); generated assets live in `shared/flags.js`.
 
-- Поиск по языкам внутри аккордеона (сейчас список прокручивается: «Популярные» и «Другие языки»).
-- Горячую клавишу для переключения перевода.
-- Отдельную метку «оригинал» в списке дорожек popup и ручной выбор оригинала.
-- Поддержку Shorts и мобильной версии.
-- Английскую локализацию интерфейса и публикацию в Chrome Web Store.
+## Possible next steps
+
+- Search or type-to-filter in the global preferred-language menu.
+- A keyboard shortcut for toggling translation.
+- Support for Shorts and mobile YouTube.
+- Translations for the extension's own interface beyond English.
+- Store publication.

@@ -159,6 +159,25 @@
     return byId || null;
   }
 
+  /**
+   * View-model for the in-player language picker: the original audio track(s)
+   * go on top, everything else below. No catalog languages are added — the
+   * rows are exactly the tracks the player returned. The order inside each
+   * group is the order supplied by the player.
+   */
+  function splitTracksOriginalFirst(tracks, originalId) {
+    const original = [];
+    const translations = [];
+    if (!Array.isArray(tracks)) return { original, translations };
+    const id = typeof originalId === 'string' ? originalId : '';
+    for (const track of tracks) {
+      if (!track || typeof track !== 'object') continue;
+      const isOriginal = id ? track.id === id : Boolean(track.isOriginal);
+      (isOriginal ? original : translations).push(track);
+    }
+    return { original, translations };
+  }
+
   return Object.freeze({
     normalizeTrackIdToCode,
     parseLanguageCode,
@@ -167,5 +186,6 @@
     pickTargetTrack,
     pickTranslationTrack,
     pickOriginalTrack,
+    splitTracksOriginalFirst,
   });
 });

@@ -125,6 +125,8 @@
       activeTrackName: raw.activeTrackName ? sanitizeText(raw.activeTrackName, 160) : null,
       originalTrackId: raw.originalTrackId ? sanitizeText(raw.originalTrackId, 80) : null,
       originalTrackName: raw.originalTrackName ? sanitizeText(raw.originalTrackName, 160) : null,
+      originalTrackCode: raw.originalTrackCode ? sanitizeText(raw.originalTrackCode, 32) : null,
+      activeTrackCode: raw.activeTrackCode ? sanitizeText(raw.activeTrackCode, 32) : null,
       tracks,
       videoId: sanitizeText(raw.videoId, 32),
     };

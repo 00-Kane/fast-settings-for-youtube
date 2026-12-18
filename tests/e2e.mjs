@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * End-to-end проверка расширения в Chromium: загружаем unpacked-расширение,
- * подменяем https://www.youtube.com/* макетом плеера и проходим сценарии
- * пользователя. Макет повторяет публичные методы плеера YouTube
+ * End-to-end test: load the unpacked Chromium extension, replace YouTube with
+ * a local mock player and walk through the English UI scenarios. The mock
+ * exposes the same public player methods as YouTube:
  * getAvailableAudioTracks / getAudioTrack / setAudioTrack.
  *
- * Драйвер: playwright-core (channel: chromium) или playwright. Путь к уже
- * установленному Chromium можно задать через YT_AUDIO_TEST_EXECUTABLE.
- * Проверка собранного dist: YT_AUDIO_TEST_EXTENSION=/путь/к/расширению.
+ * Driver: playwright-core or playwright. Set YT_AUDIO_TEST_EXECUTABLE to an
+ * existing Chromium binary if needed. Set YT_AUDIO_TEST_EXTENSION to test a
+ * built/extracted extension folder (default: repository root).
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,11 +25,7 @@ const artifactsDir = path.join(here, 'artifacts');
 const LANGS = require(path.join(root, 'shared', 'languages.js'));
 
 function resolveChromium() {
-  const candidates = [
-    process.env.YT_AUDIO_TEST_DRIVER,
-    'playwright-core',
-    'playwright',
-  ].filter(Boolean);
+  const candidates = [process.env.YT_AUDIO_TEST_DRIVER, 'playwright-core', 'playwright'].filter(Boolean);
   const errors = [];
   for (const candidate of candidates) {
     try {
@@ -40,40 +36,47 @@ function resolveChromium() {
       errors.push(`${candidate}: ${error.message}`);
     }
   }
-  throw new Error(
-    'Не найден драйвер Chromium. Установите playwright-core или задайте YT_AUDIO_TEST_DRIVER.\n'
-    + errors.join('\n')
-  );
+  throw new Error(`Не найден драйвер Chromium.\n${errors.join('\n')}`);
 }
 
 let passed = 0;
 function ok(condition, message) {
-  if (!condition) throw new Error(`ПРОВАЛ: ${message}`);
+  if (!condition) throw new Error(`FAILED: ${message}`);
   passed += 1;
   console.log(`  ✓ ${message}`);
 }
 function eq(actual, expected, message) {
   if (actual !== expected) {
-    throw new Error(`ПРОВАЛ: ${message}\n    ожидалось: ${JSON.stringify(expected)}\n    получено:  ${JSON.stringify(actual)}`);
+    throw new Error(`FAILED: ${message}\n    expected: ${JSON.stringify(expected)}\n    received: ${JSON.stringify(actual)}`);
   }
   passed += 1;
   console.log(`  ✓ ${message}`);
 }
 function includes(actual, expected, message) {
   if (typeof actual !== 'string' || !actual.includes(expected)) {
-    throw new Error(`ПРОВАЛ: ${message}\n    ожидалась подстрока: ${JSON.stringify(expected)}\n    получено: ${JSON.stringify(actual)}`);
+    throw new Error(`FAILED: ${message}\n    expected substring: ${JSON.stringify(expected)}\n    received: ${JSON.stringify(actual)}`);
   }
   passed += 1;
   console.log(`  ✓ ${message}`);
 }
+function sameJson(actual, expected, message) {
+  eq(JSON.stringify(actual), JSON.stringify(expected), message);
+}
 
-const plainHtml = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>YouTube</title></head><body><h1>YouTube</h1><p>Макет главной страницы</p></body></html>';
+const plainHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>YouTube</title></head><body><h1>YouTube</h1><p>Mock home page</p></body></html>';
 
-function attachErrors(page, bucket) {
+const CUSTOM_TRACKS = [
+  { id: 'de.3', name: 'Deutsch', isDefault: false, isAutoDubbed: true },
+  { id: 'es-419.4', name: 'Español (Latinoamérica) original', isDefault: true, isAutoDubbed: false },
+  { id: 'zh-Hant.3', name: '中文（繁體）', isDefault: false, isAutoDubbed: true },
+  { id: 'fr.3', name: 'Français', isDefault: false, isAutoDubbed: true },
+];
+
+function attachErrors(page, bucket, prefix) {
   page.on('console', (message) => {
-    if (message.type() === 'error') bucket.push(`[console.error] ${message.text()}`);
+    if (message.type() === 'error') bucket.push(`[${prefix} console.error] ${message.text()}`);
   });
-  page.on('pageerror', (error) => bucket.push(`[pageerror] ${error.message}`));
+  page.on('pageerror', (error) => bucket.push(`[${prefix} pageerror] ${error.message}`));
 }
 
 async function buttonInfo(page) {
@@ -96,7 +99,9 @@ async function buttonInfo(page) {
       arrowExpanded: arrow ? arrow.getAttribute('aria-expanded') : null,
       arrowDisabled: arrow ? arrow.disabled : null,
       arrowLabel: arrow ? arrow.getAttribute('aria-label') || '' : '',
+      arrowTitle: arrow ? arrow.title || '' : '',
       arrowBg: arrow ? getComputedStyle(arrow).backgroundColor : '',
+      armLabel: control.getAttribute('aria-label') || '',
       connected: control.isConnected,
     };
   });
@@ -110,6 +115,70 @@ async function waitForButtonState(page, expected, timeout = 8000) {
   return buttonInfo(page);
 }
 
+async function waitForButtonColors(page, expected, timeout = 3500) {
+  await page.waitForFunction((wanted) => {
+    const btn = document.querySelector('#movie_player .yas-control .yas-btn');
+    const arrow = document.querySelector('#movie_player .yas-control .yas-arrow');
+    if (!btn || !arrow) return false;
+    const btnStyle = getComputedStyle(btn);
+    const arrowStyle = getComputedStyle(arrow);
+    if (btnStyle.backgroundColor !== wanted.bg || btnStyle.color !== wanted.color) return false;
+    if (wanted.arrowBg && arrowStyle.backgroundColor !== wanted.arrowBg) return false;
+    return true;
+  }, expected, { timeout });
+  return buttonInfo(page);
+}
+
+async function currentState(page, expected, timeout = 5000) {
+  await page.waitForFunction((wanted) => {
+    const el = document.querySelector('#movie_player .yas-btn');
+    return Boolean(el && el.dataset.yasState === wanted);
+  }, expected, { timeout });
+  return buttonInfo(page);
+}
+
+async function getActiveId(page) {
+  return page.evaluate(() => window.__mock.activeId);
+}
+
+async function getSetCalls(page) {
+  return page.evaluate(() => window.__mock.setCalls);
+}
+
+async function getCounters(page) {
+  return page.evaluate(() => ({ player: window.__playerClicks || 0, controls: window.__controlClicks || 0 }));
+}
+
+async function getStorage(worker) {
+  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable']));
+}
+
+async function waitForStorage(worker, expected, timeout = 2500) {
+  const deadline = Date.now() + timeout;
+  let last = null;
+  while (Date.now() < deadline) {
+    last = await getStorage(worker);
+    if (Object.entries(expected).every(([key, value]) => last[key] === value)) return last;
+    await delay(50);
+  }
+  throw new Error(`Storage did not reach ${JSON.stringify(expected)}; got ${JSON.stringify(last)}`);
+}
+
+async function openScenario(page, worker, videoId, { lang, auto }) {
+  await worker.evaluate(async ({ language, autoEnable }) => {
+    await chrome.storage.local.set({ preferredLanguage: language, autoEnable });
+  }, { language: lang, autoEnable: auto });
+  await page.goto('https://www.youtube.com/watch?v=' + encodeURIComponent(videoId), { waitUntil: 'load' });
+  await page.waitForSelector('#movie_player .ytp-right-controls-left .yas-control .yas-btn', { timeout: 8000 });
+}
+
+async function waitForFlags(page, selector) {
+  await page.waitForFunction((query) => {
+    const images = Array.from(document.querySelectorAll(query));
+    return images.length > 0 && images.every((img) => img.complete && img.naturalWidth > 0);
+  }, selector, { timeout: 4000 });
+}
+
 async function panelInfo(page) {
   return page.evaluate(() => {
     const panel = document.querySelector('#movie_player .yas-panel');
@@ -117,9 +186,35 @@ async function panelInfo(page) {
     const panelRect = panel.getBoundingClientRect();
     const controlRect = document.querySelector('#movie_player .yas-control').getBoundingClientRect();
     const gear = panel.querySelector('.yas-panel__gear');
-    const selected = panel.querySelector('.yas-lang[aria-checked="true"]');
-    const input = panel.querySelector('.yas-switch__input');
     const head = panel.querySelector('.yas-panel__head');
+    const input = panel.querySelector('.yas-switch__input');
+    const list = panel.querySelector('.yas-langs');
+    const divider = panel.querySelector('.yas-langs__divider');
+    const dividerStyle = divider ? getComputedStyle(divider) : null;
+    const rows = Array.from(panel.querySelectorAll('.yas-lang')).map((btn) => {
+      const flag = btn.querySelector('.yas-lang__flag');
+      const name = btn.querySelector('.yas-lang__name');
+      const check = btn.querySelector('.yas-lang__check');
+      return {
+        code: btn.dataset.code || '',
+        trackId: btn.dataset.trackId || '',
+        original: btn.dataset.original === 'true',
+        name: name ? name.textContent : '',
+        checked: btn.getAttribute('aria-checked') === 'true',
+        tag: btn.querySelector('.yas-lang__tag')?.textContent || '',
+        flagKey: flag ? flag.dataset.flag : '',
+        flagLoaded: Boolean(flag && flag.complete && flag.naturalWidth > 0),
+        flagIsImg: Boolean(flag && flag.tagName === 'IMG'),
+        flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        hasCheck: Boolean(check && check.querySelector('svg')),
+        glyphCount: btn.querySelectorAll('img.yas-lang__flag').length,
+      };
+    });
+    const sequence = list ? Array.from(list.children).map((child) => {
+      if (child.matches('.yas-lang')) return `row:${child.dataset.trackId}`;
+      if (child.matches('.yas-langs__divider')) return 'divider';
+      return `other:${child.className}`;
+    }) : [];
     return {
       view: panel.dataset.view || '',
       title: panel.querySelector('.yas-panel__title')?.textContent || '',
@@ -128,15 +223,19 @@ async function panelInfo(page) {
       gearExpanded: gear ? gear.getAttribute('aria-expanded') : null,
       gearInHead: Boolean(gear && head && head.contains(gear)),
       firstChildIsHead: panel.firstElementChild === head,
-      selectedCode: selected ? selected.dataset.code : null,
-      langCount: panel.querySelectorAll('.yas-lang').length,
-      switchChecked: input ? input.checked : null,
-      settingState: panel.querySelector('.yas-setting__state')?.textContent || '',
-      note: panel.querySelector('.yas-panel__note')?.textContent || '',
       arrowExpanded: document.querySelector('#movie_player .yas-arrow')?.getAttribute('aria-expanded') || null,
-      insidePlayer: panel.parentElement && panel.parentElement.id === 'movie_player',
+      insidePlayer: Boolean(panel.parentElement && panel.parentElement.id === 'movie_player'),
       aboveControls: Math.round(panelRect.bottom) <= Math.round(controlRect.top) + 1,
       panelWidth: Math.round(panelRect.width),
+      rows,
+      sequence,
+      dividerVisible: Boolean(divider && dividerStyle.height === '1px' && dividerStyle.backgroundImage !== 'none'),
+      emptyText: panel.querySelector('.yas-langs__empty')?.textContent || '',
+      switchChecked: input ? input.checked : null,
+      settingState: panel.querySelector('.yas-setting__state')?.textContent || '',
+      settingTitle: panel.querySelector('.yas-setting__title')?.textContent || '',
+      settingSub: panel.querySelector('.yas-setting__sub')?.textContent || '',
+      note: panel.querySelector('.yas-panel__note')?.textContent || '',
     };
   });
 }
@@ -150,55 +249,20 @@ async function waitPanelClosed(page) {
   await page.locator('#movie_player .yas-panel').waitFor({ state: 'detached', timeout: 3000 });
 }
 
-async function getActiveId(page) {
-  return page.evaluate(() => window.__mock.activeId);
-}
-
-async function getSetCalls(page) {
-  return page.evaluate(() => window.__mock.setCalls);
-}
-
-async function getCounters(page) {
-  return page.evaluate(() => ({
-    player: window.__playerClicks || 0,
-    controls: window.__controlClicks || 0,
-  }));
-}
-
-async function getStorage(worker) {
-  return worker.evaluate(async () => chrome.storage.local.get(['preferredLanguage', 'autoEnable']));
-}
-
-async function waitForStorage(worker, expected, timeout = 2500) {
-  const deadline = Date.now() + timeout;
-  let last = null;
-  while (Date.now() < deadline) {
-    last = await getStorage(worker);
-    const matches = Object.entries(expected).every(([key, value]) => last[key] === value);
-    if (matches) return last;
-    await delay(50);
-  }
-  throw new Error(`Хранилище не пришло к ${JSON.stringify(expected)}; получено ${JSON.stringify(last)}`);
-}
-
-async function openScenario(page, worker, videoId, { lang, auto }) {
-  await worker.evaluate(async ({ language, autoEnable }) => {
-    await chrome.storage.local.set({ preferredLanguage: language, autoEnable });
-  }, { language: lang, autoEnable: auto });
-  await page.goto('https://www.youtube.com/watch?v=' + encodeURIComponent(videoId), { waitUntil: 'load' });
-  await page.waitForSelector('#movie_player .ytp-right-controls-left .yas-control .yas-btn', { timeout: 8000 });
+async function waitForToast(page, expected, timeout = 3500) {
+  await page.waitForFunction((wanted) => {
+    const toast = document.querySelector('.yas-toast');
+    return Boolean(toast && toast.classList.contains('yas-toast--visible') && toast.textContent === wanted);
+  }, expected, { timeout });
 }
 
 async function openPopup(context, extensionId, targetTab, errorBucket) {
   const popup = await context.newPage();
-  popup.on('console', (message) => {
-    if (message.type() === 'error') errorBucket.push(`[popup console.error] ${message.text()}`);
-  });
-  popup.on('pageerror', (error) => errorBucket.push(`[popup pageerror] ${error.message}`));
+  attachErrors(popup, errorBucket, 'popup');
   await popup.setViewportSize({ width: 380, height: 650 });
   await popup.addInitScript((tab) => {
-    // В обычной вкладке popup считает активной саму себя. Для теста подменяем
-    // только tabs.query, оставляя настоящий tabs.sendMessage к вкладке YouTube.
+    // In a normal popup tab chrome.tabs.query returns the popup itself. Replace
+    // only tabs.query; tabs.sendMessage still talks to the real YouTube tab.
     const tabsApi = chrome.tabs;
     const originalQuery = tabsApi.query.bind(tabsApi);
     try {
@@ -218,27 +282,82 @@ async function openPopup(context, extensionId, targetTab, errorBucket) {
 }
 
 async function popupInfo(popup) {
-  return popup.evaluate(() => ({
-    title: document.querySelector('#statusTitle')?.textContent || '',
-    text: document.querySelector('#statusText')?.textContent || '',
-    cardStatus: document.querySelector('#statusCard')?.dataset.status || '',
-    chip: document.querySelector('#statusChip')?.textContent || '',
-    code: document.querySelector('#statusCode')?.textContent || '',
-    selected: document.querySelector('#languageSelect')?.value || '',
-    preview: document.querySelector('#buttonPreview')?.dataset.state || '',
-    count: document.querySelector('#trackCount')?.textContent || '',
-    tracks: Array.from(document.querySelectorAll('.track')).map((li) => ({
-      code: li.querySelector('.track__code')?.textContent || '',
-      name: li.querySelector('.track__name')?.textContent || '',
-      target: li.dataset.target === 'true',
-      active: li.dataset.active === 'true',
-      badge: li.querySelector('.track__badge')?.textContent || '',
-    })),
-    bodyWidth: Math.round(document.body.getBoundingClientRect().width),
-    bodyHeight: Math.round(document.body.getBoundingClientRect().height),
-    stubError: window.__stubError || null,
-    footnote: document.querySelector('.footer p')?.textContent || '',
-  }));
+  return popup.evaluate(() => {
+    const button = document.querySelector('#languageButton');
+    const menu = document.querySelector('#languageMenu');
+    const selectedFlag = document.querySelector('#selectedFlag');
+    return {
+      htmlLang: document.documentElement.lang,
+      pageTitle: document.title,
+      title: document.querySelector('#statusTitle')?.textContent || '',
+      text: document.querySelector('#statusText')?.textContent || '',
+      cardStatus: document.querySelector('#statusCard')?.dataset.status || '',
+      chip: document.querySelector('#statusChip')?.textContent || '',
+      code: document.querySelector('#statusCode')?.textContent || '',
+      languageValue: document.querySelector('#languageValue')?.textContent || '',
+      selectedCode: document.querySelector('#selectedCode')?.textContent || '',
+      selectedFlagKey: selectedFlag ? selectedFlag.dataset.flag || '' : '',
+      selectedFlagLoaded: Boolean(selectedFlag && selectedFlag.complete && selectedFlag.naturalWidth > 0),
+      buttonDisabled: button ? button.disabled : null,
+      menuHidden: menu ? menu.hidden : null,
+      menuExpanded: button ? button.getAttribute('aria-expanded') : null,
+      labelText: document.querySelector('#languageLabel')?.textContent || '',
+      hint: document.querySelector('.language-panel .panel__hint')?.textContent || '',
+      autoNote: document.querySelector('#autoNote')?.textContent || '',
+      preview: document.querySelector('#buttonPreview')?.dataset.state || '',
+      count: document.querySelector('#trackCount')?.textContent || '',
+      tracks: Array.from(document.querySelectorAll('.track')).map((li) => {
+        const flag = li.querySelector('.track__flag');
+        const name = li.querySelector('.track__name');
+        return {
+          code: li.dataset.code || '',
+          trackId: li.dataset.trackId || '',
+          original: li.dataset.original === 'true',
+          target: li.dataset.target === 'true',
+          active: li.dataset.active === 'true',
+          name: name ? name.textContent : '',
+          badge: li.querySelector('.track__badge')?.textContent || '',
+          flagKey: flag ? flag.dataset.flag || '' : '',
+          flagLoaded: Boolean(flag && flag.complete && flag.naturalWidth > 0),
+          flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        };
+      }),
+      options: Array.from(document.querySelectorAll('#languageMenu .lang-option')).map((option) => {
+        const flag = option.querySelector('img.flag');
+        const name = option.querySelector('.lang-option__name');
+        return {
+          code: option.dataset.code || '',
+          name: name ? name.textContent : '',
+          flagKey: flag ? flag.dataset.flag || '' : '',
+          flagLoaded: Boolean(flag && flag.complete && flag.naturalWidth > 0),
+          flagBeforeName: Boolean(flag && name && (flag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          selected: option.getAttribute('aria-selected') === 'true',
+          checkVisible: getComputedStyle(option.querySelector('.lang-option__check')).visibility === 'visible',
+        };
+      }),
+      bodyWidth: Math.round(document.body.getBoundingClientRect().width),
+      bodyHeight: Math.round(document.body.getBoundingClientRect().height),
+      footerText: document.querySelector('.footer p')?.textContent || '',
+      stubError: window.__stubError || null,
+    };
+  });
+}
+
+async function selectPopupLanguage(popup, code) {
+  if (await popup.locator('#languageMenu').isHidden()) {
+    await popup.locator('#languageButton').click();
+  }
+  await popup.locator('#languageMenu').waitFor({ state: 'visible', timeout: 2000 });
+  await popup.locator(`#languageMenu .lang-option[data-code="${code}"]`).click();
+  await popup.locator('#languageMenu').waitFor({ state: 'hidden', timeout: 2000 });
+}
+
+async function waitPopupState(popup, title, code, timeout = 6000) {
+  await popup.waitForFunction(({ wantedTitle, wantedCode }) => {
+    const titleEl = document.querySelector('#statusTitle');
+    const codeEl = document.querySelector('#statusCode');
+    return Boolean(titleEl && titleEl.textContent === wantedTitle && codeEl && codeEl.textContent === wantedCode);
+  }, { wantedTitle: title, wantedCode: code }, { timeout });
 }
 
 async function main() {
@@ -252,27 +371,24 @@ async function main() {
   const pageErrors = [];
   const newTabErrors = [];
   const popupErrors = [];
-  const allErrors = [];
+  let failure = null;
 
   try {
-    console.log('Запуск Chromium с распакованным расширением…');
+    console.log('Launching Chromium with the unpacked extension…');
     const launchOptions = {
       headless: true,
       viewport: { width: 1280, height: 880 },
-      locale: 'ru-RU',
+      locale: 'en-US',
       args: [
         `--disable-extensions-except=${root}`,
         `--load-extension=${root}`,
         '--no-first-run',
         '--disable-default-apps',
-        '--lang=ru-RU',
+        '--lang=en-US',
       ],
     };
-    if (process.env.YT_AUDIO_TEST_EXECUTABLE) {
-      launchOptions.executablePath = process.env.YT_AUDIO_TEST_EXECUTABLE;
-    } else {
-      launchOptions.channel = 'chromium';
-    }
+    if (process.env.YT_AUDIO_TEST_EXECUTABLE) launchOptions.executablePath = process.env.YT_AUDIO_TEST_EXECUTABLE;
+    else launchOptions.channel = 'chromium';
     context = await chromium.launchPersistentContext(profileDir, launchOptions);
 
     await context.route('https://www.youtube.com/**', async (route) => {
@@ -282,7 +398,6 @@ async function main() {
         status: 200,
         headers: {
           'content-type': 'text/html; charset=utf-8',
-          // Как на настоящем YouTube: MAIN-мир страницы работает под Trusted Types.
           'content-security-policy': "require-trusted-types-for 'script'",
         },
         body: isWatch ? mockHtml : plainHtml,
@@ -292,199 +407,287 @@ async function main() {
     let worker = context.serviceWorkers()[0];
     if (!worker) worker = await context.waitForEvent('serviceworker', { timeout: 15000 });
     const extensionId = new URL(worker.url()).host;
-    console.log(`  Расширение загружено: ${extensionId}`);
+    console.log(`  Extension loaded: ${extensionId}`);
 
     page = context.pages()[0] || await context.newPage();
-    attachErrors(page, pageErrors);
+    attachErrors(page, pageErrors, 'main');
     await page.setViewportSize({ width: 1280, height: 880 });
 
-    console.log('\n1. Расположение, белая кнопка в выключенном режиме и стрелка аккордеона');
+    console.log('\n1. Placement, white off button, and per-video accordion with native names and flags');
     await openScenario(page, worker, 'initial', { lang: 'ru', auto: false });
-    let info = await waitForButtonState(page, 'available');
-    ok(info.connected, 'кнопка встроена в плеер');
-    eq(info.code, 'RU', 'на кнопке — код выбранного языка RU');
-    eq(info.disabled, false, 'перевод доступен — переключатель активен');
-    eq(info.label, 'Включить перевод на «Русский»', 'подсказка объясняет, что делает клик');
-    eq(info.bg, 'rgb(255, 255, 255)', 'в выключенном режиме кнопка белая');
-    eq(info.color, 'rgb(15, 15, 15)', 'текст и значки на белой кнопке — тёмные');
-    eq(info.arrowBg, 'rgb(255, 255, 255)', 'секция стрелки тоже белая');
-    ok(info.arrowExists, 'рядом с кнопкой есть отдельная стрелка аккордеона');
-    eq(info.arrowDisabled, false, 'стрелка аккордеона активна');
-    eq(info.arrowExpanded, 'false', 'аккордеон изначально закрыт');
+    await waitForButtonState(page, 'available');
+    let info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)', arrowBg: 'rgb(255, 255, 255)' });
+    ok(info.connected, 'the control group is mounted in the player');
+    eq(info.controlState, 'available', 'the group is in the available visual state');
+    eq(info.code, 'RU', 'the button shows the preferred translation code RU');
+    eq(info.disabled, false, 'the preferred translation exists, so the toggle is enabled');
+    eq(info.label, 'Turn on translation — Russian', 'the tooltip is English and names the target language');
+    eq(info.title, info.label, 'title and aria-label match');
+    eq(info.bg, 'rgb(255, 255, 255)', 'the off/available button is white');
+    eq(info.color, 'rgb(15, 15, 15)', 'the white button uses dark icons and text');
+    eq(info.arrowBg, 'rgb(255, 255, 255)', 'the arrow section is white too');
+    ok(info.arrowExists, 'the accordion arrow is a separate button next to the toggle');
+    eq(info.arrowDisabled, false, 'the arrow is enabled');
+    eq(info.arrowExpanded, 'false', 'the accordion starts closed');
+    eq(info.arrowLabel, 'Choose audio track and settings', 'the arrow has an English accessible label');
     const placement = await page.evaluate(() => {
       const player = document.querySelector('#movie_player');
       const control = player.querySelector('.ytp-right-controls-left .yas-control');
       const auto = player.querySelector('.ytp-autonav-toggle');
-      const controlRect = control.getBoundingClientRect();
-      const autoRect = auto.getBoundingClientRect();
+      const cr = control.getBoundingClientRect();
+      const ar = auto.getBoundingClientRect();
       return {
-        hostClass: control.parentElement.className,
         isFirstChild: control.parentElement.firstElementChild === control,
         beforeAutonav: Boolean(control.compareDocumentPosition(auto) & Node.DOCUMENT_POSITION_FOLLOWING),
-        rightOfControl: Math.round(controlRect.right),
-        leftOfAutonav: Math.round(autoRect.left),
+        rightOfControl: Math.round(cr.right),
+        leftOfAutonav: Math.round(ar.left),
         inLeftControls: Boolean(player.querySelector('.ytp-right-controls-left .yas-control')),
       };
     });
-    ok(placement.inLeftControls, 'группа кнопок находится в левой секции правых контролов YouTube');
-    ok(placement.isFirstChild, 'группа кнопок — самый первый элемент этой секции');
-    ok(placement.beforeAutonav, 'в DOM кнопка стоит левее переключателя автовоспроизведения');
-    ok(placement.rightOfControl <= placement.leftOfAutonav, 'визуально кнопка тоже левее автовоспроизведения');
-    const initialMock = await page.evaluate(() => ({ activeId: window.__mock.activeId, calls: window.__mock.setCalls, playerClicks: window.__playerClicks }));
-    eq(initialMock.activeId, 'en-US.4', 'без включённого автозапуска звучит оригинальная дорожка');
-    eq(initialMock.calls.length, 0, 'до клика расширение не вызывало setAudioTrack');
-    eq(initialMock.playerClicks, 0, 'клики по нашим элементам пока не доходили до плеера');
-    await delay(200);
+    ok(placement.inLeftControls, 'the group is inside .ytp-right-controls-left');
+    ok(placement.isFirstChild, 'the group is the first element of the left right-controls section');
+    ok(placement.beforeAutonav, 'in the DOM the button is before the Autoplay toggle');
+    ok(placement.rightOfControl <= placement.leftOfAutonav, 'visually the group sits left of Autoplay');
+    eq(await getActiveId(page), 'en-US.4', 'with autoplay off the original track is playing');
+    sameJson(await getSetCalls(page), [], 'before any click no setAudioTrack call was made');
+    await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'player-available.png'), fullPage: true });
 
-    console.log('\n2. Один клик включает перевод, повторный — возвращает оригинал');
+    await openAccordion(page);
+    await waitForFlags(page, '#movie_player .yas-panel .yas-lang__flag');
+    let panel = await panelInfo(page);
+    eq(panel.view, 'languages', 'the arrow opens the languages view');
+    eq(panel.title, 'Audio tracks', 'the accordion title is Audio tracks');
+    eq(panel.eyebrow, 'This video', 'the eyebrow identifies this video');
+    ok(panel.firstChildIsHead, 'the head with the gear is the first row of the accordion');
+    ok(panel.gearExists && panel.gearInHead, 'the settings gear is in the top head');
+    eq(panel.gearExpanded, 'false', 'the gear is not expanded in the languages view');
+    eq(panel.arrowExpanded, 'true', 'the arrow reports the accordion as expanded');
+    ok(panel.insidePlayer, 'the accordion is part of the player');
+    ok(panel.aboveControls, 'the accordion sits above the control bar');
+    ok(panel.panelWidth <= 304 && panel.panelWidth >= 250, 'the accordion width fits the player');
+    eq(panel.emptyText, '', 'no empty-state message is shown when tracks exist');
+    eq(panel.dividerVisible, true, 'a visible divider separates original from all other languages');
+    sameJson(
+      panel.sequence,
+      ['row:en-US.4', 'divider', 'row:ru.3', 'row:de.3', 'row:fr.3', 'row:es.3', 'row:ja.3', 'row:ko.3', 'row:zh-Hans.2'],
+      'the list is original first, then a divider, then every other player track in player order'
+    );
+    eq(panel.rows.length, 8, 'exactly the 8 tracks returned by the player are listed');
+    eq(panel.rows.length, (await page.evaluate(() => window.__mock.specs.length)), 'the accordion count equals the player track count');
+    const labels = ['English (United States)', 'Русский', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文'];
+    sameJson(panel.rows.map((row) => row.name), labels, 'language names are native endonyms, not English translations');
+    sameJson(panel.rows.map((row) => row.flagKey), ['us', 'ru', 'de', 'fr', 'es', 'jp', 'kr', 'cn'], 'each row has the flag of the language/region');
+    ok(panel.rows.every((row) => row.flagIsImg && row.flagLoaded && row.flagBeforeName), 'every flag is a loaded image immediately to the left of the language name');
+    ok(panel.rows.every((row) => row.glyphCount === 1), 'each row has exactly one flag icon');
+    eq(panel.rows[0].original, true, 'the first row is marked as original');
+    eq(panel.rows[0].tag, 'Original', 'the original row has an Original tag');
+    eq(panel.rows[0].checked, true, 'while the original is playing, the original row is checked');
+    eq(panel.rows[0].hasCheck, true, 'the checked original row shows a check icon');
+    eq(panel.rows[1].name, 'Русский', 'Russian is shown natively as Русский');
+    eq(panel.rows[1].tag, '', 'translation rows have no Original tag');
+    eq(panel.rows[1].checked, false, 'the preferred Russian translation is not marked as playing while original is on');
+    eq(panel.rows[7].name, '简体中文', 'Simplified Chinese is shown natively as 简体中文');
+    eq(panel.rows.filter((row) => row.checked).length, 1, 'exactly the playing track is checked');
+    eq(panel.rows.filter((row) => row.hasCheck).length, 1, 'exactly one row shows a check');
+    ok(!panel.rows.some((row) => ['nl', 'ar', 'hi'].includes(row.code)), 'catalog-only languages are not injected into the video list');
+    eq((await getCounters(page)).controls, 0, 'clicking the arrow did not trigger native player controls');
+    eq((await getCounters(page)).player, 0, 'clicking the arrow did not bubble to the player');
+    await delay(220);
+    await page.screenshot({ path: path.join(artifactsDir, 'panel-languages.png'), fullPage: true });
+    await page.keyboard.press('Escape');
+    await waitPanelClosed(page);
+    eq((await buttonInfo(page)).arrowExpanded, 'false', 'Escape closes the accordion');
+    ok(true, 'the player button stays in place after closing the accordion');
+
+    console.log('\n2. Clicking the active button again turns translation off and restores original audio');
     await page.locator('#movie_player .yas-btn').click();
     await waitForButtonState(page, 'active');
-    await delay(260);
+    await waitForButtonColors(page, { bg: 'rgb(255, 0, 51)', color: 'rgb(255, 255, 255)', arrowBg: 'rgb(255, 0, 51)' });
     info = await buttonInfo(page);
-    eq(info.disabled, false, 'во включённом состоянии переключатель остаётся кликабельным');
-    eq(info.label, 'Выключить перевод и вернуть оригинал', 'подсказка активной кнопки объясняет выключение');
-    eq(await getActiveId(page), 'ru.3', 'плеер переключился на русскую дорожку');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify(['ru.3']), 'setAudioTrack вызван один раз с русской дорожкой');
-    eq(info.bg, 'rgb(255, 0, 51)', 'включённая кнопка окрашена в красный логотипа YouTube (#FF0033)');
-    eq(info.color, 'rgb(255, 255, 255)', 'текст и значки на красной кнопке белые');
-    eq(info.arrowBg, 'rgb(255, 0, 51)', 'секция стрелки в активном состоянии тоже красная');
+    eq(info.disabled, false, 'the active toggle stays clickable');
+    eq(info.label, 'Turn off translation and return to original audio', 'the active tooltip is English and explains turning off');
+    eq(await getActiveId(page), 'ru.3', 'a click switched the player to the Russian track');
+    sameJson(await getSetCalls(page), ['ru.3'], 'setAudioTrack was called once with the Russian track');
+    eq(info.bg, 'rgb(255, 0, 51)', 'the active button is YouTube logo red #FF0033');
+    eq(info.color, 'rgb(255, 255, 255)', 'the active button text and icons are white');
+    eq(info.arrowBg, 'rgb(255, 0, 51)', 'the active arrow section is red as well');
+    await waitForToast(page, 'Translation on: Russian');
+    ok(true, 'an English confirmation Translation on: Russian is shown');
     let storage = await waitForStorage(worker, { preferredLanguage: 'ru', autoEnable: true });
-    eq(storage.autoEnable, true, 'включение кнопки запомнилось как автозапуск для новых видео');
-    await page.waitForFunction(() => {
-      const toast = document.querySelector('.yas-toast');
-      return toast && toast.classList.contains('yas-toast--visible') && toast.textContent === 'Включён перевод: Русский';
-    });
-    ok(true, 'показано подтверждение «Включён перевод: Русский»');
-    await delay(260);
+    eq(storage.autoEnable, true, 'turning translation on remembers autoplay for future videos');
+    await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'player-active.png'), fullPage: true });
 
     await page.locator('#movie_player .yas-btn').click();
-    info = await waitForButtonState(page, 'available');
-    await page.waitForFunction(() => {
-      const toast = document.querySelector('.yas-toast');
-      return toast && toast.classList.contains('yas-toast--visible') && toast.textContent === 'Включён оригинал: English (US) original';
-    });
-    ok(true, 'при выключении показано подтверждение «Включён оригинал: English (US) original»');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify(['ru.3', 'en-US.4']), 'выключение вызвало setAudioTrack с id оригинальной дорожки');
-    eq(await getActiveId(page), 'en-US.4', 'звук вернулся на оригинальную дорожку');
-    eq(info.code, 'RU', 'кнопка осталась с кодом выбранного языка RU');
-    eq(info.disabled, false, 'после выключения перевода кнопка снова активна и готова включить его');
-    eq(info.label, 'Включить перевод на «Русский»', 'подсказка снова приглашает включить перевод');
+    await waitForButtonState(page, 'available');
+    await waitForToast(page, 'Original audio restored: English (United States)');
+    ok(true, 'an English confirmation Original audio restored is shown');
+    eq(await getActiveId(page), 'en-US.4', 'the second click returned the sound to the original track');
+    sameJson(await getSetCalls(page), ['ru.3', 'en-US.4'], 'the second call passed the original track id en-US.4');
     storage = await waitForStorage(worker, { preferredLanguage: 'ru', autoEnable: false });
-    eq(storage.autoEnable, false, 'выключение кнопки отключило автозапуск для новых видео');
-    await page.mouse.move(520, 70);
-    await delay(280);
-    info = await buttonInfo(page);
-    eq(info.bg, 'rgb(255, 255, 255)', 'после выключения кнопка снова белая');
-    eq(info.color, 'rgb(15, 15, 15)', 'текст на выключенной кнопке снова тёмный');
-    eq((await getCounters(page)).player, 0, 'клики по основной кнопке не всплыли к плееру YouTube');
+    eq(storage.autoEnable, false, 'turning translation off remembers the off state for future videos');
+    eq(storage.preferredLanguage, 'ru', 'the preferred translation stays Russian for a later toggle-on');
+    await page.mouse.move(510, 70);
+    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)', arrowBg: 'rgb(255, 255, 255)' });
+    eq(info.state, 'available', 'after turning off the button is available again');
+    eq(info.code, 'RU', 'the white button still points at the preferred Russian translation');
+    eq(info.label, 'Turn on translation — Russian', 'the tooltip invites turning translation on again');
+    eq(info.bg, 'rgb(255, 255, 255)', 'after turning off the button is white again');
+    eq(info.color, 'rgb(15, 15, 15)', 'the white button has dark text again');
+    eq((await getCounters(page)).player, 0, 'main button clicks never bubbled to the player');
+    await openAccordion(page);
+    panel = await panelInfo(page);
+    eq(panel.rows[0].checked, true, 'after turning translation off, the original row is checked again');
+    eq(panel.rows[0].hasCheck, true, 'the check is visibly back on the original row');
+    eq(panel.rows[1].checked, false, 'the Russian translation row is no longer marked as playing');
+    eq(panel.sequence[0], 'row:en-US.4', 'original remains at the very top after turning off');
+    eq(panel.rows.filter((row) => row.checked).length, 1, 'only original is checked after off');
+    await page.locator('#movie_player .yas-arrow').click();
+    await waitPanelClosed(page);
 
-    console.log('\n3. Включение на одном видео продолжает работать на следующих роликах и новых вкладках');
+    console.log('\n3. Autoplay persists across videos and new tabs; a manual native switch is not fought');
+    await openScenario(page, worker, 'persist', { lang: 'ru', auto: false });
+    await waitForButtonState(page, 'available');
     await page.locator('#movie_player .yas-btn').click();
     await waitForButtonState(page, 'active');
     await waitForStorage(worker, { autoEnable: true });
     await page.evaluate(() => window.__mock.navigate('clip-two', window.__mock.DEFAULT_TRACKS, 'en-US.4'));
-    info = await waitForButtonState(page, 'active');
+    await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
-    eq(info.code, 'RU', 'на следующем ролике кнопка сама стала русской и активной');
-    eq(await getActiveId(page), 'ru.3', 'на следующем ролике перевод включился автоматически');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify(['ru.3']), 'автопереключение вызвало setAudioTrack с русской дорожкой');
-    eq(await page.evaluate(() => window.__mock.videoId), 'clip-two', 'SPA-переход действительно произошёл');
+    eq(await page.evaluate(() => window.__mock.videoId), 'clip-two', 'an SPA navigation to another video happened');
+    eq(await getActiveId(page), 'ru.3', 'the next video auto-switched to the Russian translation');
+    sameJson(await getSetCalls(page), ['ru.3'], 'the auto switch called setAudioTrack once with Russian');
+    eq((await buttonInfo(page)).code, 'RU', 'the button starts active with code RU on the next video');
+    eq((await getCounters(page)).player, 0, 'the mock player received no synthetic clicks');
 
     const newTab = await context.newPage();
-    attachErrors(newTab, newTabErrors);
+    attachErrors(newTab, newTabErrors, 'new tab');
     await newTab.setViewportSize({ width: 1280, height: 880 });
     await newTab.goto('https://www.youtube.com/watch?v=brand-new-tab', { waitUntil: 'load' });
     let newInfo = await waitForButtonState(newTab, 'active');
     await newTab.waitForFunction(() => window.__mock.activeId === 'ru.3');
-    eq(newInfo.code, 'RU', 'в новой вкладке кнопка сразу активна и показывает RU');
-    eq(await getActiveId(newTab), 'ru.3', 'в новой вкладке перевод включился сам, без клика');
-    eq(JSON.stringify(await getSetCalls(newTab)), JSON.stringify(['ru.3']), 'новая вкладка вызвала setAudioTrack один раз с русской дорожкой');
+    eq(newInfo.code, 'RU', 'a brand-new tab opens with the active RU button');
+    eq(await getActiveId(newTab), 'ru.3', 'a brand-new tab automatically plays the Russian translation');
+    sameJson(await getSetCalls(newTab), ['ru.3'], 'the new tab called setAudioTrack once with Russian');
     await newTab.close();
-
     await page.bringToFront();
+
     await page.evaluate(() => window.__mock.setActive('en-US.4'));
     await waitForButtonState(page, 'available');
     await delay(950);
-    eq(await getActiveId(page), 'en-US.4', 'ручное выключение через меню YouTube не перебивается фоновым автозапуском');
-    eq((await buttonInfo(page)).label, 'Включить перевод на «Русский»', 'кнопка после ручного возврата к оригиналу снова приглашает включить перевод');
+    eq(await getActiveId(page), 'en-US.4', 'a manual native switch to original is not overwritten by background autoplay');
+    eq((await buttonInfo(page)).label, 'Turn on translation — Russian', 'the button reflects the manual switch with an on-invitation');
 
-    console.log('\n4. Аккордеон: язык выбирается в плеере; при автозапуске новый язык применяется сразу');
-    await openScenario(page, worker, 'accordion-auto', { lang: 'ru', auto: true });
-    info = await waitForButtonState(page, 'active');
-    eq(await getActiveId(page), 'ru.3', 'на новом ролике с автозапуском сразу зазвучал русский перевод');
-    await openAccordion(page);
-    let panel = await panelInfo(page);
-    ok(Boolean(panel), 'аккордеон открылся внутри плеера');
-    eq(panel.view, 'languages', 'по умолчанию открыт список языков');
-    eq(panel.title, 'Язык перевода', 'заголовок аккордеона — «Язык перевода»');
-    ok(panel.firstChildIsHead, 'шапка аккордеона расположена сверху');
-    ok(panel.gearExists, 'в шапке аккордеона есть шестерёнка настроек');
-    ok(panel.gearInHead, 'шестерёнка находится именно в верхней шапке');
-    eq(panel.gearExpanded, 'false', 'в виде списка языков шестерёнка свёрнута');
-    eq(panel.selectedCode, 'ru', 'в списке отмечен текущий язык по умолчанию — русский');
-    eq(panel.langCount, LANGS.LANGUAGES.length, 'в списке показаны все языки из справочника');
-    eq(panel.arrowExpanded, 'true', 'стрелка сообщает, что аккордеон раскрыт');
-    ok(panel.insidePlayer, 'аккордеон является частью плеера');
-    ok(panel.aboveControls, 'аккордеон расположен над панелью управления и не перекрывает её');
-    ok(panel.panelWidth <= 304 && panel.panelWidth >= 250, 'ширина аккордеона подходит для плеера');
-    let counters = await getCounters(page);
-    eq(counters.controls, 0, 'клик по стрелке не задел родные кнопки YouTube');
-    await delay(260);
-    await page.screenshot({ path: path.join(artifactsDir, 'panel-languages.png'), fullPage: true });
-
-    await page.locator('#movie_player .yas-lang[data-code="de"]').click();
-    await waitPanelClosed(page);
-    info = await waitForButtonState(page, 'active');
-    await page.waitForFunction(() => window.__mock.activeId === 'de.3');
-    eq(info.code, 'DE', 'кнопка сразу переключилась на немецкий код DE');
-    eq(await getActiveId(page), 'de.3', 'при включённом автозапуске выбор немецкого сразу включил немецкий перевод');
-    eq(info.label, 'Выключить перевод и вернуть оригинал', 'подсказка активной кнопки осталась корректной');
-    eq(info.arrowExpanded, 'false', 'после выбора языка аккордеон закрылся');
-    storage = await waitForStorage(worker, { preferredLanguage: 'de', autoEnable: true });
-    eq(storage.preferredLanguage, 'de', 'новый язык по умолчанию сохранён');
-    eq(storage.autoEnable, true, 'автозапуск при выборе языка не сбросился');
-    counters = await getCounters(page);
-    eq(counters.player, 0, 'клики по элементам аккордеона не всплыли к плееру');
-    eq(counters.controls, 0, 'клики по элементам аккордеона не задели родные контролы');
-
-    const germanTab = await context.newPage();
-    attachErrors(germanTab, newTabErrors);
-    await germanTab.setViewportSize({ width: 1280, height: 880 });
-    await germanTab.goto('https://www.youtube.com/watch?v=german-new-tab', { waitUntil: 'load' });
-    newInfo = await waitForButtonState(germanTab, 'active');
-    await germanTab.waitForFunction(() => window.__mock.activeId === 'de.3');
-    eq(newInfo.code, 'DE', 'новая вкладка получила выбранный немецкий язык');
-    eq(await getActiveId(germanTab), 'de.3', 'в новой вкладке автоматически включился немецкий перевод');
-    await germanTab.close();
-    await page.bringToFront();
-
-    console.log('\n5. Аккордеон при выключенном автозапуске: язык меняется, звук не переключается; Escape закрывает');
-    await openScenario(page, worker, 'accordion-off', { lang: 'ru', auto: false });
+    console.log('\n4. Picking a translation row enables it; picking the original row returns audio to original');
+    await openScenario(page, worker, 'pick-track', { lang: 'ru', auto: false });
     await waitForButtonState(page, 'available');
     await openAccordion(page);
+    await waitForFlags(page, '#movie_player .yas-panel .yas-lang__flag');
     panel = await panelInfo(page);
-    eq(panel.selectedCode, 'ru', 'в списке по-прежнему отмечен русский');
-    await page.locator('#movie_player .yas-lang[data-code="fr"]').click();
+    eq(panel.rows[0].checked, true, 'before picking a translation, original is checked');
+    await page.locator('#movie_player .yas-lang[data-track-id="de.3"]').click();
     await waitPanelClosed(page);
-    info = await waitForButtonState(page, 'available');
-    eq(info.code, 'FR', 'язык по умолчанию сменился на французский (FR)');
-    eq(info.disabled, false, 'французский перевод доступен — кнопка активна');
-    eq(await getActiveId(page), 'en-US.4', 'при выключенном автозапуске звук остался на оригинале');
-    eq((await getSetCalls(page)).length, 0, 'при выключенном автозапуске setAudioTrack не вызывался');
-    storage = await waitForStorage(worker, { preferredLanguage: 'fr', autoEnable: false });
-    eq(storage.preferredLanguage, 'fr', 'французский язык сохранён как язык по умолчанию');
-    eq(storage.autoEnable, false, 'автозапуск остался выключенным');
+    await waitForButtonState(page, 'active');
+    await page.waitForFunction(() => window.__mock.activeId === 'de.3');
+    info = await buttonInfo(page);
+    eq(info.code, 'DE', 'the active button now shows DE');
+    eq(info.label, 'Turn off translation and return to original audio', 'the active tooltip still promises return to original');
+    eq(await getActiveId(page), 'de.3', 'clicking a translation row switched immediately to the German track');
+    sameJson(await getSetCalls(page), ['de.3'], 'picking Deutsch used setAudioTrack with de.3');
+    storage = await waitForStorage(worker, { preferredLanguage: 'de', autoEnable: true });
+    eq(storage.preferredLanguage, 'de', 'picking a track saves its native language code as the new preference');
+    eq(storage.autoEnable, true, 'picking a translated track turns autoplay on');
+    await waitForToast(page, 'Translation on: German');
+    ok(true, 'the English toast names the newly chosen language');
+
     await openAccordion(page);
     panel = await panelInfo(page);
-    eq(panel.selectedCode, 'fr', 'при повторном открытии отмечен уже французский');
-    await page.keyboard.press('Escape');
+    eq(panel.rows[2].checked, true, 'with German playing, the Deutsch row is checked');
+    eq(panel.rows[0].checked, false, 'the original row is unchecked while German plays');
+    eq(panel.rows[1].checked, false, 'the Russian row is unchecked while German plays');
+    eq(panel.rows.filter((row) => row.checked).length, 1, 'only the German translation is checked');
+    eq(panel.rows[0].tag, 'Original', 'the original row still sits at the top with its tag');
+    await page.locator('#movie_player .yas-lang[data-original="true"]').click();
     await waitPanelClosed(page);
-    eq((await buttonInfo(page)).arrowExpanded, 'false', 'Escape закрывает аккордеон');
-    ok(true, 'после закрытия аккордеона кнопка осталась на месте');
+    await waitForButtonState(page, 'available');
+    await waitForToast(page, 'Original audio restored: English (United States)');
+    ok(true, 'picking the original row shows the original-restored confirmation');
+    eq(await getActiveId(page), 'en-US.4', 'clicking the original row returned to the original audio track');
+    sameJson(await getSetCalls(page), ['de.3', 'en-US.4'], 'the original row used setAudioTrack with en-US.4');
+    storage = await waitForStorage(worker, { preferredLanguage: 'de', autoEnable: false });
+    eq(storage.preferredLanguage, 'de', 'picking original keeps German as the translation to turn on later');
+    eq(storage.autoEnable, false, 'picking original turns autoplay off');
+    await page.mouse.move(500, 70);
+    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
+    eq(info.state, 'available', 'after choosing original the big button is white and available for German');
+    eq(info.code, 'DE', 'the white button still shows preferred code DE');
+    await openAccordion(page);
+    panel = await panelInfo(page);
+    eq(panel.rows[0].checked, true, 'reopening the accordion shows original checked again');
+    eq(panel.rows[2].checked, false, 'Deutsch is no longer checked after choosing original');
+    await page.locator('#movie_player .yas-arrow').click();
+    await waitPanelClosed(page);
 
-    console.log('\n6. Шестерёнка вверху аккордеона: автозапуск по умолчанию включается и выключается');
+    console.log('\n5. A different video exposes exactly its own YouTube tracks, original first, native script and flags');
+    await openScenario(page, worker, 'custom-tracks', { lang: 'ru', auto: false });
+    await waitForButtonState(page, 'available');
+    await page.evaluate((tracks) => window.__mock.navigate('custom-tracks', tracks, 'es-419.4'), CUSTOM_TRACKS);
+    info = await waitForButtonState(page, 'unavailable');
+    eq(info.code, 'RU', 'preferred Russian is kept as the unavailable target code RU');
+    eq(info.disabled, true, 'a video without Russian is locked on the main toggle');
+    eq(info.label, "Russian translation isn't available for this video", 'the unavailable tooltip is English');
+    eq(info.arrowDisabled, false, 'the arrow stays clickable even when the preferred translation is unavailable');
+    await delay(260);
+    await page.screenshot({ path: path.join(artifactsDir, 'player-unavailable.png'), fullPage: true });
+    await openAccordion(page);
+    await waitForFlags(page, '#movie_player .yas-panel .yas-lang__flag');
+    panel = await panelInfo(page);
+    eq(panel.rows.length, 4, 'the accordion lists only the 4 tracks this video returned');
+    sameJson(panel.sequence, ['row:es-419.4', 'divider', 'row:de.3', 'row:zh-Hant.3', 'row:fr.3'], 'the original was moved from player index 2 to the top, above the divider; other tracks keep order');
+    sameJson(panel.rows.map((row) => row.name), ['Español (Latinoamérica)', 'Deutsch', '繁體中文', 'Français'], 'non-English native names and regional suffixes are displayed in their own script');
+    sameJson(panel.rows.map((row) => row.flagKey), ['mx', 'de', 'tw', 'fr'], 'regional flags follow the track code (Latin American Spanish, Traditional Chinese)');
+    ok(panel.rows.every((row) => row.flagLoaded && row.flagBeforeName), 'all four flags load to the left of their names');
+    eq(panel.rows.filter((row) => row.code === 'ru').length, 0, 'the preferred Russian language is not invented as a row for this video');
+    ok(!panel.rows.some((row) => ['nl', 'ja', 'hi'].includes(row.code)), 'languages from other videos or the catalog are absent');
+    eq(panel.rows[0].original, true, 'the top row is the original track of this video');
+    eq(panel.rows[0].checked, true, 'the original row is checked because it is playing');
+    eq(panel.rows[0].tag, 'Original', 'the top row shows the Original tag');
+    eq(panel.rows[1].name, 'Deutsch', 'the first translation below the divider is Deutsch');
+    eq(panel.rows[2].name, '繁體中文', 'Traditional Chinese is rendered as 繁體中文');
+    eq(panel.rows[3].name, 'Français', 'the last translation is Français');
+
+    await page.locator('#movie_player .yas-lang[data-track-id="zh-Hant.3"]').click();
+    await waitPanelClosed(page);
+    await waitForButtonState(page, 'active');
+    await page.waitForFunction(() => window.__mock.activeId === 'zh-Hant.3');
+    info = await buttonInfo(page);
+    eq(info.code, 'ZH', 'after picking Traditional Chinese the active button shows ZH');
+    eq(await getActiveId(page), 'zh-Hant.3', 'the actual zh-Hant track chosen from the video list is playing');
+    sameJson(await getSetCalls(page), ['zh-Hant.3'], 'setAudioTrack received the exact player track id');
+    await waitForStorage(worker, { preferredLanguage: 'zh-hant', autoEnable: true });
+    await waitForToast(page, 'Translation on: Chinese (Traditional)');
+    ok(true, 'the toast names the selected language in English UI copy');
+
+    await openAccordion(page);
+    panel = await panelInfo(page);
+    eq(panel.rows[0].checked, false, 'while Traditional Chinese plays, original is unchecked');
+    eq(panel.rows[2].checked, true, 'the 繁體中文 row is checked');
+    await page.locator('#movie_player .yas-lang[data-track-id="es-419.4"]').click();
+    await waitPanelClosed(page);
+    await waitForButtonState(page, 'available');
+    await waitForToast(page, 'Original audio restored: Spanish (Latin America)');
+    ok(true, 'choosing this video\'s original row restores its original audio and names it');
+    eq(await getActiveId(page), 'es-419.4', 'the original track es-419.4 is playing again');
+    sameJson(await getSetCalls(page), ['zh-Hant.3', 'es-419.4'], 'setAudioTrack received the original track id after the translation');
+    await waitForStorage(worker, { preferredLanguage: 'zh-hant', autoEnable: false });
+    await page.mouse.move(500, 70);
+    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
+    eq(info.code, 'ZH', 'preferred language stays Traditional Chinese after turning off via the original row');
+    eq(info.state, 'available', 'white button remains available for the preferred translation');
+    eq(info.bg, 'rgb(255, 255, 255)', 'the white button is restored after this off path');
+
+    console.log('\n6. Gear settings: English UI, autoplay for new tabs and videos, current video untouched');
     await openScenario(page, worker, 'gear-on', { lang: 'ru', auto: true });
     await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
@@ -492,13 +695,19 @@ async function main() {
     await page.locator('#movie_player .yas-panel__gear').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
     panel = await panelInfo(page);
-    eq(panel.view, 'settings', 'шестерёнка открывает настройки');
-    eq(panel.title, 'Настройки', 'заголовок настроек — «Настройки»');
-    ok(panel.gearExists && panel.gearInHead, 'шестерёнка остаётся в верхней шапке и в настройках');
-    eq(panel.gearExpanded, 'true', 'открытая шестерёнка подсвечена как активная');
-    eq(panel.switchChecked, true, 'переключатель автозапуска показывает текущее состояние «включён»');
-    includes(panel.settingState, 'включён', 'подпись состояния говорит, что автозапуск включён');
-    includes(panel.note, 'новых вкладках', 'описание настройки объясняет её действие на новых вкладках');
+    eq(panel.view, 'settings', 'the gear opens the settings view');
+    eq(panel.title, 'Settings', 'settings title is English');
+    eq(panel.eyebrow, 'Translation settings', 'settings eyebrow is English');
+    ok(panel.gearExists && panel.gearInHead, 'the gear remains in the top head in settings');
+    eq(panel.gearExpanded, 'true', 'the gear is highlighted as active in settings');
+    eq(panel.switchChecked, true, 'the autoplay switch reflects the stored on value');
+    eq(panel.settingTitle, 'Autoplay translation', 'the setting title is translated to English');
+    eq(panel.settingSub, 'On new tabs and videos', 'the setting subtitle is translated to English');
+    eq(panel.settingState, 'Currently: On', 'the state line is English and says On');
+    includes(panel.note, 'new tabs and videos', 'the note explains that the setting applies to new tabs and videos');
+    includes(panel.note, 'does not affect the current video', 'the note says that the current video is unaffected');
+    includes(panel.note, 'Russian translation', 'the note names the preferred language in English UI copy');
+    eq(panel.rows.length, 0, 'settings view does not render language rows');
     await delay(220);
     await page.screenshot({ path: path.join(artifactsDir, 'panel-settings.png'), fullPage: true });
 
@@ -506,100 +715,77 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel .yas-switch__input')?.checked === false);
     await waitForStorage(worker, { autoEnable: false });
     panel = await panelInfo(page);
-    eq(panel.switchChecked, false, 'переключатель автозапуска выключился');
-    includes(panel.settingState, 'выключен', 'подпись состояния говорит, что автозапуск выключен');
-    eq(await getActiveId(page), 'ru.3', 'выключение настройки не обрывает перевод в текущем ролике');
-    eq((await buttonInfo(page)).state, 'active', 'кнопка текущего ролика остаётся активной, пока пользователь сам её не выключит');
+    eq(panel.switchChecked, false, 'clicking the switch turns autoplay off');
+    eq(panel.settingState, 'Currently: Off', 'the state line changes to Currently: Off');
+    eq(await getActiveId(page), 'ru.3', 'turning autoplay off does not interrupt the translation already playing in this video');
+    eq((await buttonInfo(page)).state, 'active', 'the current video button stays active');
     await page.locator('#movie_player .yas-arrow').click();
     await waitPanelClosed(page);
     await page.evaluate(() => window.__mock.navigate('gear-off-next', window.__mock.DEFAULT_TRACKS, 'en-US.4'));
     await waitForButtonState(page, 'available');
     await delay(800);
-    info = await buttonInfo(page);
-    eq(await getActiveId(page), 'en-US.4', 'после выключения настройки следующий ролик начинается с оригинала');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify([]), 'на следующем ролике автопереключение не вызывалось');
-    eq(info.bg, 'rgb(255, 255, 255)', 'кнопка на следующем ролике белая — перевод выключен');
+    eq(await getActiveId(page), 'en-US.4', 'with autoplay off the next video starts with original audio');
+    sameJson(await getSetCalls(page), [], 'no auto switch call is made on the next video when autoplay is off');
+    await page.mouse.move(500, 70);
+    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
+    eq(info.bg, 'rgb(255, 255, 255)', 'the button on the next video is white');
 
     await openAccordion(page);
     await page.locator('#movie_player .yas-panel__gear').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel')?.dataset.view === 'settings');
-    eq((await panelInfo(page)).switchChecked, false, 'в настройках следующего ролика автозапуск всё ещё выключен');
+    eq((await panelInfo(page)).switchChecked, false, 'the next video still shows the autoplay switch off');
     await page.locator('#movie_player .yas-panel .yas-switch').click();
     await page.waitForFunction(() => document.querySelector('#movie_player .yas-panel .yas-switch__input')?.checked === true);
     await waitForStorage(worker, { autoEnable: true });
-    await delay(220);
-    eq(await getActiveId(page), 'en-US.4', 'включение настройки на загруженном ролике не меняет звук текущего видео');
-    eq((await buttonInfo(page)).state, 'available', 'текущая кнопка остаётся в состоянии «доступен» — настройка действует на новые вкладки');
-    includes((await panelInfo(page)).settingState, 'включён', 'подпись состояния обновилась на «включён»');
+    await delay(240);
+    eq(await getActiveId(page), 'en-US.4', 'turning autoplay on for loaded videos does not switch this video retroactively');
+    eq((await buttonInfo(page)).state, 'available', 'the current button stays available for the preferred translation');
+    eq((await panelInfo(page)).settingState, 'Currently: On', 'the state line updates to Currently: On');
     await page.locator('#movie_player .yas-arrow').click();
     await waitPanelClosed(page);
     await page.evaluate(() => window.__mock.navigate('gear-on-next', window.__mock.DEFAULT_TRACKS, 'en-US.4'));
-    info = await waitForButtonState(page, 'active');
+    await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
-    eq(info.code, 'RU', 'со включённой настройкой следующий ролик снова стартует с переводом');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify(['ru.3']), 'на следующем ролике автоматически вызван setAudioTrack для русского перевода');
+    eq((await buttonInfo(page)).code, 'RU', 'with autoplay on the next video opens active with RU');
+    sameJson(await getSetCalls(page), ['ru.3'], 'the next video auto-switched using setAudioTrack ru.3');
     await page.evaluate(() => window.__mock.navigate('gear-next-two', window.__mock.DEFAULT_TRACKS, 'en-US.4'));
     await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
-    eq(JSON.stringify(await getSetCalls(page)), JSON.stringify(['ru.3']), 'автозапуск продолжает работать после перехода на ещё один ролик');
+    sameJson(await getSetCalls(page), ['ru.3'], 'autoplay keeps working on one more new video');
 
-    console.log('\n7. Недоступный язык: переключатель заблокирован, стрелка активна и язык можно сменить');
-    await openScenario(page, worker, 'unavailable-lang', { lang: 'uk', auto: false });
-    info = await waitForButtonState(page, 'unavailable');
-    eq(info.code, 'UK', 'на кнопке — код украинского UK');
-    eq(info.disabled, true, 'переключатель disabled, потому что украинской дорожки нет');
-    eq(info.label, 'Перевод на «Украинский» недоступен для этого видео', 'подсказка объясняет, почему переключатель заблокирован');
-    eq(info.arrowDisabled, false, 'стрелка аккордеона остаётся активной даже при недоступном языке');
-    eq(info.arrowExpanded, 'false', 'аккордеон при этом закрыт');
-    eq(await page.evaluate(() => document.querySelector('#movie_player .yas-btn').matches(':disabled')), true, 'кнопка действительно является disabled-элементом');
-    await delay(260);
-    await page.screenshot({ path: path.join(artifactsDir, 'player-unavailable.png'), fullPage: true });
-    await openAccordion(page);
-    panel = await panelInfo(page);
-    eq(panel.selectedCode, 'uk', 'в открытом списке отмечен украинский — его можно сменить');
-    await page.locator('#movie_player .yas-lang[data-code="ru"]').click();
-    await waitPanelClosed(page);
-    info = await waitForButtonState(page, 'available');
-    eq(info.code, 'RU', 'после выбора русского кнопка стала активной и показывает RU');
-    eq(info.disabled, false, 'русский перевод доступен — переключатель разблокировался');
-    eq(await getActiveId(page), 'en-US.4', 'звук остался на оригинале: автозапуск был выключен');
-    eq((await getSetCalls(page)).length, 0, 'при смене языка с выключенным автозапуском setAudioTrack не вызывался');
-    await waitForStorage(worker, { preferredLanguage: 'ru', autoEnable: false });
-
-    console.log('\n8. Пока дорожки читаются, кнопка заблокирована, но аккордеон по-прежнему открывается');
+    console.log('\n7. Loading state: locked toggle, empty accordion message, then recovery');
     await openScenario(page, worker, 'loading-state', { lang: 'ru', auto: false });
     await waitForButtonState(page, 'available');
     await page.evaluate(() => window.__mock.setAvailableMode('loading'));
     info = await waitForButtonState(page, 'loading');
-    eq(info.disabled, true, 'во время чтения дорожек кнопка disabled');
-    eq(info.label, 'Проверяем доступные переводы…', 'подсказка сообщает о проверке');
-    eq(info.arrowDisabled, false, 'стрелка аккордеона в это время активна');
+    eq(info.disabled, true, 'while the player returns no tracks the toggle is disabled');
+    eq(info.label, 'Checking available translations…', 'the loading tooltip is English');
+    eq(info.arrowDisabled, false, 'the arrow remains available during loading');
     await openAccordion(page);
-    eq((await panelInfo(page)).view, 'languages', 'аккордеон открывается и во время загрузки списка дорожек');
+    panel = await panelInfo(page);
+    eq(panel.rows.length, 0, 'the loading accordion lists no invented languages');
+    eq(panel.emptyText, 'Looking for audio tracks…', 'the loading accordion shows an English checking message');
     await page.locator('#movie_player .yas-arrow').click();
     await waitPanelClosed(page);
     await page.evaluate(() => window.__mock.setAvailableMode('ok'));
     await waitForButtonState(page, 'available');
-    ok(true, 'когда дорожки появились, кнопка вернулась в актуальное состояние');
+    ok(true, 'tracks become available again when the player recovers');
 
-    console.log('\n9. Ошибка переключения: сообщение, снятие блокировки и возврат в исходное состояние');
+    console.log('\n8. Switch failure: English timeout error, unlock, and original audio remains');
     await openScenario(page, worker, 'switch-error', { lang: 'ru', auto: false });
     await waitForButtonState(page, 'available');
     await page.evaluate(() => window.__mock.setSilentSwitch(true));
     await page.locator('#movie_player .yas-btn').click();
     info = await waitForButtonState(page, 'switching');
-    eq(info.disabled, true, 'на время переключения переключатель disabled');
-    eq(info.label, 'Переключаем звуковую дорожку…', 'подсказка сообщает о переключении');
+    eq(info.disabled, true, 'while switching the toggle is disabled');
+    eq(info.label, 'Switching audio track…', 'the switching tooltip is English');
     await waitForButtonState(page, 'available', 6500);
-    await page.waitForFunction(() => {
-      const toast = document.querySelector('.yas-toast');
-      return toast && toast.classList.contains('yas-toast--visible') && toast.textContent === 'Не удалось переключить звуковую дорожку. Попробуйте ещё раз.';
-    });
-    ok(true, 'после таймаута показана ошибка, кнопка снова активна');
-    eq(await getActiveId(page), 'en-US.4', 'при неудаче остаётся оригинальная дорожка');
+    await waitForToast(page, "Couldn't switch the audio track. Please try again.");
+    ok(true, 'after the confirmation timeout an English error is shown and the button unlocks');
+    eq(await getActiveId(page), 'en-US.4', 'after the failed switch the original audio is still playing');
     await page.evaluate(() => window.__mock.setSilentSwitch(false));
 
-    console.log('\n10. Popup при включённом автозапуске: активное состояние, смена языка и недоступный язык');
+    console.log('\n9. Popup: English UI, native names and flags, active state, flag picker and unavailable language');
     await openScenario(page, worker, 'popup-active', { lang: 'ru', auto: true });
     await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
@@ -607,189 +793,216 @@ async function main() {
       const tabs = await chrome.tabs.query({ url: 'https://www.youtube.com/*' });
       return tabs.map((tab) => ({ id: tab.id, url: tab.url, title: tab.title }));
     });
-    eq(targetTabs.length, 1, 'в браузере открыта одна вкладка YouTube для теста popup');
+    eq(targetTabs.length, 1, 'exactly one YouTube tab is open for the popup test');
     const targetTab = targetTabs[0];
 
     popup = await openPopup(context, extensionId, targetTab, popupErrors);
-    await popup.waitForFunction(() => {
-      const title = document.querySelector('#statusTitle');
-      const code = document.querySelector('#statusCode');
-      return title && title.textContent === 'Перевод включён' && code && code.textContent === 'RU';
-    }, null, { timeout: 6000 });
+    await waitPopupState(popup, 'Translation is on', 'RU');
+    await waitForFlags(popup, '#selectedFlag');
     let view = await popupInfo(popup);
-    eq(view.stubError, null, 'тестовый драйвер вкладки в popup установлен без ошибок');
-    eq(view.title, 'Перевод включён', 'popup показывает активный русский перевод');
-    eq(view.cardStatus, 'active', 'табло статуса в состоянии active');
-    eq(view.chip, 'в эфире', 'чип статуса — «в эфире»');
-    eq(view.code, 'RU', 'крупный код языка в табло — RU');
-    eq(view.selected, 'ru', 'в селекте выбран русский');
-    eq(view.preview, 'active', 'миниатюра кнопки в плеере — красная активная');
-    eq(view.count, '08', 'счётчик показывает 8 дорожек');
-    eq(view.tracks.length, 8, 'список содержит все 8 дорожек ролика');
-    eq(view.tracks.find((track) => track.active)?.name, 'Русский', 'активная дорожка в списке — русская');
-    eq(view.tracks.find((track) => track.active)?.badge, 'сейчас', 'у активной дорожки есть отметка «сейчас»');
-    eq(view.tracks.find((track) => track.active)?.target, true, 'русская дорожка одновременно отмечена как цель');
-    includes(view.text, 'вернёт оригинальную дорожку', 'popup объясняет, что повторный клик вернёт оригинал');
-    eq(view.bodyWidth, 380, 'ширина popup — 380 px');
-    ok(view.bodyHeight <= 600, `высота содержимого popup помещается в лимит Chrome (${view.bodyHeight}px ≤ 600px)`);
+    eq(view.stubError, null, 'the test stub for chrome.tabs.query installed without errors');
+    eq(view.htmlLang, 'en', 'popup document language is English');
+    eq(view.pageTitle, 'Audio Switch — audio tracks', 'popup title is English');
+    eq(view.labelText, 'Preferred language', 'popup language label is English');
+    eq(view.hint, 'Saved for videos that offer a translation into this language.', 'popup hint is English');
+    eq(view.title, 'Translation is on', 'popup shows active state in English');
+    eq(view.cardStatus, 'active', 'status card is active');
+    eq(view.chip, 'on air', 'status chip says on air');
+    eq(view.code, 'RU', 'big readout code is RU');
+    eq(view.languageValue, 'Русский', 'native name Русский is shown in the preferred-language control');
+    eq(view.selectedCode, 'RU', 'preferred language code is RU');
+    eq(view.selectedFlagKey, 'ru', 'preferred-language control shows the Russian flag');
+    eq(view.selectedFlagLoaded, true, 'selected flag image loaded');
+    eq(view.menuHidden, true, 'language menu starts closed');
+    eq(view.menuExpanded, 'false', 'language button reports menu collapsed');
+    eq(view.buttonDisabled, false, 'language button is enabled');
+    eq(view.autoNote, 'your choice', 'a stored Russian preference differs from the en-US browser UI and is noted as your choice');
+    eq(view.preview, 'active', 'button preview is active');
+    eq(view.count, '08', 'track count is 08');
+    eq(view.tracks.length, 8, 'popup lists all 8 player tracks');
+    sameJson(view.tracks.map((track) => track.name), ['English (United States)', 'Русский', 'Deutsch', 'Français', 'Español', '日本語', '한국어', '简体中文'], 'popup track names use native language names too');
+    sameJson(view.tracks.map((track) => track.flagKey), ['us', 'ru', 'de', 'fr', 'es', 'jp', 'kr', 'cn'], 'popup track rows have matching flags');
+    ok(view.tracks.every((track) => track.flagLoaded && track.flagBeforeName), 'popup track flags load immediately left of the names');
+    eq(view.tracks[0].active, false, 'original track row is not playing while the Russian translation is on');
+    eq(view.tracks[0].original, true, 'original track row is marked original');
+    eq(view.tracks[0].badge, 'original', 'inactive original row has the original badge');
+    eq(view.tracks[1].active, true, 'Russian translation row is playing');
+    eq(view.tracks[1].target, true, 'Russian translation row is the target');
+    eq(view.tracks[1].badge, 'now', 'playing Russian row shows the now badge');
+    eq(view.tracks[2].active, false, 'German translation row is not active');
+    eq(view.tracks[2].name, 'Deutsch', 'unused translation is still in its native language');
+    eq(view.bodyWidth, 380, 'popup width is 380 px');
+    ok(view.bodyHeight <= 600, `popup active content fits Chrome's 600px limit (${view.bodyHeight}px ≤ 600px)`);
+    includes(view.footerText, 'left of Autoplay', 'English footer explains the new position');
     await delay(340);
     await popup.locator('body').screenshot({ path: path.join(artifactsDir, 'popup-active.png') });
 
-    await popup.selectOption('#languageSelect', 'de');
-    await popup.waitForFunction(() => {
-      const title = document.querySelector('#statusTitle');
-      const code = document.querySelector('#statusCode');
-      return title && title.textContent === 'Перевод включён' && code && code.textContent === 'DE';
-    }, null, { timeout: 6000 });
+    await popup.locator('#languageButton').click();
+    await popup.locator('#languageMenu').waitFor({ state: 'visible', timeout: 2000 });
+    await waitForFlags(popup, '#languageMenu img.flag');
     view = await popupInfo(popup);
-    eq(view.cardStatus, 'active', 'после выбора немецкого при автозапуске табло остаётся активным');
-    eq(view.code, 'DE', 'код языка в табло сменился на DE');
-    eq(view.selected, 'de', 'селект показывает немецкий');
-    eq(view.preview, 'active', 'миниатюра кнопки остаётся красной активной');
-    eq(view.tracks.find((track) => track.name === 'Deutsch')?.active, true, 'немецкая дорожка стала играющей');
-    eq(view.tracks.find((track) => track.name === 'Deutsch')?.target, true, 'немецкая дорожка отмечена и как цель');
+    eq(view.menuHidden, false, 'clicking the preferred-language control opens its menu');
+    eq(view.menuExpanded, 'true', 'aria-expanded reflects the open menu');
+    eq(view.options.length, LANGS.LANGUAGES.length, 'the preference menu lists the full language catalog');
+    const optionRu = view.options.find((option) => option.code === 'ru');
+    const optionZh = view.options.find((option) => option.code === 'zh-hans');
+    const optionDe = view.options.find((option) => option.code === 'de');
+    const optionNl = view.options.find((option) => option.code === 'nl');
+    eq(optionRu?.name, 'Русский', 'preference menu option for Russian is Русский');
+    eq(optionZh?.name, '简体中文', 'preference menu option for Chinese is 简体中文');
+    eq(optionDe?.name, 'Deutsch', 'preference menu option for German is Deutsch');
+    eq(optionNl?.name, 'Nederlands', 'preference menu option for Dutch is Nederlands');
+    eq(optionRu?.flagKey, 'ru', 'Russian option has the Russian flag');
+    eq(optionZh?.flagKey, 'cn', 'Simplified Chinese option has the China flag');
+    ok(!view.options.some((option) => ['Russian', 'Chinese (Simplified)', 'German'].includes(option.name)), 'preference options do not use English-translated language names');
+    ok(view.options.every((option) => option.flagLoaded && option.flagBeforeName), 'every preference option is a loaded flag immediately left of the native name');
+    ok(optionRu?.selected === true, 'the current preference option is marked selected');
+    eq(optionRu?.checkVisible, true, 'the selected option shows its check mark');
+    eq(view.options.filter((option) => option.checkVisible).length, 1, 'only the selected preference option shows a check mark');
+    await popup.locator('#languageMenu').screenshot({ path: path.join(artifactsDir, 'popup-language-menu.png') });
+    await popup.locator('#languageMenu .lang-option[data-code="de"]').click();
+    await popup.locator('#languageMenu').waitFor({ state: 'hidden', timeout: 2000 });
+    await waitPopupState(popup, 'Translation is on', 'DE');
+    view = await popupInfo(popup);
+    eq(view.cardStatus, 'active', 'after choosing German the active card stays active');
+    eq(view.code, 'DE', 'readout code is DE');
+    eq(view.languageValue, 'Deutsch', 'selected native name is Deutsch');
+    eq(view.selectedFlagKey, 'de', 'selected flag changed to German');
+    eq(view.preview, 'active', 'button preview stays active');
+    eq(view.tracks.find((track) => track.name === 'Deutsch')?.active, true, 'Deutsch track row became playing');
+    eq(view.tracks.find((track) => track.name === 'Deutsch')?.target, true, 'Deutsch track row is also target');
     let pageInfo = await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'de.3');
-    eq(pageInfo.code, 'DE', 'кнопка в плеере тоже перешла на немецкий');
-    eq(await getActiveId(page), 'de.3', 'при автозапуске выбор языка в popup сразу переключил перевод');
+    eq(pageInfo.code, 'DE', 'page button also shows DE');
+    eq(await getActiveId(page), 'de.3', 'choosing German in the popup switched audio in the page automatically');
     await waitForStorage(worker, { preferredLanguage: 'de', autoEnable: true });
 
-    await popup.selectOption('#languageSelect', 'uk');
-    await popup.waitForFunction(() => {
-      const title = document.querySelector('#statusTitle');
-      const code = document.querySelector('#statusCode');
-      return title && title.textContent === 'Перевода нет' && code && code.textContent === 'UK';
-    }, null, { timeout: 6000 });
+    await selectPopupLanguage(popup, 'uk');
+    await waitPopupState(popup, 'No translation yet', 'UK');
     view = await popupInfo(popup);
-    eq(view.cardStatus, 'unavailable', 'для языка без перевода табло показывает «недоступно»');
-    eq(view.chip, 'недоступно', 'чип статуса — «недоступно»');
-    eq(view.code, 'UK', 'код языка — UK');
-    eq(view.text.includes('«Украинский»'), true, 'текст объяснения называет выбранный язык');
-    eq(view.preview, 'unavailable', 'миниатюра кнопки показывает замок');
-    eq(view.count, '08', 'список дорожек по-прежнему виден');
+    eq(view.cardStatus, 'unavailable', 'unavailable card shows for a language absent from the video');
+    eq(view.chip, 'unavailable', 'chip is unavailable');
+    eq(view.code, 'UK', 'readout code is UK');
+    eq(view.languageValue, 'Українська', 'selected native name is Українська');
+    eq(view.selectedFlagKey, 'ua', 'selected flag is Ukraine');
+    includes(view.text, 'Ukrainian', 'unavailable English sentence names the chosen language');
+    eq(view.preview, 'unavailable', 'button preview shows the lock');
+    eq(view.count, '08', 'track list remains visible when preferred language is unavailable');
     pageInfo = await waitForButtonState(page, 'unavailable');
-    eq(pageInfo.disabled, true, 'реальная кнопка в плеере заблокирована после выбора украинского');
-    eq(pageInfo.code, 'UK', 'реальная кнопка показывает UK');
-    eq(await getActiveId(page), 'de.3', 'недоступность украинского не выключила уже звучащий немецкий перевод');
+    eq(pageInfo.disabled, true, 'real page toggle is locked for Ukrainian');
+    eq(pageInfo.code, 'UK', 'real page button shows UK');
+    eq(await getActiveId(page), 'de.3', 'choosing an unavailable preferred language did not stop the German track already playing');
     await delay(340);
     await popup.locator('body').screenshot({ path: path.join(artifactsDir, 'popup-unavailable.png') });
 
-    await popup.selectOption('#languageSelect', 'ru');
-    await popup.waitForFunction(() => {
-      const title = document.querySelector('#statusTitle');
-      const code = document.querySelector('#statusCode');
-      return title && title.textContent === 'Перевод включён' && code && code.textContent === 'RU';
-    }, null, { timeout: 6000 });
-    view = await popupInfo(popup);
-    eq(view.cardStatus, 'active', 'возврат к русскому снова показывает активный перевод');
+    await selectPopupLanguage(popup, 'ru');
+    await waitPopupState(popup, 'Translation is on', 'RU');
     pageInfo = await waitForButtonState(page, 'active');
     await page.waitForFunction(() => window.__mock.activeId === 'ru.3');
-    eq(pageInfo.code, 'RU', 'кнопка в плеере вернулась к RU');
-    eq(await getActiveId(page), 'ru.3', 'русский перевод включился автоматически после возврата языка');
+    eq(pageInfo.code, 'RU', 'page button returns to RU');
+    eq(await getActiveId(page), 'ru.3', 'choosing Russian again auto-switched audio to ru.3');
+    eq((await popupInfo(popup)).languageValue, 'Русский', 'popup shows Русский after returning to Russian');
     await popup.close();
     popup = null;
     await page.bringToFront();
 
-    console.log('\n11. Popup при выключенном автозапуске: доступный перевод и смена языка без переключения звука');
+    console.log('\n10. Popup with autoplay off: available state, native picker, no implicit audio switch');
     await openScenario(page, worker, 'popup-available', { lang: 'ru', auto: false });
     await waitForButtonState(page, 'available');
     popup = await openPopup(context, extensionId, targetTab, popupErrors);
-    await popup.waitForFunction(() => {
-      const title = document.querySelector('#statusTitle');
-      const code = document.querySelector('#statusCode');
-      return title && title.textContent === 'Перевод доступен' && code && code.textContent === 'RU';
-    }, null, { timeout: 6000 });
+    await waitPopupState(popup, 'Translation available', 'RU');
     view = await popupInfo(popup);
-    eq(view.cardStatus, 'available', 'при выключенном переводе popup показывает состояние «доступен»');
-    eq(view.chip, 'доступен', 'чип статуса — «доступен»');
-    eq(view.code, 'RU', 'код языка — RU');
-    eq(view.selected, 'ru', 'в селекте выбран русский');
-    eq(view.preview, 'available', 'миниатюра кнопки — белая кнопка-приглашение');
-    eq(view.tracks.find((track) => track.name === 'English (US) original')?.active, true, 'оригинальная дорожка помечена как играющая');
-    eq(view.tracks.find((track) => track.name === 'Русский')?.target, true, 'русская дорожка отмечена как цель');
-    eq(view.tracks.find((track) => track.name === 'Русский')?.active, false, 'русская дорожка пока не играет');
-    ok(view.bodyHeight <= 600, `высота popup в состоянии «доступен» тоже помещается в лимит Chrome (${view.bodyHeight}px ≤ 600px)`);
+    eq(view.cardStatus, 'available', 'popup shows the available card when translation is off');
+    eq(view.chip, 'available', 'chip is available');
+    eq(view.code, 'RU', 'readout code is RU');
+    eq(view.languageValue, 'Русский', 'selected native name is Русский');
+    eq(view.preview, 'available', 'button preview is the white available state');
+    eq(view.tracks.find((track) => track.name === 'English (United States)')?.active, true, 'original row is playing');
+    eq(view.tracks.find((track) => track.name === 'English (United States)')?.badge, 'now', 'playing original row says now');
+    eq(view.tracks.find((track) => track.name === 'Русский')?.target, true, 'Russian row is marked target');
+    eq(view.tracks.find((track) => track.name === 'Русский')?.active, false, 'Russian row is not active while off');
+    eq(view.tracks.find((track) => track.name === 'Русский')?.badge, 'target', 'Russian row badge says target');
+    eq(view.autoNote, 'your choice', 'stored Russian preference is noted as your choice when the browser UI is en-US');
+    ok(view.bodyHeight <= 600, `popup available content fits Chrome's 600px limit (${view.bodyHeight}px ≤ 600px)`);
 
-    await popup.selectOption('#languageSelect', 'de');
-    await popup.waitForFunction(() => {
-      const code = document.querySelector('#statusCode');
-      const preview = document.querySelector('#buttonPreview');
-      return code && code.textContent === 'DE' && preview && preview.dataset.state === 'available';
-    }, null, { timeout: 6000 });
+    await selectPopupLanguage(popup, 'de');
+    await waitPopupState(popup, 'Translation available', 'DE');
     view = await popupInfo(popup);
-    eq(view.title, 'Перевод доступен', 'при выключенном автозапуске выбор немецкого не включает перевод сам');
-    eq(view.cardStatus, 'available', 'табло остаётся в состоянии «доступен»');
-    eq(view.code, 'DE', 'код языка — DE');
-    eq(view.selected, 'de', 'селект показывает немецкий');
-    eq(view.preview, 'available', 'миниатюра кнопки остаётся белой');
-    eq(view.tracks.find((track) => track.name === 'Deutsch')?.target, true, 'немецкая дорожка отмечена как цель');
-    eq(view.tracks.find((track) => track.name === 'Deutsch')?.active, false, 'немецкая дорожка пока не играет');
-    eq(view.tracks.find((track) => track.name === 'English (US) original')?.active, true, 'оригинал продолжает играть');
+    eq(view.title, 'Translation available', 'choosing German with autoplay off does not turn it on automatically');
+    eq(view.cardStatus, 'available', 'status card remains available');
+    eq(view.code, 'DE', 'readout code is DE');
+    eq(view.languageValue, 'Deutsch', 'selected native name is Deutsch');
+    eq(view.selectedFlagKey, 'de', 'selected flag is Germany');
+    eq(view.preview, 'available', 'button preview stays white');
+    eq(view.autoNote, 'your choice', 'a preference different from browser language is noted as your choice');
+    eq(view.tracks.find((track) => track.name === 'Deutsch')?.target, true, 'Deutsch row is now target');
+    eq(view.tracks.find((track) => track.name === 'Deutsch')?.active, false, 'Deutsch row is not active');
+    eq(view.tracks.find((track) => track.name === 'Deutsch')?.badge, 'target', 'Deutsch target row has target badge');
+    eq(view.tracks.find((track) => track.name === 'English (United States)')?.active, true, 'original row remains active');
     await waitForStorage(worker, { preferredLanguage: 'de', autoEnable: false });
     await delay(340);
     await popup.locator('body').screenshot({ path: path.join(artifactsDir, 'popup-available.png') });
     pageInfo = await waitForButtonState(page, 'available');
-    eq(pageInfo.code, 'DE', 'кнопка в плеере перешла на немецкий код');
-    eq(await getActiveId(page), 'en-US.4', 'звук в плеере остался на оригинале');
-    eq((await getSetCalls(page)).length, 0, 'при выключенном автозапуске смена языка в popup не вызывала setAudioTrack');
+    eq(pageInfo.code, 'DE', 'page button updates to DE');
+    eq(await getActiveId(page), 'en-US.4', 'page audio stays on the original track');
+    sameJson(await getSetCalls(page), [], 'changing preferred language with autoplay off makes no setAudioTrack call');
 
-    await popup.selectOption('#languageSelect', 'uk');
-    await popup.waitForFunction(() => document.querySelector('#statusTitle')?.textContent === 'Перевода нет', null, { timeout: 6000 });
-    eq((await popupInfo(popup)).preview, 'unavailable', 'украинский без перевода показывает замок в popup');
+    await selectPopupLanguage(popup, 'uk');
+    await waitPopupState(popup, 'No translation yet', 'UK');
+    view = await popupInfo(popup);
+    eq(view.cardStatus, 'unavailable', 'Ukrainian absent from this video shows unavailable');
+    eq(view.languageValue, 'Українська', 'native Ukrainian name remains Українська');
+    eq(view.selectedFlagKey, 'ua', 'Ukrainian flag is shown for unavailable selection');
+    eq(view.preview, 'unavailable', 'button preview shows lock for Ukrainian');
     await popup.close();
     popup = null;
-    ok(popupErrors.length === 0, `popup отработал без ошибок в консоли${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
+    ok(popupErrors.length === 0, `popup completed all states with no console errors${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
     await page.bringToFront();
 
-    console.log('\n12. Вне страницы видео кнопка и аккордеон убираются, состояние становится idle');
+    console.log('\n11. Outside a video: controls removed, state idle, English popup idle view fits');
     await page.evaluate(() => window.__mock.returnHome());
     await page.waitForFunction(() => !document.querySelector('#movie_player .yas-control'), null, { timeout: 5000 });
-    ok(true, 'после ухода со страницы видео группа кнопок удалена из плеера');
-    eq(await page.evaluate(() => Boolean(document.querySelector('#movie_player .yas-panel'))), false, 'аккордеон вне страницы видео отсутствует');
-    const idleReply = await worker.evaluate(async (tabId) => {
-      return chrome.tabs.sendMessage(tabId, { type: 'YAS_GET_STATE' });
-    }, targetTab.id);
-    eq(idleReply.state.status, 'idle', 'состояние страницы стало idle');
-    eq(idleReply.state.reason, 'not-watch', 'причина — это не страница просмотра');
-    eq(idleReply.state.videoId, '', 'старый videoId не остался в состоянии');
+    ok(true, 'leaving the video page removes the control group from the player');
+    eq(await page.evaluate(() => Boolean(document.querySelector('#movie_player .yas-panel'))), false, 'no accordion remains outside a video page');
+    const idleReply = await worker.evaluate(async (tabId) => chrome.tabs.sendMessage(tabId, { type: 'YAS_GET_STATE' }), targetTab.id);
+    eq(idleReply.state.status, 'idle', 'bridge state becomes idle outside a watched video');
+    eq(idleReply.state.reason, 'not-watch', 'idle reason is not-watch');
+    eq(idleReply.state.videoId, '', 'old videoId is cleared in idle state');
 
     popup = await openPopup(context, extensionId, targetTab, popupErrors);
-    await popup.waitForFunction(() => document.querySelector('#statusTitle')?.textContent === 'Откройте ролик', null, { timeout: 6000 });
-    const idleView = await popupInfo(popup);
-    eq(idleView.cardStatus, 'idle', 'popup вне страницы видео показывает состояние ожидания');
-    includes(idleView.text, 'автовоспроизведения', 'подсказка вне видео называет новое место кнопки');
-    ok(idleView.bodyHeight <= 600, `высота popup в состоянии ожидания помещается в лимит Chrome (${idleView.bodyHeight}px ≤ 600px)`);
+    await popup.waitForFunction(() => document.querySelector('#statusTitle')?.textContent === 'Open a video', null, { timeout: 6000 });
+    view = await popupInfo(popup);
+    eq(view.cardStatus, 'idle', 'popup outside a video shows idle card');
+    eq(view.title, 'Open a video', 'idle popup title is English');
+    includes(view.text, 'Autoplay', 'idle popup hint names the new Autoplay-relative position');
+    ok(view.bodyHeight <= 600, `popup idle content fits Chrome's 600px limit (${view.bodyHeight}px ≤ 600px)`);
+    ok(view.options.length === LANGS.LANGUAGES.length, 'idle popup still offers the full preferred-language catalog');
     await popup.close();
     popup = null;
-    ok(popupErrors.length === 0, `popup во всех состояниях отработал без ошибок в консоли${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
-    ok(pageErrors.length === 0, `основная вкладка YouTube-макета отработала без ошибок в консоли${pageErrors.length ? ': ' + pageErrors.join(' | ') : ''}`);
-    ok(newTabErrors.length === 0, `новые вкладки YouTube-макета отработали без ошибок в консоли${newTabErrors.length ? ': ' + newTabErrors.join(' | ') : ''}`);
-    console.log(`\nГОТОВО: ${passed} проверок пройдено.`);
+    ok(popupErrors.length === 0, `popup idle state also has no console errors${popupErrors.length ? ': ' + popupErrors.join(' | ') : ''}`);
+
+    ok(pageErrors.length === 0, `main mock YouTube tab has no console errors${pageErrors.length ? ': ' + pageErrors.join(' | ') : ''}`);
+    ok(newTabErrors.length === 0, `new mock YouTube tab has no console errors${newTabErrors.length ? ': ' + newTabErrors.join(' | ') : ''}`);
+    console.log(`\nDONE: ${passed} checks passed.`);
   } catch (error) {
+    failure = error;
     console.error(`\n${error.stack || error.message}`);
-    if (pageErrors.length) console.error('Ошибки основной вкладки:', pageErrors.join('\n'));
-    if (newTabErrors.length) console.error('Ошибки новых вкладок:', newTabErrors.join('\n'));
-    if (popupErrors.length) console.error('Ошибки popup:', popupErrors.join('\n'));
+    if (pageErrors.length) console.error('Main tab errors:', pageErrors.join('\n'));
+    if (newTabErrors.length) console.error('New tab errors:', newTabErrors.join('\n'));
+    if (popupErrors.length) console.error('Popup errors:', popupErrors.join('\n'));
     if (page && !page.isClosed()) {
-      try {
-        await page.screenshot({ path: path.join(artifactsDir, 'failure-page.png'), fullPage: true });
-      } catch (_) {}
+      try { await page.screenshot({ path: path.join(artifactsDir, 'failure-page.png'), fullPage: true }); } catch (_) {}
     }
     if (popup && !popup.isClosed()) {
-      try {
-        await popup.locator('body').screenshot({ path: path.join(artifactsDir, 'failure-popup.png') });
-      } catch (_) {}
+      try { await popup.locator('body').screenshot({ path: path.join(artifactsDir, 'failure-popup.png') }); } catch (_) {}
     }
-    allErrors.push(error.message);
     process.exitCode = 1;
   } finally {
     if (popup && !popup.isClosed()) await popup.close().catch(() => {});
     if (context) await context.close().catch(() => {});
-    try {
-      fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch (_) {}
+    try { fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_) {}
   }
-  if (allErrors.length) process.exitCode = 1;
+  if (failure) process.exitCode = 1;
 }
 
 main();

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=380, initial-scale=1">
-  <title>Дубляж — язык перевода</title>
+  <title>Audio Switch — audio tracks</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -12,13 +12,13 @@
       <div class="brand">
         <img class="brand__icon" src="../icons/icon48.png" width="42" height="42" alt="">
         <div class="brand__copy">
-          <p class="eyebrow">YouTube · звуковой перевод</p>
-          <h1 class="wordmark">Дубляж<span>.</span></h1>
+          <p class="eyebrow">YouTube · translated audio</p>
+          <h1 class="wordmark">Audio Switch<span>.</span></h1>
         </div>
       </div>
       <div class="masthead__meta" aria-hidden="true">
         <span class="signal-dot"></span>
-        <span>один клик</span>
+        <span>one click</span>
       </div>
     </header>
     <div class="ruler" aria-hidden="true"></div>
@@ -26,46 +26,52 @@
     <section class="panel language-panel" aria-labelledby="languageLabel">
       <div class="panel__head">
         <span class="index" aria-hidden="true">01</span>
-        <label class="panel__title" id="languageLabel" for="languageSelect">Язык перевода</label>
-        <span class="auto-note" id="autoNote">язык браузера</span>
+        <label class="panel__title" id="languageLabel" for="languageButton">Preferred language</label>
+        <span class="auto-note" id="autoNote">browser language</span>
       </div>
-      <div class="select-shell">
-        <span class="select-code" id="selectedCode" aria-hidden="true">RU</span>
-        <select class="language-select" id="languageSelect"></select>
+      <div class="select-shell" id="languagePicker">
+        <span class="select-code" aria-hidden="true">
+          <img class="flag select-flag" id="selectedFlag" alt="" width="22" height="16">
+          <span id="selectedCode">EN</span>
+        </span>
+        <button class="language-select" id="languageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="languageMenu" aria-labelledby="languageLabel languageValue">
+          <span class="language-select__value" id="languageValue">English</span>
+        </button>
         <svg class="select-chevron" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
           <path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
+        <div class="language-menu" id="languageMenu" role="listbox" aria-labelledby="languageLabel" hidden></div>
       </div>
-      <p class="panel__hint">Выбор сохраняется и сразу применяется к открытому ролику.</p>
+      <p class="panel__hint">Saved for videos that offer a translation into this language.</p>
     </section>
 
     <section class="console" id="statusCard" data-status="loading" aria-labelledby="statusTitle" aria-live="polite">
       <div class="console__top">
         <div class="console__eyebrow">
           <span class="index index--light" aria-hidden="true">02</span>
-          В этом ролике
+          In this video
         </div>
-        <span class="status-chip" id="statusChip">поиск</span>
+        <span class="status-chip" id="statusChip">checking</span>
       </div>
       <div class="console__main">
         <div class="readout" aria-hidden="true">
-          <span class="readout__code" id="statusCode">RU</span>
-          <span class="readout__caption">язык</span>
+          <span class="readout__code" id="statusCode">EN</span>
+          <span class="readout__caption">language</span>
           <span class="readout__bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="console__copy">
-          <h2 class="console__title" id="statusTitle">Проверяем дорожки…</h2>
-          <p class="console__text" id="statusText">Смотрим, какие переводы предлагает YouTube.</p>
+          <h2 class="console__title" id="statusTitle">Checking audio tracks…</h2>
+          <p class="console__text" id="statusText">Looking at the translations YouTube offers for this video.</p>
         </div>
       </div>
       <div class="console__foot">
-        <span class="console__foot-label">Кнопка в плеере</span>
+        <span class="console__foot-label">Player button</span>
         <span class="preview-btn" id="buttonPreview" data-state="loading" aria-hidden="true">
           <span class="preview-btn__wave"><i></i><i></i><i></i><i></i></span>
-          <span class="preview-btn__code" id="previewCode">RU</span>
+          <span class="preview-btn__code" id="previewCode">EN</span>
           <span class="preview-btn__mark" id="previewMark"></span>
         </span>
-        <span class="console__foot-note" id="statusFootnote">проверяем</span>
+        <span class="console__foot-note" id="statusFootnote">checking</span>
       </div>
       <div class="console__grain" aria-hidden="true"></div>
     </section>
@@ -73,21 +79,22 @@
     <section class="panel tracks-panel" aria-labelledby="tracksLabel">
       <div class="panel__head">
         <span class="index" aria-hidden="true">03</span>
-        <h2 class="panel__title" id="tracksLabel">Дорожки ролика</h2>
-        <span class="count" id="trackCount" aria-label="Количество звуковых дорожек">00</span>
+        <h2 class="panel__title" id="tracksLabel">Audio tracks</h2>
+        <span class="count" id="trackCount" aria-label="Number of audio tracks">00</span>
       </div>
-      <ul class="track-list" id="trackList" aria-label="Звуковые дорожки этого видео"></ul>
-      <p class="tracks-empty" id="tracksEmpty">Здесь появятся звуковые дорожки, когда вы откроете видео на YouTube.</p>
+      <ul class="track-list" id="trackList" aria-label="Audio tracks available in this video"></ul>
+      <p class="tracks-empty" id="tracksEmpty">Audio tracks will appear here when you open a video on YouTube.</p>
     </section>
 
     <footer class="footer">
       <span class="footer__key" aria-hidden="true">
         <span class="footer__wave"><i></i><i></i><i></i><i></i></span>
-        <span id="footerCode">RU</span>
+        <span id="footerCode">EN</span>
       </span>
-      <p>Кнопка — слева от автовоспроизведения. Клик включает перевод, стрелка открывает языки и настройки.</p>
+      <p>Button sits left of Autoplay. Click it to toggle translation; the arrow opens this video's tracks and settings.</p>
     </footer>
   </div>
+  <script src="../shared/flags.js"></script>
   <script src="../shared/languages.js"></script>
   <script src="popup.js"></script>
 </body>

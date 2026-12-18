@@ -14,18 +14,29 @@ const track = (id, name, extra = {}) => ({
   ...extra,
 });
 
-test('LANGUAGES: коды уникальны, у каждой записи есть название и короткий ярлык', () => {
+test('LANGUAGES: unique codes, native names, English names, flags and short codes', () => {
   const codes = LANGS.LANGUAGES.map((language) => language.code);
   assert.equal(new Set(codes).size, codes.length);
   for (const language of LANGS.LANGUAGES) {
     assert.match(language.code, /^[a-z]{2,3}(?:-[a-z0-9]+)?$/);
     assert.ok(language.name.length > 1, language.code);
+    assert.ok(language.nativeName.length > 1, language.code);
+    assert.match(language.flag, /^[a-z]{2}$/, language.code);
     assert.ok(language.short.length >= 2 && language.short.length <= 3, language.code);
   }
   assert.ok(codes.includes('ru'));
   assert.ok(codes.includes('en'));
   assert.ok(codes.includes('zh-hans'));
   assert.ok(codes.includes('zh-hant'));
+  assert.equal(LANGS.getLanguageInfo('ru').nativeName, 'Русский');
+  assert.equal(LANGS.getLanguageInfo('de').nativeName, 'Deutsch');
+  assert.equal(LANGS.getLanguageInfo('zh-Hans').nativeName, '简体中文');
+  assert.equal(LANGS.getLanguageInfo('zh-Hant').nativeName, '繁體中文');
+  assert.equal(LANGS.getLanguageInfo('ja').nativeName, '日本語');
+  assert.equal(LANGS.getLanguageInfo('ru').name, 'Russian');
+  assert.equal(LANGS.getLanguageInfo('ru').flag, 'ru');
+  assert.equal(LANGS.getLanguageInfo('zh-Hans').flag, 'cn');
+  assert.equal(LANGS.getLanguageInfo('zh-Hant').flag, 'tw');
 });
 
 test('getDefaultLanguage: берёт язык браузера и корректно сворачивает регион', () => {
@@ -43,16 +54,44 @@ test('getDefaultLanguage: берёт язык браузера и коррект
   assert.equal(LANGS.getDefaultLanguage(''), 'en');
 });
 
-test('getLanguageInfo: знает популярные языки и умеет достроить неизвестный', () => {
+test('getLanguageInfo: known languages and dynamic fallback for unknown ones', () => {
   assert.deepEqual(
-    (({ code, name, short }) => ({ code, name, short }))(LANGS.getLanguageInfo('ru')),
-    { code: 'ru', name: 'Русский', short: 'RU' }
+    (({ code, name, nativeName, short, flag }) => ({ code, name, nativeName, short, flag }))(LANGS.getLanguageInfo('ru')),
+    { code: 'ru', name: 'Russian', nativeName: 'Русский', short: 'RU', flag: 'ru' }
   );
-  assert.equal(LANGS.getLanguageInfo('zh-Hant').name, 'Китайский (традиционный)');
+  assert.equal(LANGS.getLanguageInfo('zh-Hant').name, 'Chinese (Traditional)');
+  assert.equal(LANGS.getLanguageInfo('zh-Hant').nativeName, '繁體中文');
   const unknown = LANGS.getLanguageInfo('tt');
   assert.equal(unknown.code, 'tt');
   assert.equal(unknown.short, 'TT');
+  assert.equal(unknown.name, 'Tatar');
   assert.ok(unknown.name.length >= 2);
+  assert.ok(unknown.nativeName.length >= 2);
+  assert.equal(unknown.flag, '_generic');
+});
+
+test('getLanguageInfo: native and English names with region, regional flags', () => {
+  const us = LANGS.getLanguageInfo('en-US');
+  assert.equal(us.name, 'English (United States)');
+  assert.equal(us.nativeName, 'English (United States)');
+  assert.equal(us.short, 'EN');
+  assert.equal(us.flag, 'us');
+
+  const br = LANGS.getLanguageInfo('pt-BR');
+  assert.equal(br.name, 'Portuguese (Brazil)');
+  assert.equal(br.nativeName, 'Português (Brasil)');
+  assert.equal(br.short, 'PT');
+  assert.equal(br.flag, 'br');
+
+  const latam = LANGS.getLanguageInfo('es-419');
+  assert.equal(latam.name, 'Spanish (Latin America)');
+  assert.equal(latam.nativeName, 'Español (Latinoamérica)');
+  assert.equal(latam.flag, 'mx');
+
+  const traditional = LANGS.getLanguageInfo('zh-TW');
+  assert.equal(traditional.name, 'Chinese (Traditional)');
+  assert.equal(traditional.nativeName, '繁體中文');
+  assert.equal(traditional.flag, 'tw');
 });
 
 test('normalizeTrackIdToCode: вытаскивает язык из id дорожек YouTube', () => {
@@ -199,4 +238,32 @@ test('pickOriginalTrack: находит оригинал по флагу, наз
   ]);
   assert.equal(CORE.pickOriginalTrack(byLegacyId).id, 'en.4');
   assert.equal(CORE.pickOriginalTrack([]), null);
+});
+
+test('splitTracksOriginalFirst: original first, then every remaining player track in order', () => {
+  const tracks = CORE.normalizeTracks([
+    track('de.3', 'Deutsch', { isAutoDubbed: true }),
+    track('en-US.4', 'English (US) original', { isDefault: true }),
+    track('ja.3', '日本語', { isAutoDubbed: true }),
+  ]);
+  const groups = CORE.splitTracksOriginalFirst(tracks, 'en-US.4');
+  assert.deepEqual(groups.original.map((item) => item.id), ['en-US.4']);
+  assert.deepEqual(groups.translations.map((item) => item.id), ['de.3', 'ja.3']);
+  assert.equal(groups.original.length + groups.translations.length, tracks.length);
+
+  const flagged = CORE.normalizeTracks([
+    track('ru.3', 'Русский', { isAutoDubbed: true }),
+    track('es-419.4', 'Español (Latinoamérica) original', { isDefault: true }),
+  ]);
+  const byFlag = CORE.splitTracksOriginalFirst(flagged, '');
+  assert.deepEqual(byFlag.original.map((item) => item.id), ['es-419.4']);
+  assert.deepEqual(byFlag.translations.map((item) => item.id), ['ru.3']);
+
+  // No catalog languages are invented: one original track yields one row.
+  const single = CORE.splitTracksOriginalFirst(
+    CORE.normalizeTracks([track('en.4', 'English original', { isDefault: true })]),
+    'en.4'
+  );
+  assert.equal(single.original.length, 1);
+  assert.equal(single.translations.length, 0);
 });
