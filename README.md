@@ -18,6 +18,10 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
 - **English / Русский interface.** English is the default. The gear → third settings card shows **English | Русский**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
 
+![Audio Switch settings: Autoplay translation, Colorful language flags, and Interface language with English and Русский buttons](docs/player-settings.jpg)
+
+*Settings: autoplay, colorful flags or neutral gray code badges, and interface language English | Русский.*
+
 ## Install
 
 1. Download [youtube-audio-switch-v1.0.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.0/youtube-audio-switch-v1.0.0.zip) and extract it.
