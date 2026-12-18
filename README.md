@@ -62,7 +62,7 @@ Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.
 npm install
 npx playwright-core install chromium
 npm test               # 23 unit checks
-npm run test:e2e       # 666 Chromium checks; screenshots go to tests/artifacts
+npm run test:e2e       # 687 Chromium checks; screenshots go to tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.1.0.zip
 npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest at the ZIP root
 ```

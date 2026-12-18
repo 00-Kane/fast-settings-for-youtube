@@ -62,7 +62,7 @@
 npm install
 npx playwright-core install chromium
 npm test               # 23 unit-проверки
-npm run test:e2e       # 666 проверок в Chromium; скриншоты — в tests/artifacts
+npm run test:e2e       # 687 проверок в Chromium; скриншоты — в tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.1.0.zip
 npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest.json в корне ZIP
 ```

@@ -184,6 +184,10 @@ async function speedInfo(page) {
       title: button.title || '',
       scale: Math.round(scaleOf(button) * 1000) / 1000,
       fontSize: parseFloat(getComputedStyle(button).fontSize),
+      fontFamily: getComputedStyle(button).fontFamily,
+      fontWeight: Number(getComputedStyle(button).fontWeight),
+      color: getComputedStyle(button).color,
+      backgroundColor: getComputedStyle(button).backgroundColor,
       top: button.getBoundingClientRect().top,
     });
     const compactRect = rectOf(compact);
@@ -216,7 +220,12 @@ async function speedInfo(page) {
       railAboveToggle: railRect.bottom < toggleRect.top,
       railCenteredOverToggle: Math.abs((railRect.left + railRect.right) / 2 - (toggleRect.left + toggleRect.right) / 2) <= 1,
       toggleValueFontSize: Math.round(parseFloat(getComputedStyle(value).fontSize) * 100) / 100,
+      toggleValueColor: getComputedStyle(value).color,
+      toggleValueFontWeight: Number(getComputedStyle(value).fontWeight),
+      toggleValueFontFamily: getComputedStyle(value).fontFamily,
+      toggleBackground: getComputedStyle(toggle).backgroundColor,
       presetFontSize: Math.round(parseFloat(getComputedStyle(presetEls[0]).fontSize) * 100) / 100,
+      toggleColor: getComputedStyle(toggle).color,
       railPresetOrder: presetEls.map((button) => button.textContent || ''),
       compactOrder: Array.from(compact.children).map((child) => {
         if (child === toggle) return 'toggle';
@@ -1564,7 +1573,13 @@ async function main() {
     eq(Math.round(initialSpeed.compactRect.height), 28, 'the compact speed group fits the player control-bar height');
     sameJson(initialSpeed.compactOrder, ['minus', 'toggle', 'plus'], 'the compact widget consists of minus, current-value trigger, and plus in that order');
     eq(initialSpeed.toggleValueFontSize, 12, 'the current number stays compact while the control is at rest');
+    eq(initialSpeed.toggleValueFontWeight, 400, 'the current speed uses the regular timer weight, not bold');
+    includes(initialSpeed.toggleValueFontFamily, 'Roboto', 'the current number uses the same Roboto-first font family as the timer');
+    eq(initialSpeed.toggleValueColor, 'rgba(255, 255, 255, 0.9)', 'the resting current number uses the timer-like light neutral color');
+    eq(initialSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'the resting current number has no halo or separate background');
     eq(initialSpeed.presetFontSize, 17, 'vertical preset numbers are larger and easier to read');
+    ok(initialSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontWeight === 400), 'all preset numbers use regular weight, including the active state');
+    ok(initialSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontFamily.includes('Roboto')), 'preset numbers share the timer font family');
     ok(initialSpeed.buttons.every((button) => button.scale === 1), 'minus and plus start at their normal size');
     ok(initialSpeed.isFirstInGroup, 'speed is the first control in the group, before the voice toggle');
     ok(initialSpeed.clearsVoice, 'the closed speed control sits left of the voice switch without overlapping it');
@@ -1606,6 +1621,7 @@ async function main() {
     await delay(240);
     let hoveredStep = await speedInfo(page);
     ok(hoveredStep.buttons.find((button) => button.action === 'plus').scale > 1.3, 'hovering plus enlarges it under the pointer');
+    eq(hoveredStep.buttons.find((button) => button.action === 'plus').backgroundColor, 'rgba(0, 0, 0, 0)', 'the enlarged plus has no halo or hover background');
     ok(hoveredStep.buttons.find((button) => button.action === 'minus').scale === 1, 'the neighbouring minus stays at normal size while plus is hovered');
     eq(hoveredStep.open, false, 'hovering plus does not expand an accordion');
     eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while plus is hovered');
@@ -1616,6 +1632,7 @@ async function main() {
     await delay(240);
     hoveredStep = await speedInfo(page);
     ok(hoveredStep.buttons.find((button) => button.action === 'minus').scale > 1.3, 'hovering minus enlarges it under the pointer');
+    eq(hoveredStep.buttons.find((button) => button.action === 'minus').backgroundColor, 'rgba(0, 0, 0, 0)', 'the enlarged minus has no halo or hover background');
     ok(hoveredStep.buttons.find((button) => button.action === 'plus').scale <= 1.01, 'plus shrinks back after the pointer leaves it');
     eq(hoveredStep.open, false, 'hovering minus does not expand an accordion');
     eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while minus is hovered');
@@ -1638,7 +1655,12 @@ async function main() {
     sameJson(openedSpeed.toggleRect, initialSpeed.toggleRect, 'the compact speed number stays under the pointer');
     sameJson(openedSpeed.voiceRect, initialSpeed.voiceRect, 'hover expansion does not shift the voice switch or other controls');
     eq(openedSpeed.toggleValueFontSize, 16, 'the current number grows when its accordion is hovered and open');
+    eq(openedSpeed.toggleValueFontWeight, 400, 'the enlarged current number stays regular weight');
+    includes(openedSpeed.toggleValueFontFamily, 'Roboto', 'the enlarged current number keeps the timer font family');
+    eq(openedSpeed.toggleValueColor, initialSpeed.toggleValueColor, 'opening the menu does not tint the current number pink');
+    eq(openedSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'hovering the current number adds no halo behind it');
     eq(openedSpeed.presetFontSize, 17, 'all preset numbers are rendered at the larger menu size');
+    ok(openedSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontWeight === 400), 'opened preset labels are not bold');
     eq(openedSpeed.text, '1×', 'opening the rail does not change the displayed speed');
     eq(openedSpeed.modified, false, 'opening the rail does not mark speed as changed');
     sameJson(openedSpeed.buttons.map((button) => button.text), ['−', '1×', '1.25×', '1.5×', '1.75×', '2×', '+'], 'all seven speed actions remain available');
@@ -1657,8 +1679,13 @@ async function main() {
     eq(chosenSpeed.open, true, 'the rail remains open while the pointer stays on it after choosing');
     eq(chosenSpeed.expanded, true, 'the expanded aria state remains true after choosing');
     eq(chosenSpeed.toggleValueFontSize, 16, 'the current number remains enlarged while the preset rail is open');
+    eq(chosenSpeed.toggleValueFontWeight, 400, 'a modified speed keeps the regular timer-like weight');
+    includes(chosenSpeed.toggleValueColor, '255, 255, 255', 'a modified speed stays neutral instead of turning pink');
+    eq(chosenSpeed.toggleValueColor, initialSpeed.toggleValueColor, 'choosing 1.5× does not recolor the current number');
+    eq(chosenSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'the open current number has no halo or filled highlight behind it');
     eq(chosenSpeed.presetFontSize, 17, 'the selected preset keeps the larger menu type');
     sameJson(chosenSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'exactly the 1.5× preset is shown as active');
+    eq(chosenSpeed.buttons.find((button) => button.action === 'preset' && button.pressed).fontWeight, 400, 'the selected preset is highlighted without bold text');
     eq(chosenSpeed.toggleLabel, 'Playback speed 1.5×. Choose a speed.', 'the toggle label reflects the new actual speed');
     eq(chosenSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.45×', 'minus now targets 1.45×');
     eq(chosenSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.55×', 'plus now targets 1.55×');
@@ -1685,7 +1712,10 @@ async function main() {
     eq(fineSpeed.buttons.find((button) => button.action === 'minus').label, 'Decrease playback speed to 1.5×', 'minus from 1.55× targets 1.5×');
     eq(fineSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.6×', 'plus from 1.55× targets 1.6×');
     ok(fineSpeed.buttons.find((button) => button.action === 'plus').scale > 1.3, 'plus is enlarged while the pointer stays on it');
+    eq(fineSpeed.buttons.find((button) => button.action === 'plus').backgroundColor, 'rgba(0, 0, 0, 0)', 'the enlarged inline plus has no halo or background');
     eq(fineSpeed.toggleValueFontSize, 12, 'the number returns to its resting size once the accordion closes');
+    eq(fineSpeed.toggleValueFontWeight, 400, 'the fine-step number keeps the regular weight');
+    eq(fineSpeed.toggleValueColor, 'rgba(255, 255, 255, 0.9)', 'a modified speed between presets stays neutral, not pink');
     eq(fineSpeed.railVisibility, 'hidden', 'the preset rail stays closed while fine steps are used');
     await delay(180);
     await page.screenshot({ path: path.join(artifactsDir, 'speed-inline-plus.png'), fullPage: true });
@@ -1746,6 +1776,7 @@ async function main() {
     await waitForStorage(worker, { playbackRate: 1.5 });
     let rememberedSpeed = await speedInfo(page);
     eq(rememberedSpeed.text, '1.5×', 'final remembered speed in the first tab is 1.5×');
+    await delay(180);
     await page.screenshot({ path: path.join(artifactsDir, 'speed-chosen.png'), fullPage: true });
 
     await page.mouse.move(520, 70);
