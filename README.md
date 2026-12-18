@@ -16,16 +16,11 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 - **Real tracks only.** The accordion lists exactly what the video offers, with the original track first. Click any row to switch to it directly.
 - **Native names, two marker styles.** Language names stay in their own script. Show colorful country flags or turn on **Gray code badges** to replace them with minimal neutral markers.
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
-- **English / Русский interface.** English is the default. The gear → third settings card shows **English | Русский**; the popup header has a visible **EN / RU** switch. All tooltips, toasts, settings and popup states are localized, and the choice is saved across tabs without changing audio or other settings.
-- **Global preferred language in the popup.** Pick the translation language for future videos and see the current video's state and tracks.
-
-![Audio Switch popup in English with the preferred language, active translation, track list and EN/RU switch](docs/popup.png)
-
-*Popup: preferred language, current status and the video's actual tracks. The active interface is English and the language markers are set to neutral.*
+- **English / Русский interface.** English is the default. The gear → third settings card shows **English | Русский**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
 
 ## Install
 
-1. Download [youtube-audio-switch-v1.4.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.4.0/youtube-audio-switch-v1.4.0.zip) and extract it.
+1. Download [youtube-audio-switch-v1.0.0.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.0/youtube-audio-switch-v1.0.0.zip) and extract it.
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the `youtube-audio-switch` folder that contains `manifest.json`.
 3. Pin **Audio Switch** to the toolbar and refresh any open YouTube tabs.
 
@@ -36,8 +31,6 @@ If you cloned this repository, load the repository root as the unpacked extensio
 1. Open a regular YouTube video that offers more than one audio track.
 2. Hover the player: the audio button and its arrow appear just left of the autoplay control, marked with the current translation language. Click the button to enable the translation; click the red button again to restore the original. A locked button means the preferred translation is unavailable for this video; the arrow still opens the track list.
 3. Click the arrow to open **Audio tracks**. The original is tagged **Original** and appears first; below it are all other tracks the player returned. Click a row to switch. Click the gear to change autoplay, flag style or interface language. Settings are optional.
-4. Click the toolbar icon to choose the preferred translation language for future videos and check the current video's status.
-
 ## Privacy and permissions
 
 - `storage` keeps four preferences locally: `preferredLanguage`, `autoEnable`, `showFlags` and `uiLanguage`. Nothing is sent anywhere.
@@ -57,7 +50,7 @@ npm install
 npx playwright-core install chromium
 npm test               # 21 unit checks
 npm run test:e2e       # 429 Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/youtube-audio-switch-v1.4.0.zip
+npm run build          # dist/youtube-audio-switch-v1.0.0.zip
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.
