@@ -58,13 +58,25 @@ h1 em { color: #ff0033; font-style: normal; }
 
 .shot__footer { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 24px; padding-top: 13px; border-top: 1px solid #ececee; color: #80868b; font-size: 11px; line-height: 1.3; letter-spacing: .015em; }
 
-.promo { position: relative; width: 440px; height: 280px; overflow: hidden; padding: 23px 25px 22px; background: #ffffff; color: #0f0f0f; }
-.promo__brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
-.promo__brand img { display: block; width: 30px; height: 30px; border-radius: 8px; }
-.promo__brand > span { font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
-.promo__brand small { margin-left: 3px; color: #606060; font-size: 11.5px; font-weight: 400; letter-spacing: -.005em; }
-.promo__title { position: relative; z-index: 1; margin: 24px 0 0; font-size: 49px; font-weight: 700; line-height: .98; letter-spacing: -.052em; }
-.promo__title em { color: #ff0033; font-style: normal; }
-.promo__sub { position: relative; z-index: 1; margin: 14px 0 0; color: #606060; font-size: 13px; font-weight: 500; letter-spacing: .005em; }
-.promo__glow { position: absolute; right: -58px; bottom: -112px; width: 258px; height: 258px; border: 1px solid rgba(255, 0, 51, .22); border-radius: 50%; box-shadow: 0 0 0 28px rgba(255, 0, 51, .035), 0 0 0 56px rgba(255, 0, 51, .02); }
-.promo__glow::after { content: ""; position: absolute; right: 101px; top: -37px; width: 8px; height: 8px; border-radius: 50%; background: #ff0033; }
+/* Small promo tile: one oversized, real product moment instead of a wall of
+   copy. The only words are the brand; the widget itself carries the message. */
+.promo { position: relative; isolation: isolate; width: 440px; height: 280px; overflow: hidden; padding: 21px 24px 0; color: #ffffff; background: #08090b; }
+.promo::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  radial-gradient(250px 200px at 96% -4%, rgba(255, 0, 51, .30), transparent 72%),
+  radial-gradient(280px 220px at 3% 105%, rgba(255, 76, 86, .12), transparent 74%),
+  linear-gradient(135deg, #101013 0%, #090a0c 56%, #110b0e 100%); }
+.promo::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .45; pointer-events: none; background-image: radial-gradient(rgba(255, 255, 255, .12) .55px, transparent .75px); background-size: 11px 11px; -webkit-mask-image: linear-gradient(108deg, rgba(0, 0, 0, .72), transparent 62%); mask-image: linear-gradient(108deg, rgba(0, 0, 0, .72), transparent 62%); }
+
+.promo__halo { position: absolute; z-index: -1; top: -177px; right: -113px; width: 300px; height: 300px; border: 1px solid rgba(255, 255, 255, .11); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255, 255, 255, .024), 0 0 0 52px rgba(255, 0, 51, .026), 0 0 90px 12px rgba(255, 0, 51, .18); }
+.promo__halo::after { content: ""; position: absolute; left: 28px; bottom: 48px; width: 7px; height: 7px; border-radius: 50%; background: #ff0033; box-shadow: 0 0 0 5px rgba(255, 0, 51, .13), 0 0 16px rgba(255, 0, 51, .65); }
+.promo__arc { position: absolute; z-index: -1; left: -186px; bottom: -230px; width: 350px; height: 350px; border: 1px solid rgba(255, 255, 255, .055); border-radius: 50%; box-shadow: 0 0 0 32px rgba(255, 255, 255, .014); }
+
+.promo__brand { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; }
+.promo__brand img { display: block; width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(255, 0, 51, .24); }
+.promo__brand-name { font-size: 15px; font-weight: 700; line-height: 1; letter-spacing: -.025em; }
+.promo__brand-for { margin-left: -2px; color: #a6a9ad; font-size: 11.5px; font-weight: 400; line-height: 1; letter-spacing: -.005em; }
+
+.promo__stage { position: absolute; z-index: 1; top: 153px; left: 50%; width: 382px; transform: translate(-50%, -50%); }
+.promo__stage::before { content: ""; position: absolute; z-index: -1; left: 5%; right: 5%; top: 20%; height: 62px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255, 0, 51, .34), transparent 69%); filter: blur(14px); }
+.promo__stage::after { content: ""; position: absolute; z-index: -1; left: 5%; right: 5%; bottom: -33px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, .62); filter: blur(10px); }
+.promo__widget { display: block; width: 382px; height: auto; border-radius: 999px; mix-blend-mode: screen; }
