@@ -16,13 +16,13 @@ $dist = [System.IO.Path]::GetFullPath((Join-Path $root 'dist'))
 if (-not (Test-Path -LiteralPath $dist)) {
   New-Item -ItemType Directory -Path $dist -Force | Out-Null
 }
-$zipPath = Join-Path $dist ("youtube-audio-switch-v{0}.zip" -f $Version)
+$zipPath = Join-Path $dist ("sound-speed-control-for-youtube-v{0}.zip" -f $Version)
 
 # Stage the extension in a temporary directory outside the repository. Only the
 # final ZIP is kept in dist/, so the project never contains a second unpacked
 # copy of itself. The root folder already is the unpacked extension.
-$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("youtube-audio-switch-build-" + [guid]::NewGuid().ToString('N'))
-$appDir = Join-Path $stagingRoot 'youtube-audio-switch'
+$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("sound-speed-control-for-youtube-build-" + [guid]::NewGuid().ToString('N'))
+$appDir = Join-Path $stagingRoot 'sound-speed-control-for-youtube'
 try {
   New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 

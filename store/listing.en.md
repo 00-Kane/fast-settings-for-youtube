@@ -1,39 +1,42 @@
-Switch the audio language already offered by a YouTube video, right from the player.
+Switch audio tracks and adjust playback speed right from YouTube's player control bar. No digging through settings.
 
-Audio Switch adds a compact audio button to desktop YouTube, just left of Autoplay. Click it to hear a translation the video already offers; click the red button again to return to the original. The arrow opens the audio tracks this video really has.
+YouTube already lets you choose an audio track and change playback speed. The catch is where those controls live: behind the settings gear, away from the buttons you use while watching.
 
-ONE CLICK, BOTH VOICES
+Sound & Speed Control puts both functions in the player's bottom control bar, right beside the controls you already use. Switch audio language with one click, or adjust playback speed with − and + without opening a menu. The same features you had before — just where your hands already are.
 
-The player button tells you what is playing: white means translation is off, red means a translation is active. Toggle between the original and your preferred translation with the same button.
+AUDIO TRACKS, ONE CLICK
 
-ONLY REAL TRACKS
+The audio button shows what is playing: a white outline means translation is off, a red outline means a translation is active. Click it to turn on your preferred translation; click the red button again to return to the original audio.
 
-Open the arrow to see the tracks returned by the YouTube player. The original is pinned first and labelled Original. Every other available language sits below it under its own native name, so you can pick exactly the voice you want.
+The arrow opens the Audio tracks list, showing only the tracks this video actually offers. The original comes first and is clearly marked. Every other track is listed under its own native language name — click a row to switch to it directly.
 
-AUTOPLAY ON YOUR TERMS
+If your preferred translation is unavailable, the toggle stays locked, while the arrow still lists the tracks the video has.
 
-Choose whether your preferred translation should turn on automatically for new tabs and videos, or start with the original.
+SPEED WITHOUT THE MENU
 
-FLAGS YOUR WAY
+Next to the audio button is a compact − 1× + control. Click − or + for fine 0.05× steps in the 0.25×–2× range — no menu opens. Hover the current speed to reveal presets, then click one to apply it.
 
-Show colorful country flags for quick recognition, or switch to neutral gray language-code badges for a quieter look.
+The number follows the player, including when you change speed using YouTube's own menu. Your chosen speed is saved locally and applied to new tabs and videos. Speed works independently of the audio track, even when your preferred translation isn't available.
 
-SEVEN INTERFACE LANGUAGES
+YOUR PREFERENCES
 
-English is the default. The player controls, settings, and messages are also available in Русский, Español, Français, Deutsch, 简体中文, and العربية. Changing the interface language does not change which audio track is playing or alter your other preferences.
+- Autoplay: choose whether your preferred translation turns on automatically for new tabs and videos, or each video starts with the original audio.
+- Flags: show colorful country flags, or switch to neutral gray language-code badges.
+- Interface language: English by default, with Русский, Español, Français, Deutsch, 简体中文, and العربية available in Settings.
 
 PRIVATE BY DESIGN
 
-No accounts, ads, analytics, or extension-initiated network requests. Your four preferences stay in local browser storage. Read the full policy: https://github.com/00-Kane/youtube-audio-switch/blob/main/PRIVACY.md
+No accounts, ads, analytics, or extension-initiated network requests. Preferences are stored locally in your browser. Full privacy policy: https://github.com/00-Kane/sound-speed-control-for-youtube/blob/main/PRIVACY.md
 
 GOOD TO KNOW
 
-- Audio Switch works with audio tracks YouTube already provides. It does not generate translations or dubbing.
-- Use the regular desktop YouTube watch page. Shorts and mobile YouTube are not supported, and switching is unavailable during ads.
-- YouTube's internal player API can change. If a future site update breaks the controls, check for an extension update.
+- Sound & Speed Control only switches between audio tracks YouTube already provides. It does not generate translations or dubbing.
+- Audio switching requires a video with more than one audio track. Speed adjustment works whether or not a translation is available, and both controls are unavailable during ads.
+- Use the regular desktop YouTube watch page. Shorts and mobile YouTube are not supported.
+- YouTube's internal player API can change. If a site update breaks the controls, check for an extension update.
 
 ABOUT
 
-Audio Switch is an independent product for Chrome and Yandex Browser. It is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
+Sound & Speed Control is an independent product for Chrome. It is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
 
-YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
+YouTube is a trademark of Google LLC.

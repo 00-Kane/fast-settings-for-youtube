@@ -1279,7 +1279,7 @@ async function main() {
     await waitPopupState(ruPopup, 'Перевод включён', 'RU');
     let ruPopupView = await popupInfo(ruPopup);
     eq(ruPopupView.htmlLang, 'ru', 'popup document lang is ru');
-    eq(ruPopupView.pageTitle, 'Audio Switch — звуковые дорожки', 'popup title is localized');
+    eq(ruPopupView.pageTitle, 'Sound & Speed Control for YouTube — звуковые дорожки', 'popup title is localized');
     eq(ruPopupView.flagsMode, 'on', 'colorful flags remain on for the Russian popup check');
     eq(ruPopupView.labelText, 'Язык перевода', 'preferred-language label is Russian');
     eq(ruPopupView.hint, 'Сохраняется для роликов, где есть перевод на этот язык.', 'preferred-language hint is Russian');
@@ -1323,7 +1323,7 @@ async function main() {
     await waitForStorage(worker, { uiLanguage: 'en' });
     ruPopupView = await popupInfo(ruPopup);
     eq(ruPopupView.htmlLang, 'en', 'header switch changes popup HTML lang back to English');
-    eq(ruPopupView.pageTitle, 'Audio Switch — audio tracks', 'popup title is back in English');
+    eq(ruPopupView.pageTitle, 'Sound & Speed Control for YouTube — audio tracks', 'popup title is back in English');
     eq(ruPopupView.labelText, 'Preferred language', 'preferred-language label is back in English');
     eq(ruPopupView.title, 'Translation is on', 'status title is back in English');
     eq(ruPopupView.chip, 'on air', 'status chip is back in English');
@@ -1337,7 +1337,7 @@ async function main() {
     await waitForStorage(worker, { uiLanguage: 'es' });
     ruPopupView = await popupInfo(ruPopup);
     eq(ruPopupView.htmlLang, 'es', 'popup header select switches the interface to Spanish');
-    eq(ruPopupView.pageTitle, 'Audio Switch — pistas de audio', 'popup document title is Spanish');
+    eq(ruPopupView.pageTitle, 'Sound & Speed Control for YouTube — pistas de audio', 'popup document title is Spanish');
     eq(ruPopupView.title, 'La traducción está activa', 'popup status title is Spanish');
     eq(ruPopupView.uiSelect.value, 'es', 'popup header select shows Español after switching');
     eq(ruPopupView.htmlDir, 'ltr', 'Spanish popup stays left-to-right');
@@ -1464,7 +1464,7 @@ async function main() {
     let view = await popupInfo(popup);
     eq(view.stubError, null, 'the test stub for chrome.tabs.query installed without errors');
     eq(view.htmlLang, 'en', 'popup document language is English');
-    eq(view.pageTitle, 'Audio Switch — audio tracks', 'popup title is English');
+    eq(view.pageTitle, 'Sound & Speed Control for YouTube — audio tracks', 'popup title is English');
     eq(view.labelText, 'Preferred language', 'popup language label is English');
     eq(view.hint, 'Saved for videos that offer a translation into this language.', 'popup hint is English');
     eq(view.title, 'Translation is on', 'popup shows active state in English');

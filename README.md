@@ -1,14 +1,14 @@
-# Audio Switch — translated audio tracks for YouTube™
+# Sound & Speed Control for YouTube
 
 **English** · [Русский](README.ru.md)
 
-A Chrome / Yandex Browser extension (Chromium, Manifest V3) that adds an audio button to YouTube. One click turns on a translation into your preferred language; clicking the red-outlined button again returns the original audio.
+A Chrome / Yandex Browser extension (Chromium, Manifest V3) that puts YouTube's audio-track and playback-speed controls in the player's bottom control bar. Switch between the original audio and a translation with one click, pick from the tracks this video really offers, and adjust playback speed with − and + — without digging through YouTube's Settings menu.
 
-Next to the button is an arrow that opens **only the audio tracks this video really offers**. The original track is pinned at the top; every other track sits below it, written in its native language. The interface defaults to English, with seven languages available in Settings.
+Just left of the Autoplay control are the compact `−  1×  +` speed widget and the audio button. One click turns on a translation into your preferred language; clicking the red-outlined button again returns the original audio. The arrow beside it opens **only the audio tracks this video really offers**: the original track is pinned at the top, and every other track sits below it, written in its native language. The interface defaults to English, with seven languages available in Settings.
 
-![Live YouTube player with the Audio Switch accordion open: original track on top, native language names and neutral gray code badges](docs/player-youtube.png)
+![Playback speed set to 1.25× and the RU audio button in YouTube's bottom control bar](docs/player-controls.png)
 
-*Live YouTube player. The screenshot shows neutral gray code badges; colorful country flags are on by default.*
+*In the player's bottom control bar: the playback-speed control (`−  1.25×  +`) and the audio-button capsule sit just before YouTube's native controls.*
 
 ## Features
 
@@ -20,17 +20,13 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 - **Autoplay on new videos.** Let the preferred translation turn on automatically on new tabs and videos, or start with the original audio.
 - **Seven interface languages.** English is the default. The gear → third settings card opens an accordion with **English, Русский, Español, Français, Deutsch, 简体中文 and العربية**. All tooltips, toasts, settings and player states are localized, and the choice is saved across tabs without changing audio or other settings.
 
-![Audio Switch settings: Autoplay translation, Colorful language flags, and the interface-language accordion collapsed to English](docs/player-settings.jpg)
-
-*Settings: autoplay, colorful flags or neutral gray code badges, and the interface-language accordion — English by default, with six more languages inside.*
-
 ## Install
 
 Full step-by-step guide: [INSTALL.md](INSTALL.md).
 
-1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/youtube-audio-switch/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
+1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/sound-speed-control-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the `youtube-audio-switch` folder that contains `manifest.json`.
-3. Pin **Audio Switch** to the toolbar and refresh any open YouTube tabs.
+3. Pin **Sound & Speed Control** to the toolbar and refresh any open YouTube tabs.
 
 If you cloned this repository, load the repository root as the unpacked extension — no build step is needed. After updating an already loaded extension, click reload on its card and refresh the YouTube tab.
 
@@ -46,7 +42,7 @@ The published `v1.0.1` download contains the audio-track controls only. Playback
 Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.ru.md)).
 
 - `storage` keeps five preferences locally: `preferredLanguage`, `autoEnable`, `showFlags`, `uiLanguage` and `playbackRate`. Speed is written only after you choose it with the strip. Nothing is sent anywhere.
-- `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and switch audio on the YouTube player.
+- `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and switch audio on the YouTube player, and adjust playback speed when you choose a speed in the strip.
 - No accounts, analytics, remote code or extension-initiated network requests. Flags are bundled and work offline. The extension is independent of YouTube and not affiliated with Google.
 
 ## Limitations
@@ -63,12 +59,12 @@ npm install
 npx playwright-core install chromium
 npm test               # 23 unit checks
 npm run test:e2e       # 732 Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/youtube-audio-switch-v1.1.0.zip
-npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest at the ZIP root
+npm run build          # dist/sound-speed-control-for-youtube-v1.1.0.zip
+npm run build:store    # dist/sound-speed-control-for-youtube-v1.1.0-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.
 
 Flag icons: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Audio Switch is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Sound & Speed Control is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.

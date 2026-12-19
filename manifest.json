@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Audio Switch — translated audio tracks for YouTube™",
-  "short_name": "Audio Switch",
+  "name": "Sound & Speed Control for YouTube",
+  "short_name": "Sound & Speed",
   "version": "1.1.0",
-  "description": "Toggle YouTube's translated audio tracks with one button. Pick from languages this video offers and choose autoplay for new tabs.",
+  "description": "Switch audio tracks and adjust playback speed right from YouTube's player control bar. No digging through settings.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -11,7 +11,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Audio Switch — audio tracks",
+    "default_title": "Sound & Speed Control for YouTube",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

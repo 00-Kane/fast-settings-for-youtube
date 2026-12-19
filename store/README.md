@@ -1,38 +1,31 @@
-# Chrome Web Store — черновик до добавления скорости (не для загрузки)
+# Chrome Web Store — Sound & Speed Control for YouTube (версия 1.1.0)
 
-> **Статус после версии `1.1.0`.** Этот каталог и поля ниже готовились для `1.0.1`, когда расширение умело только переключать звуковые дорожки. Добавление регулировки скорости делает прежние название, краткое описание, карточку, скриншоты и черновик Test instructions неполными: они не показывают новый контрол и не описывают вторую функцию. Не загружайте их в Chrome Web Store. Код `1.1.0`, тесты и политика конфиденциальности уже обновлены; графику, тексты карточки, название и финальный чек-лист обновим отдельно после этапа дизайна. Архив `dist/youtube-audio-switch-v1.0.1-store.zip` остаётся прежней сборкой без скорости; актуальный кандидат для будущей публикации собирается командой `npm run build:store` как `dist/youtube-audio-switch-v1.1.0-store.zip`.
-
-Здесь лежит прежняя заготовка для карточки Chrome Web Store без результатов живого теста, аккаунта разработчика и готовой иконки. Расширение в магазин **не отправлялось**; GitHub release `v1.0.1` не менялся.
+Материалы карточки для версии `1.1.0`: расширение переключает звуковые дорожки и регулирует скорость воспроизведения прямо в нижней панели управления плеером YouTube. В магазин расширение ещё не отправлялось; ниже — актуальные поля, графика и чек-лист перед загрузкой.
 
 ## Что готово
 
 | Что | Где / значение |
 | --- | --- |
-| Название в манифесте | `Audio Switch — translated audio tracks for YouTube™` — 51 символ из лимита 75 |
-| Версия | `1.0.1` |
-| Краткое описание из манифеста | `Toggle YouTube's translated audio tracks with one button. Pick from languages this video offers and choose autoplay for new tabs.` — 129 символов из лимита 132 |
-| Описание карточки | [listing.en.md](listing.en.md) — основной английский текст; [listing.ru.md](listing.ru.md) — русская локализация по желанию |
-| Скриншоты 1280×800 | [01-one-click.png](screenshots/01-one-click.png), [02-real-tracks.png](screenshots/02-real-tracks.png), [03-seven-languages.png](screenshots/03-seven-languages.png) |
-| Маленькая промо-плитка 440×280 | [promo-small-440x280.png](promo-small-440x280.png) — необязательна, но помогает заметности |
-| Политика конфиденциальности | [PRIVACY.md](../PRIVACY.md) · [PRIVACY.ru.md](../PRIVACY.ru.md); URL для кабинета: `https://github.com/00-Kane/youtube-audio-switch/blob/main/PRIVACY.md` |
-| Архив для загрузки | `dist/youtube-audio-switch-v1.0.1-store.zip`; собирается командой `npm run build:store` |
-| Homepage / поддержка | `https://github.com/00-Kane/youtube-audio-switch` · `https://github.com/00-Kane/youtube-audio-switch/issues` |
+| Название в манифесте | `Sound & Speed Control for YouTube` — 33 символа из лимита 75 |
+| Версия | `1.1.0` |
+| Краткое описание из манифеста | `Switch audio tracks and adjust playback speed right from YouTube's player control bar. No digging through settings.` — 115 символов из лимита 132 |
+| Описание карточки | [listing.en.md](listing.en.md) — основной английский текст; [listing.ru.md](listing.ru.md) — русская локализация |
+| Скриншот 1280×800 | [screenshots/01-sound-and-speed.png](screenshots/01-sound-and-speed.png) — один актуальный скриншот с панелью скорости и кнопкой звука |
+| Маленькая промо-плитка 440×280 | [promo-small-440x280.png](promo-small-440x280.png) — необязательна, обновлена под новое название |
+| Исходный фрагмент интерфейса | [docs/player-controls.png](../docs/player-controls.png) |
+| Политика конфиденциальности | [PRIVACY.md](../PRIVACY.md) · [PRIVACY.ru.md](../PRIVACY.ru.md); URL для кабинета: `https://github.com/00-Kane/sound-speed-control-for-youtube/blob/main/PRIVACY.md` |
+| Архив для загрузки | `dist/sound-speed-control-for-youtube-v1.1.0-store.zip`; собирается командой `npm run build:store` |
+| Homepage / поддержка | `https://github.com/00-Kane/sound-speed-control-for-youtube` · `https://github.com/00-Kane/sound-speed-control-for-youtube/issues` |
 
-Архив для магазина лежит в игнорируемой `dist/`. В отличие от обычного релизного ZIP он **без верхней папки**: `manifest.json` находится в корне архива. Внутри только рабочие файлы и `THIRD_PARTY_NOTICES.md`, без README, тестов, скриншотов и store-материалов. Обычный `npm run build` по-прежнему собирает архив для ручной установки с папкой `youtube-audio-switch/`.
+Архив для магазина лежит в игнорируемой `dist/`. В отличие от обычного релизного ZIP он **без верхней папки**: `manifest.json` находится в корне архива. Внутри только рабочие файлы и `THIRD_PARTY_NOTICES.md`, без README, тестов, скриншотов и store-материалов. Обычный `npm run build` собирает архив для ручной установки с папкой `sound-speed-control-for-youtube/`.
 
-Проверка: `npm test` — 21 из 21; `npm run build:store` — архив собран и проверен; распакованный store-архив загружен как расширение в Chromium и прошёл `tests/e2e.mjs` — 519 из 519. Это автоматические проверки, а не живой тест YouTube. SHA-256 архива: `E7E67BE77A72A467AE6A79D9D5A79151A4F07949B5CCB656F51F34CFE808BAEB`, размер — 274 745 байт.
+## Скриншоты и графика
 
-Иконка намеренно не менялась. Для магазина пока используется существующая `icons/icon128.png`, 128×128 PNG. Её доработка — отдельный пункт перед финальной отправкой.
+В галерее остался один скриншот — [01-sound-and-speed.png](screenshots/01-sound-and-speed.png), 1280×800, RGB PNG. Он собран вокруг присланного фрагмента нижней панели плеера: в редакционной тёмной рамке показаны реальные элементы расширения `−  1.25×  +` и кнопка звука `RU` перед родными кнопками YouTube. Из исходника [player-controls.png](../docs/player-controls.png) (429×41) обрезана только лишняя строка текста сверху (8 px); сам интерфейс не перерисовывался. Заголовок скриншота — «Change the voice. Fine-tune the pace.», подписи объясняют обе функции.
 
-## Скриншоты
+Прежние три скриншота (`01-one-click.png`, `02-real-tracks.png`, `03-seven-languages.png`) и прежние изображения в `docs/` удалены: они относились к версии без скорости и к старому названию. Промо-плитка [promo-small-440x280.png](promo-small-440x280.png) перерисована под новый бренд.
 
-Все три изображения — 1280×800 PNG без рамок и полей вокруг самого файла. Они собраны из существующих скриншотов продукта: [снимка плеера](../docs/player-youtube.png) и [настроек](../docs/player-settings.jpg). Для магазина сделан редакционный слой с типографикой, звуковыми дорожками, крупным планом панели и списком семи языков; функции и состояние интерфейса не перерисовывались. Промо-плитка — отдельная типографическая композиция 440×280.
-
-1. **01-one-click.png** — главный экран: кнопка в плеере и открытый список дорожек. Заголовок «A different voice, one click away.»
-2. **02-real-tracks.png** — крупный план панели `Audio tracks`: оригинал первым, остальные языки в родных названиях. Заголовок «Only the tracks this video really offers.»
-3. **03-seven-languages.png** — настройки и семь языков интерфейса. Заголовок «The settings speak your language too.»
-
-Исходники композиций и генератор лежат в [design/](design). После изменения изображений или подписей:
+Исходники композиции и генератор лежат в [design/](design). После изменения изображений или подписей:
 
 ```powershell
 node store\design\render.mjs
@@ -44,56 +37,55 @@ node store\design\render.mjs
 
 ### Store listing
 
-- **Item name:** `Audio Switch — translated audio tracks for YouTube™`
-- **Summary / manifest description:** строка выше из таблицы; отдельно текст не редактируется.
-- **Description:** основной текст из [listing.en.md](listing.en.md). Если добавлять русскую локализацию карточки, используйте [listing.ru.md](listing.ru.md); название бренда остаётся `Audio Switch`.
-- **Category / Language:** категорию выбрать наиболее близкую к инструментам для YouTube в текущем списке кабинета; основной язык карточки — английский.
-- **Store icon:** загрузить `icons/icon128.png` из корня репозитория, пока без изменений.
-- **Screenshots:** загрузить три PNG в порядке `01`, `02`, `03` из `store/screenshots/`.
+- **Item name:** `Sound & Speed Control for YouTube`
+- **Summary / manifest description:** `Switch audio tracks and adjust playback speed right from YouTube's player control bar. No digging through settings.`
+- **Description:** основной текст из [listing.en.md](listing.en.md). Для русской локализации карточки используйте [listing.ru.md](listing.ru.md); название бренда остаётся `Sound & Speed Control for YouTube`.
+- **Category / Language:** выбрать наиболее близкую к инструментам для YouTube категорию из доступных в кабинете; основной язык карточки — английский.
+- **Store icon:** загрузить `icons/icon128.png` из корня репозитория. Иконка осталась прежней; её возможная доработка — отдельный пункт перед отправкой.
+- **Screenshots:** загрузить `store/screenshots/01-sound-and-speed.png`. Требование Chrome Web Store — 1280×800 или 640×480; исходный фрагмент 429×41 для галереи не подходит, поэтому в галерею идёт собранный из него скриншот 1280×800.
 - **Small promo tile:** `store/promo-small-440x280.png`.
-- **Homepage URL / Support URL:** значения из таблицы.
+- **Homepage URL / Support URL:** значения из таблицы выше.
 
 ### Privacy practices
 
 **Single purpose description:**
 
-> Audio Switch adds audio-track controls to the desktop YouTube player. It lets users see the tracks a video offers, switch between the original and translated tracks, and remember their audio, autoplay, display, and interface preferences.
+> Sound & Speed Control adds audio-track and playback-speed controls to the desktop YouTube player. It lets users see the tracks a video offers, switch between the original and translated tracks, adjust the video's playback speed, and remember their audio, autoplay, display, interface, and speed preferences.
 
 **Permission justification — `storage`:**
 
-> Stores four user preferences locally: preferred translation language, whether to enable it automatically for new videos, whether to show colorful flags or neutral code badges, and the interface language. No browsing data is stored and no preference is sent off the device.
+> Stores five user preferences locally: preferred translation language, whether to enable it automatically for new videos, whether to show colorful flags or neutral code badges, the interface language, and the playback speed chosen with the extension's speed control. No browsing data is stored and no preference is sent off the device.
 
 **Permission justification — `https://www.youtube.com/*` and `https://youtube.com/*`:**
 
-> Required only on YouTube to place Audio Switch controls in the video player, read the audio tracks and current track state that the player exposes, and switch to the track the user selects. This access is necessary for the extension's single purpose and is not used on other sites.
+> Required only on YouTube to place Sound & Speed Control controls in the video player, read the audio tracks, current track state, and playback speed the player exposes, switch to the track the user selects, and adjust playback speed when the user chooses it. This access is necessary for the extension's single purpose and is not used on other sites.
 
 **Remote code:** `No, I am not using remote code.` Вся логика и флаги поставляются внутри архива; сетевых запросов расширение не делает.
 
-**Data usage:** раскрыть локальную обработку данных страницы YouTube (идентификатор видео, названия, коды и состояние доступных аудиодорожек) и локальное хранение предпочтений. Указать единственную цель — элементы управления дорожками и выбранные пользователем настройки; передача разработчику или третьим лицам отсутствует, реклама и продажа отсутствуют. Не выбирать вариант «данные не обрабатываются» только потому, что данные не покидают устройство: по правилам Chrome раскрытие нужно и для локальной обработки. Ответы должны совпадать с [политикой](../PRIVACY.md) и фактическим поведением кода.
+**Data usage:** раскрыть локальную обработку данных страницы YouTube (идентификатор видео, названия, коды и состояние доступных аудиодорожек) и локальное хранение предпочтений, включая выбранную скорость. Указать единственную цель — элементы управления дорожками, скоростью и выбранные пользователем настройки; передача разработчику или третьим лицам отсутствует, реклама и продажа отсутствуют. Не выбирать вариант «данные не обрабатываются» только потому, что данные не покидают устройство: по правилам Chrome раскрытие нужно и для локальной обработки. Ответы должны совпадать с [политикой](../PRIVACY.md) и фактическим поведением кода.
 
-**Privacy policy URL:** `https://github.com/00-Kane/youtube-audio-switch/blob/main/PRIVACY.md`.
+**Privacy policy URL:** `https://github.com/00-Kane/sound-speed-control-for-youtube/blob/main/PRIVACY.md`.
 
 ### Test instructions
 
-Это единственная часть карточки, которую нельзя закончить до живого теста: нужен публичный ролик с несколькими дорожками, проверенный в актуальном YouTube. После теста заменить ссылку в квадратных скобках и вставить черновик:
+Нужен публичный ролик с несколькими звуковыми дорожками, проверенный в актуальном YouTube. После проверки заменить ссылку в квадратных скобках и вставить черновик:
 
-> No account is required. Audio Switch only works when the video already offers more than one audio track.
+> No account is required. Playback-speed controls work on regular desktop YouTube videos. Audio switching works only when the video offers more than one audio track.
 >
 > 1. Install the extension and open this public desktop YouTube video: [ADD THE TEST VIDEO URL].
-> 2. Hover the video. Look just left of the Autoplay control for the Audio Switch button showing a language code, followed by a small arrow.
-> 3. Click the audio button. If the video offers the preferred translation, it plays and the button turns red. Click the red button again to restore the original audio.
-> 4. Click the arrow to open Audio tracks. The original row is marked Original and comes first; all other rows are real tracks available in this video. Click a row to play that track.
+> 2. Hover the video. In the player's bottom control bar, just left of the Autoplay control, look for a compact speed control reading `− 1× +`, followed by an audio button showing a language code and a small arrow.
+> 3. Click `+` or `−` to change playback speed in 0.05× steps within the 0.25×–2× range; no menu opens. Hover the current speed number to reveal preset speeds, then click one to apply it. A chosen speed is remembered for new tabs and videos.
+> 4. Click the audio button. If the video offers the preferred translation, it plays and the button outline turns red. Click the red-outlined button again to restore the original audio. Click the arrow to open Audio tracks: the original row is marked Original and comes first; all other rows are real tracks available in this video. Click a row to play that track.
 > 5. Click the gear in the Audio tracks panel to open settings. Autoplay, Colorful language flags, and Interface language can be changed there.
 >
-> If the preferred translation is unavailable for a video, the button is locked by design; the arrow still opens the list of available tracks. Shorts, mobile YouTube, and audio switching during ads are not supported. YouTube must provide multiple audio tracks for the feature to work.
+> If the preferred translation is unavailable for a video, the audio toggle stays locked by design; the arrow still opens the list of available tracks, and speed controls still work. Shorts, mobile YouTube, and audio switching or speed changes during ads are not supported. YouTube must provide multiple audio tracks for audio switching to work.
 
 ## Перед отправкой
 
-- [ ] Завершить живой тест в Chrome и Яндекс Браузере; если изменится код, поднять версию и пересобрать store-ZIP.
-- [ ] Заменить плейсхолдер в Test instructions на проверенное публичное видео.
-- [ ] Отдельно обсудить и при необходимости обновить иконку, затем пересобрать архив и обновить изображения, где она используется.
-- [ ] Зарегистрировать аккаунт разработчика Chrome Web Store и оплатить разовый взнос.
-- [ ] Загрузить `dist/youtube-audio-switch-v1.0.1-store.zip`, заполнить Store listing, Privacy, Distribution и Test instructions.
+- [ ] Завершить ручной тест в Chrome и Яндекс Браузере и указать проверенное публичное видео в Test instructions.
+- [ ] Отдельно решить, нужно ли менять иконку; если да — пересобрать архив и проверить изображения, где она используется.
+- [ ] Собрать актуальный store-архив командой `npm run build:store` и загрузить `dist/sound-speed-control-for-youtube-v1.1.0-store.zip`.
+- [ ] Заполнить Store listing, Privacy practices, Distribution и Test instructions по этому файлу.
 - [ ] Отправить на проверку. Можно выбрать отложенную публикацию, чтобы карточка не вышла сразу после одобрения.
 
-Расширение не следует отправлять в магазин до завершения ручного теста и решения по иконке. Публикация в Chrome Web Store не гарантирует автоматического появления в каталоге Яндекс Браузера.
+Публикация в Chrome Web Store не гарантирует автоматического появления в каталоге Яндекс Браузера.

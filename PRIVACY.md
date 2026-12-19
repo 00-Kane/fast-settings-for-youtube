@@ -1,14 +1,14 @@
-# Audio Switch Privacy Policy
+# Sound & Speed Control Privacy Policy
 
 **English** · [Русский](PRIVACY.ru.md)
 
-_Last updated: December 18, 2026._
+_Last updated: December 19, 2026._
 
-Audio Switch is an independent browser extension for Chrome and Yandex Browser. This policy explains what the extension processes, why it needs that information, and how you can control it. It covers the extension distributed through the Chrome Web Store and builds from the public repository.
+Sound & Speed Control is an independent browser extension for Chrome and Yandex Browser. This policy explains what the extension processes, why it needs that information, and how you can control it. It covers the extension distributed through the Chrome Web Store and builds from the public repository.
 
 ## In short
 
-Audio Switch switches between audio tracks that YouTube already provides and adjusts the video's playback speed. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
+Sound & Speed Control switches between audio tracks that YouTube already provides and adjusts the video's playback speed. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
 
 ## Information the extension handles
 
@@ -21,11 +21,11 @@ Only on YouTube pages where the extension is active, it reads the following info
 - which track is original or currently playing, and whether a track is available, selected, or active;
 - whether the active browser tab is a YouTube page, so the extension popup can show the correct status.
 
-Audio Switch uses this information to draw its controls, list the tracks this video offers, and switch playback to the track you select. Page and playback data stays in memory for the current page session. The extension does not save it as browsing history or transmit it to the developer.
+Sound & Speed Control uses this information to draw its controls, list the tracks this video offers, and switch playback to the track you select. Page and playback data stays in memory for the current page session. The extension does not save it as browsing history or transmit it to the developer.
 
 ### Preferences
 
-Audio Switch stores five preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync. The speed preference is written only after you choose a speed with the extension's speed strip:
+Sound & Speed Control stores five preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync. The speed preference is written only after you choose a speed with the extension's speed strip:
 
 | Preference | What it controls |
 | --- | --- |
@@ -39,7 +39,7 @@ To suggest an initial translation language, the extension reads the browser's in
 
 ## How the information is used
 
-Audio Switch uses the information described above only to:
+Sound & Speed Control uses the information described above only to:
 
 - display the audio button, track list, settings, and popup on YouTube;
 - switch among audio tracks the video already offers, or restore the original track;
@@ -52,37 +52,37 @@ The developer does not sell, rent, share, or use this information for advertisin
 
 The extension does not initiate network requests. It does not include accounts, cookies that it creates, analytics, telemetry, crash reports, advertising, or remotely hosted code. Language flags are bundled, so they work offline. Your preferences stay in local extension storage.
 
-YouTube and your browser are separate services that process data under their own policies. This policy describes Audio Switch only; it does not describe or limit what YouTube or the browser does.
+YouTube and your browser are separate services that process data under their own policies. This policy describes Sound & Speed Control only; it does not describe or limit what YouTube or the browser does.
 
 ## Retention and your choices
 
-Your preferences remain in local extension storage until you change them, uninstall Audio Switch, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
+Your preferences remain in local extension storage until you change them, uninstall Sound & Speed Control, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
 
-You can change preferences in the extension's player settings or popup. In Chrome, you can remove the extension's local data by removing Audio Switch from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
+You can change preferences in the extension's player settings or popup. In Chrome, you can remove the extension's local data by removing Sound & Speed Control from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
 
 ## Permissions
 
 - **`storage`** stores the five preferences listed above on your device.
 - **`https://www.youtube.com/*` and `https://youtube.com/*`** let the extension draw its controls in the YouTube player, read the available audio tracks and current state, switch audio, and adjust playback speed when you choose a speed in the strip. The extension does not request access to any other website.
 
-Audio Switch requests no optional permissions. See the [README](README.md#privacy-and-permissions) for a user-facing summary.
+Sound & Speed Control requests no optional permissions. See the [README](README.md#privacy-and-permissions) for a user-facing summary.
 
 ## Limited Use
 
-Audio Switch's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track and playback-speed controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
+Sound & Speed Control's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track and playback-speed controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
 
 ## Security
 
-Audio Switch processes the information described above locally and does not transmit it to the developer. No method of storage or processing can be guaranteed completely secure, but the extension avoids collecting or retaining information it does not need for its single purpose.
+Sound & Speed Control processes the information described above locally and does not transmit it to the developer. No method of storage or processing can be guaranteed completely secure, but the extension avoids collecting or retaining information it does not need for its single purpose.
 
 ## Changes to this policy
 
-If the extension's data handling changes, this policy will be updated before the changed behavior is released. The revision date at the top of this page will be updated, and the current version will remain available in the [public repository](https://github.com/00-Kane/youtube-audio-switch).
+If the extension's data handling changes, this policy will be updated before the changed behavior is released. The revision date at the top of this page will be updated, and the current version will remain available in the [public repository](https://github.com/00-Kane/sound-speed-control-for-youtube).
 
 ## Contact
 
-Questions about Audio Switch or this policy can be sent through the public [issue tracker](https://github.com/00-Kane/youtube-audio-switch/issues). Issues are public, so please do not include private information or account details.
+Questions about Sound & Speed Control or this policy can be sent through the public [issue tracker](https://github.com/00-Kane/sound-speed-control-for-youtube/issues). Issues are public, so please do not include private information or account details.
 
 ---
 
-YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Audio Switch is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Sound & Speed Control is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.

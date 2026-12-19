@@ -334,7 +334,7 @@
         methodWasCalled = true;
         if (result && typeof result.then === 'function') {
           result.catch((error) => {
-            console.warn('[Audio Switch] Could not change playback speed:', error);
+            console.warn('[Sound & Speed] Could not change playback speed:', error);
             if (notify) showToast(t('page.toast.speedError'));
             const livePlayer = document.querySelector('#movie_player');
             if (livePlayer) syncActualPlaybackRate(livePlayer);
@@ -345,7 +345,7 @@
         if (actual !== null && Math.abs(actual - rate) <= 0.011) return true;
       }
     } catch (error) {
-      console.warn('[Audio Switch] setPlaybackRate failed; trying the video element:', error);
+      console.warn('[Sound & Speed] setPlaybackRate failed; trying the video element:', error);
     }
     try {
       const video = player.querySelector('video.html5-main-video') || player.querySelector('video');
@@ -354,7 +354,7 @@
         return true;
       }
     } catch (error) {
-      console.warn('[Audio Switch] Could not set video.playbackRate:', error);
+      console.warn('[Sound & Speed] Could not set video.playbackRate:', error);
     }
     if (methodWasCalled) return true;
     if (notify) showToast(t('page.toast.speedError'));
@@ -844,7 +844,7 @@
         }
       }
     } catch (error) {
-      console.warn('[Audio Switch] Could not switch the audio track:', error);
+      console.warn('[Sound & Speed] Could not switch the audio track:', error);
       if (!options.auto && getVideoIdFromUrl() === videoIdAtCall) {
         showToast(t('page.toast.switchError'));
       }
