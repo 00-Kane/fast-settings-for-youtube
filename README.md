@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-A Chrome / Yandex Browser extension (Chromium, Manifest V3) that adds an audio button to YouTube. One click turns on a translation into your preferred language; clicking the red button again returns the original audio.
+A Chrome / Yandex Browser extension (Chromium, Manifest V3) that adds an audio button to YouTube. One click turns on a translation into your preferred language; clicking the red-outlined button again returns the original audio.
 
 Next to the button is an arrow that opens **only the audio tracks this video really offers**. The original track is pinned at the top; every other track sits below it, written in its native language. The interface defaults to English, with seven languages available in Settings.
 
@@ -12,8 +12,8 @@ Next to the button is an arrow that opens **only the audio tracks this video rea
 
 ## Features
 
-- **One-click translation toggle.** White means off; red means a translation is playing. Click the red button to return to the original track.
-- **Playback speed at hand.** A compact `−  1×  +` widget sits immediately left of the audio switch. Click `−` or `+` directly for fine `0.05×` steps in the `0.25–2×` range — no menu opens; the hovered button enlarges under the pointer so the hit is obvious. Hover the current number to open a vertical preset menu upward (`2×` at the top, `1×` at the bottom). Preset digits are rendered at a larger menu size, and the current number grows while hovered or open. Hovering only reveals presets; a click applies the speed. If the pointer reaches the current number after hovering `−` or `+`, the menu waits `300 ms` of deliberate dwell so passing across the number does not open it; moving away cancels the wait, and clicking the number opens immediately. Coming to the number directly from the video opens the menu without delay. On a touch screen, tap the current number; with a keyboard, focus it and press `Enter`, use `Tab` to reach the buttons, and `Esc` to close.
+- **One-click translation toggle.** A transparent capsule with a white outline means off; a red outline means a translation is playing. Click the red-outlined button to return to the original track. While tracks load or switch, a bright arc travels around the capsule border instead of using a spinner or reserving empty space inside the button.
+- **Playback speed at hand.** A compact `−  1×  +` widget with its own transparent background and white outline sits immediately left of the audio switch. Click `−` or `+` directly for fine `0.05×` steps in the `0.25–2×` range — no menu opens; the hovered button enlarges under the pointer so the hit is obvious. Hover the current number to open a vertical preset menu upward (`2×` at the top, `1×` at the bottom). The resting speed number is `14px`, optically matched to the 14px sound-wave icon; it grows to `18px` while hovered or open, matching the preset digits. Hovering only reveals presets; a click applies the speed. If the pointer reaches the current number after hovering `−` or `+`, the menu waits `300 ms` of deliberate dwell so passing across the number does not open it; moving away cancels the wait, and clicking the number opens immediately. Coming to the number directly from the video opens the menu without delay. On a touch screen, tap the current number; with a keyboard, focus it and press `Enter`, use `Tab` to reach the buttons, and `Esc` to close.
 - **Remembers your pace.** A speed chosen in the strip is saved locally and applied to new tabs and videos. The displayed number always follows the player, including changes made in YouTube's own speed menu. Speed can be changed even when the preferred translation is unavailable, and it never changes which audio track is playing or your other preferences.
 - **Real tracks only.** The accordion lists exactly what the video offers, with the original track first. Click any row to switch to it directly.
 - **Native names, two marker styles.** Language names stay in their own script. Show colorful country flags or turn on **Gray code badges** to replace them with minimal neutral markers.
@@ -39,7 +39,7 @@ The published `v1.0.1` download contains the audio-track controls only. Playback
 ## How to use
 
 1. Open any regular desktop YouTube video. To switch translations, the video must offer more than one audio track; playback speed works independently.
-2. Hover the player: the speed number, audio button, and arrow appear just left of the autoplay control. The audio button is marked with the current translation language. Click the audio button to enable the translation; click the red button again to restore the original. A locked button means the preferred translation is unavailable for this video; the arrow still opens the track list.
+2. Hover the player: the speed number, audio button, and arrow appear just left of the autoplay control. The audio button is marked with the current translation language. Click the audio button to enable the translation; click the red-outlined button again to restore the original. A dimmed, disabled capsule means the preferred translation is unavailable for this video; the arrow still opens the track list.
 3. Click the arrow to open **Audio tracks**. The original is tagged **Original** and appears first; below it are all other tracks the player returned. Click a row to switch. Click the gear to change autoplay, flag style or interface language. Settings are optional.
 ## Privacy and permissions
 
@@ -62,7 +62,7 @@ Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.
 npm install
 npx playwright-core install chromium
 npm test               # 23 unit checks
-npm run test:e2e       # 697 Chromium checks; screenshots go to tests/artifacts
+npm run test:e2e       # 732 Chromium checks; screenshots go to tests/artifacts
 npm run build          # dist/youtube-audio-switch-v1.1.0.zip
 npm run build:store    # dist/youtube-audio-switch-v1.1.0-store.zip, manifest at the ZIP root
 ```

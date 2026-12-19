@@ -21,34 +21,6 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const MARK_ICON_SPECS = Object.freeze({
-    available: {
-      viewBox: '0 0 12 12',
-      width: '11',
-      height: '11',
-      children: [
-        { tag: 'path', attrs: { d: 'M3.4 2.3a.7.7 0 0 1 1.05-.6l5.2 3.7a.7.7 0 0 1 0 1.2l-5.2 3.7A.7.7 0 0 1 3.4 9.7V2.3Z', fill: 'currentColor' } },
-      ],
-    },
-    active: {
-      viewBox: '0 0 12 12',
-      width: '11',
-      height: '11',
-      children: [
-        { tag: 'path', attrs: { d: 'M2.2 6.3 4.8 8.8 9.8 3.3', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      ],
-    },
-    unavailable: {
-      viewBox: '0 0 12 12',
-      width: '11',
-      height: '11',
-      children: [
-        { tag: 'rect', attrs: { x: '2.4', y: '5.3', width: '7.2', height: '5.2', rx: '1.4', fill: 'currentColor' } },
-        { tag: 'path', attrs: { d: 'M4.1 5.3V4a1.9 1.9 0 0 1 3.8 0v1.3', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4' } },
-      ],
-    },
-  });
-
   const UI_ICON_SPECS = Object.freeze({
     gear: {
       viewBox: '0 0 24 24',
@@ -217,16 +189,6 @@
       state.activeTrackId || '',
       (state.tracks || []).map((track) => [track.id, track.active, track.target, track.isOriginal]),
     ]);
-  }
-
-  function createMarkIcon(kind) {
-    if (kind === 'loading') {
-      const spinner = createEl('span', 'yas-btn__spinner');
-      spinner.setAttribute('aria-hidden', 'true');
-      return spinner;
-    }
-    const spec = MARK_ICON_SPECS[kind];
-    return spec ? createSvgFromSpec(spec) : null;
   }
 
   function getVideoIdFromUrl() {
@@ -656,10 +618,8 @@
     const wave = createEl('span', 'yas-btn__wave');
     for (let index = 0; index < 4; index += 1) wave.appendChild(document.createElement('i'));
     const code = createEl('span', 'yas-btn__code');
-    const mark = createEl('span', 'yas-btn__mark');
     btn.appendChild(wave);
     btn.appendChild(code);
-    btn.appendChild(mark);
 
     btn.addEventListener('click', handleToggleClick);
     ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
@@ -687,9 +647,12 @@
     arrow.addEventListener('keydown', stopEvents);
     arrow.addEventListener('keyup', stopEvents);
 
+    const voice = createEl('span', 'yas-voice');
+    voice.appendChild(btn);
+    voice.appendChild(arrow);
+
     group.appendChild(createSpeedControl());
-    group.appendChild(btn);
-    group.appendChild(arrow);
+    group.appendChild(voice);
     toggleBtn = btn;
     arrowBtn = arrow;
     return group;
@@ -758,16 +721,6 @@
 
     const codeEl = toggleBtn.querySelector('.yas-btn__code');
     if (codeEl && codeEl.textContent !== meta.short) codeEl.textContent = meta.short;
-    const markEl = toggleBtn.querySelector('.yas-btn__mark');
-    if (markEl) {
-      const iconName = visual === 'switching' ? 'loading' : visual;
-      if (markEl.dataset.icon !== iconName) {
-        markEl.dataset.icon = iconName;
-        markEl.replaceChildren();
-        const icon = createMarkIcon(iconName);
-        if (icon) markEl.appendChild(icon);
-      }
-    }
 
     const arrowLabel = panelOpen
       ? t('page.arrow.closeLabel')

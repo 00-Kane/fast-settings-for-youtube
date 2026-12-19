@@ -1,7 +1,12 @@
-/* Кнопка-переключатель живёт первой в .ytp-right-controls-left — левее
-   автовоспроизведения. Стрелка-аккордеон — отдельная соседняя кнопка.
-   Белый цвет = перевод выключен и доступен, красный #ff0033 (как логотип
-   YouTube) = перевод включён. */
+/* Голосовой виджет — прозрачная капсула с рамкой, как у контролов YouTube.
+   Белая рамка = перевод доступен и выключен, красная = перевод включён.
+   Внешняя рамка также служит индикатором загрузки и переключения. */
+
+@property --yas-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 
 .ytp-right-controls .yas-control,
 .yas-panel {
@@ -35,18 +40,36 @@
   box-sizing: border-box;
 }
 
-.ytp-right-controls .yas-btn.ytp-button,
-.ytp-right-controls .yas-arrow.ytp-button {
+.ytp-right-controls .yas-voice {
+  box-sizing: border-box !important;
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  vertical-align: top !important;
+  line-height: 1 !important;
+  transition: border-color 150ms ease, transform 150ms ease !important;
+}
+
+.ytp-right-controls .yas-voice .yas-btn.ytp-button,
+.ytp-right-controls .yas-voice .yas-arrow.ytp-button {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 auto !important;
-  height: 28px !important;
+  height: 100% !important;
   margin: 0 !important;
   border: 0 !important;
-  background: #fff !important;
-  color: var(--yas-ink) !important;
+  background: transparent !important;
+  color: #fff !important;
   font-family: var(--yas-font-cond) !important;
   line-height: 1 !important;
   letter-spacing: normal !important;
@@ -72,7 +95,7 @@
   gap: 5px !important;
   width: auto !important;
   min-width: 0 !important;
-  padding: 0 8px !important;
+  padding: 0 9px 0 8px !important;
   border-radius: 999px 0 0 999px !important;
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -82,7 +105,7 @@
   width: 25px !important;
   min-width: 25px !important;
   padding: 0 !important;
-  border-left: 1px solid rgba(15, 15, 15, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 0 999px 999px 0 !important;
 }
 
@@ -102,9 +125,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 12px;
+  flex: 0 0 14px;
   gap: 2px;
-  width: 12px;
+  width: 14px;
   height: 12px;
 }
 
@@ -128,59 +151,48 @@
   letter-spacing: 0.06em;
 }
 
-.yas-btn__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 11px;
-  width: 11px;
-  height: 11px;
+/* Тонкая вращающаяся дуга вместо старого спиннера внутри кнопки. */
+
+.ytp-right-controls .yas-voice::after {
+  content: "" !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  z-index: 3 !important;
+  inset: -1.5px !important;
+  padding: 1.5px !important;
+  border-radius: 999px !important;
+  background: conic-gradient(
+    from var(--yas-border-angle),
+    rgba(255, 255, 255, 0.16) 0deg 215deg,
+    #fff 290deg 360deg
+  ) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  mask-composite: exclude !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-.ytp-right-controls .yas-control .yas-btn__mark > svg {
-  display: block !important;
-  width: 11px !important;
-  height: 11px !important;
-  flex: 0 0 11px !important;
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-voice::after,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-voice::after {
+  opacity: 1 !important;
+  animation: yas-border-spin 850ms linear infinite !important;
 }
 
-.yas-btn__mark > .yas-btn__spinner {
-  display: block;
-}
-
-.yas-btn__spinner {
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: yas-spin 800ms linear infinite;
-}
-
-/* Переключатель выключен, но перевод доступен: белая кнопка. */
-.ytp-right-controls .yas-control[data-yas-state="available"] .yas-btn:hover:not(:disabled),
-.ytp-right-controls .yas-control[data-yas-state="available"] .yas-arrow:hover {
-  background: #f0f0f0 !important;
+/* Перевод доступен и выключен: белая рамка, прозрачный фон. */
+.ytp-right-controls .yas-control[data-yas-state="available"] .yas-voice:hover,
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice:hover {
   transform: translateY(-1px);
 }
 
-/* Переключатель включён: тот же красный, что у логотипа YouTube. */
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn.ytp-button,
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow.ytp-button {
-  background: var(--yas-red) !important;
-  color: #fff !important;
-  box-shadow: 0 2px 12px rgba(255, 0, 51, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+/* Перевод включён: прозрачная кнопка с красной рамкой. */
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice {
+  border-color: var(--yas-red) !important;
 }
 
 .ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow.ytp-button {
-  border-left-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn:hover:not(:disabled),
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 16px rgba(255, 0, 51, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  border-left-color: rgba(255, 255, 255, 0.32) !important;
 }
 
 .ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i {
@@ -191,44 +203,51 @@
 .ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(3) { animation-delay: -520ms; }
 .ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(4) { animation-delay: -740ms; }
 
-/* Список дорожек ещё читается или идёт переключение. */
+/* Список дорожек ещё читается или идёт переключение: рамка вращается. */
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-voice,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-voice {
+  border-color: transparent !important;
+}
+
 .ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn.ytp-button,
 .ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn.ytp-button {
-  background: rgba(18, 19, 16, 0.62) !important;
   color: rgba(255, 255, 255, 0.68) !important;
 }
 
 .ytp-right-controls .yas-control[data-yas-state="loading"] .yas-arrow.ytp-button,
 .ytp-right-controls .yas-control[data-yas-state="switching"] .yas-arrow.ytp-button {
   border-left-color: rgba(255, 255, 255, 0.18) !important;
-  background: rgba(18, 19, 16, 0.62) !important;
   color: rgba(255, 255, 255, 0.8) !important;
 }
 
 /* Перевода на выбранный язык нет: переключатель заблокирован, но стрелка
    остаётся активной — язык можно выбрать и посмотреть настройки. */
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-voice {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
 .ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn.ytp-button {
-  background: rgba(18, 19, 16, 0.54) !important;
   color: rgba(255, 255, 255, 0.44) !important;
   cursor: default !important;
 }
 
 .ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-arrow.ytp-button {
-  border-left-color: rgba(255, 255, 255, 0.16) !important;
-  background: rgba(18, 19, 16, 0.54) !important;
-  color: rgba(255, 255, 255, 0.84) !important;
+  border-left-color: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
 }
 
-.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-arrow:hover,
-.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-arrow:hover {
-  background: rgba(18, 19, 16, 0.8) !important;
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-voice:has(.yas-arrow:hover) {
+  border-color: rgba(255, 255, 255, 0.66) !important;
 }
 
-.ytp-right-controls .yas-btn.ytp-button:focus-visible,
-.ytp-right-controls .yas-arrow.ytp-button:focus-visible {
-  position: relative;
-  z-index: 2;
+.ytp-right-controls .yas-voice:has(.yas-btn:focus-visible),
+.ytp-right-controls .yas-voice:has(.yas-arrow:focus-visible) {
+  z-index: 2 !important;
   box-shadow: 0 0 0 2px rgba(15, 15, 15, 0.92), 0 0 0 4px #fff !important;
+}
+
+@keyframes yas-border-spin {
+  to { --yas-border-angle: 360deg; }
 }
 
 /* ── Скорость: компактная группа − / число / + и вертикальное меню ───── */
@@ -264,10 +283,10 @@
   height: 28px !important;
   margin: 0 !important;
   padding: 0 !important;
+  border: 1.5px solid #fff !important;
   border-radius: 999px !important;
-  background: rgba(18, 19, 16, 0.62) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
-  transition: background-color 150ms ease, box-shadow 150ms ease !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .ytp-right-controls .yas-speed__toggle,
@@ -277,7 +296,7 @@
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 auto !important;
-  height: 28px !important;
+  height: 100% !important;
   margin: 0 !important;
   border: 0 !important;
   outline: none !important;
@@ -360,7 +379,7 @@
   display: inline-block !important;
   color: rgba(255, 255, 255, 0.9) !important;
   font-family: var(--yas-font-numeric) !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   line-height: 1 !important;
   font-weight: 400 !important;
   letter-spacing: normal !important;
@@ -369,7 +388,7 @@
 
 .ytp-right-controls .yas-speed__toggle:hover .yas-speed__value,
 .ytp-right-controls .yas-speed[data-open="true"] .yas-speed__value {
-  font-size: 16px !important;
+  font-size: 18px !important;
   letter-spacing: normal !important;
 }
 
@@ -448,7 +467,7 @@
   background: transparent !important;
   color: rgba(255, 255, 255, 0.9) !important;
   font-family: var(--yas-font-numeric) !important;
-  font-size: 17px !important;
+  font-size: 18px !important;
   font-weight: 400 !important;
   font-variant-numeric: tabular-nums !important;
   line-height: 1 !important;
@@ -1029,10 +1048,6 @@
   transform: translateY(0);
 }
 
-@keyframes yas-spin {
-  to { transform: rotate(360deg); }
-}
-
 @keyframes yas-level {
   0%, 100% { transform: scaleY(0.72); }
   50% { transform: scaleY(1.12); }
@@ -1046,8 +1061,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ytp-right-controls .yas-btn.ytp-button,
   .ytp-right-controls .yas-arrow.ytp-button,
+  .ytp-right-controls .yas-voice,
   .yas-btn__wave i,
-  .yas-btn__spinner,
+  .ytp-right-controls .yas-voice::after,
   .yas-panel,
   .yas-lang,
   .yas-panel__gear,
@@ -1066,10 +1082,8 @@
     transition: none !important;
   }
 
-  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-btn:hover,
-  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-arrow:hover,
-  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn:hover,
-  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow:hover,
+  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-voice:hover,
+  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice:hover,
   .ytp-right-controls .yas-speed__step:hover:not(:disabled) {
     transform: none;
   }

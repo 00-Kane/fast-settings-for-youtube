@@ -86,8 +86,15 @@ async function buttonInfo(page) {
     const control = document.querySelector('#movie_player .yas-control');
     const btn = control ? control.querySelector('.yas-btn') : null;
     const arrow = control ? control.querySelector('.yas-arrow') : null;
+    const voice = control ? control.querySelector('.yas-voice') : null;
     if (!control || !btn) return null;
     const style = getComputedStyle(btn);
+    const arrowStyle = arrow ? getComputedStyle(arrow) : null;
+    const voiceStyle = voice ? getComputedStyle(voice) : null;
+    const ringStyle = voice ? getComputedStyle(voice, '::after') : null;
+    const wave = btn.querySelector('.yas-btn__wave');
+    const waveRect = wave ? wave.getBoundingClientRect() : null;
+    const voiceRect = voice ? voice.getBoundingClientRect() : null;
     return {
       state: btn.dataset.yasState || '',
       controlState: control.dataset.yasState || '',
@@ -97,12 +104,27 @@ async function buttonInfo(page) {
       code: btn.querySelector('.yas-btn__code')?.textContent || '',
       bg: style.backgroundColor,
       color: style.color,
+      borderColor: voiceStyle ? voiceStyle.borderTopColor : '',
+      borderWidth: voiceStyle ? parseFloat(voiceStyle.borderTopWidth) : 0,
+      voiceBg: voiceStyle ? voiceStyle.backgroundColor : '',
       arrowExists: Boolean(arrow),
       arrowExpanded: arrow ? arrow.getAttribute('aria-expanded') : null,
       arrowDisabled: arrow ? arrow.disabled : null,
       arrowLabel: arrow ? arrow.getAttribute('aria-label') || '' : '',
       arrowTitle: arrow ? arrow.title || '' : '',
-      arrowBg: arrow ? getComputedStyle(arrow).backgroundColor : '',
+      arrowBg: arrowStyle ? arrowStyle.backgroundColor : '',
+      arrowColor: arrowStyle ? arrowStyle.color : '',
+      arrowBorderLeft: arrowStyle ? arrowStyle.borderLeftColor : '',
+      ringOpacity: ringStyle ? ringStyle.opacity : '',
+      ringAnimation: ringStyle ? ringStyle.animationName : '',
+      ringImage: ringStyle ? ringStyle.backgroundImage : '',
+      markExists: Boolean(btn.querySelector('.yas-btn__mark, .yas-btn__spinner')),
+      buttonChildCount: btn.children.length,
+      voiceHeight: voiceRect ? voiceRect.height : 0,
+      btnHeight: btn.getBoundingClientRect().height,
+      arrowHeight: arrow ? arrow.getBoundingClientRect().height : 0,
+      waveWidth: waveRect ? waveRect.width : 0,
+      waveHeight: waveRect ? waveRect.height : 0,
       armLabel: control.getAttribute('aria-label') || '',
       connected: control.isConnected,
     };
@@ -121,11 +143,20 @@ async function waitForButtonColors(page, expected, timeout = 3500) {
   await page.waitForFunction((wanted) => {
     const btn = document.querySelector('#movie_player .yas-control .yas-btn');
     const arrow = document.querySelector('#movie_player .yas-control .yas-arrow');
-    if (!btn || !arrow) return false;
+    const voice = document.querySelector('#movie_player .yas-control .yas-voice');
+    if (!btn || !arrow || !voice) return false;
     const btnStyle = getComputedStyle(btn);
     const arrowStyle = getComputedStyle(arrow);
-    if (btnStyle.backgroundColor !== wanted.bg || btnStyle.color !== wanted.color) return false;
-    if (wanted.arrowBg && arrowStyle.backgroundColor !== wanted.arrowBg) return false;
+    const voiceStyle = getComputedStyle(voice);
+    const ringStyle = getComputedStyle(voice, '::after');
+    if (wanted.bg !== undefined && btnStyle.backgroundColor !== wanted.bg) return false;
+    if (wanted.color !== undefined && btnStyle.color !== wanted.color) return false;
+    if (wanted.arrowBg !== undefined && arrowStyle.backgroundColor !== wanted.arrowBg) return false;
+    if (wanted.arrowColor !== undefined && arrowStyle.color !== wanted.arrowColor) return false;
+    if (wanted.borderColor !== undefined && voiceStyle.borderTopColor !== wanted.borderColor) return false;
+    if (wanted.voiceBg !== undefined && voiceStyle.backgroundColor !== wanted.voiceBg) return false;
+    if (wanted.ringOpacity !== undefined && ringStyle.opacity !== wanted.ringOpacity) return false;
+    if (wanted.ringAnimation !== undefined && ringStyle.animationName !== wanted.ringAnimation) return false;
     return true;
   }, expected, { timeout });
   return buttonInfo(page);
@@ -195,6 +226,7 @@ async function speedInfo(page) {
     const railRect = rectOf(rail);
     const voiceRect = rectOf(voice);
     const style = getComputedStyle(rail);
+    const compactStyle = getComputedStyle(compact);
     const controlsId = toggle.getAttribute('aria-controls') || '';
     const presetButtons = presetEls
       .slice()
@@ -224,6 +256,10 @@ async function speedInfo(page) {
       toggleValueFontWeight: Number(getComputedStyle(value).fontWeight),
       toggleValueFontFamily: getComputedStyle(value).fontFamily,
       toggleBackground: getComputedStyle(toggle).backgroundColor,
+      compactBackground: compactStyle.backgroundColor,
+      compactBorderColor: compactStyle.borderTopColor,
+      compactBorderWidth: parseFloat(compactStyle.borderTopWidth),
+      compactShadow: compactStyle.boxShadow,
       presetFontSize: Math.round(parseFloat(getComputedStyle(presetEls[0]).fontSize) * 100) / 100,
       toggleColor: getComputedStyle(toggle).color,
       railPresetOrder: presetEls.map((button) => button.textContent || ''),
@@ -627,19 +663,32 @@ async function main() {
     attachErrors(page, pageErrors, 'main');
     await page.setViewportSize({ width: 1280, height: 880 });
 
-    console.log('\n1. Placement, white off button, and per-video accordion with native names and flags');
+    console.log('\n1. Placement, white-outlined off button, and per-video accordion with native names and flags');
     await openScenario(page, worker, 'initial', { lang: 'ru', auto: false });
     await waitForButtonState(page, 'available');
-    let info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)', arrowBg: 'rgb(255, 255, 255)' });
+    let info = await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)',
+      arrowBg: 'rgba(0, 0, 0, 0)', arrowColor: 'rgb(255, 255, 255)',
+      borderColor: 'rgb(255, 255, 255)', voiceBg: 'rgba(0, 0, 0, 0)', ringOpacity: '0',
+    });
     ok(info.connected, 'the control group is mounted in the player');
     eq(info.controlState, 'available', 'the group is in the available visual state');
     eq(info.code, 'RU', 'the button shows the preferred translation code RU');
     eq(info.disabled, false, 'the preferred translation exists, so the toggle is enabled');
     eq(info.label, 'Turn on translation — Russian', 'the tooltip is English and names the target language');
     eq(info.title, info.label, 'title and aria-label match');
-    eq(info.bg, 'rgb(255, 255, 255)', 'the off/available button is white');
-    eq(info.color, 'rgb(15, 15, 15)', 'the white button uses dark icons and text');
-    eq(info.arrowBg, 'rgb(255, 255, 255)', 'the arrow section is white too');
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'the off/available button has a transparent background');
+    eq(info.color, 'rgb(255, 255, 255)', 'the outlined button uses white icons and text');
+    eq(info.borderColor, 'rgb(255, 255, 255)', 'the off/available capsule has a white outline');
+    eq(info.borderWidth, 1, 'the voice capsule keeps a crisp thin outline at this display scale');
+    eq(info.voiceBg, 'rgba(0, 0, 0, 0)', 'the voice capsule has no fill behind the outline');
+    eq(info.arrowBg, 'rgba(0, 0, 0, 0)', 'the arrow section is transparent too');
+    eq(info.arrowColor, 'rgb(255, 255, 255)', 'the arrow glyph is white');
+    eq(info.ringOpacity, '0', 'the loading ring is hidden while the control is idle');
+    eq(info.markExists, false, 'the old spinner/status slot is absent from the translation button');
+    eq(info.buttonChildCount, 2, 'the button contains only the sound-wave icon and the language code');
+    eq(info.waveWidth, 14, 'the sound-wave icon occupies the same 14 px optical width as the speed number');
+    ok(Math.abs(info.voiceHeight - 28) < 0.01, `the outlined voice capsule is 28 px high like the speed capsule (${info.voiceHeight})`);
     ok(info.arrowExists, 'the accordion arrow is a separate button next to the toggle');
     eq(info.arrowDisabled, false, 'the arrow is enabled');
     eq(info.arrowExpanded, 'false', 'the accordion starts closed');
@@ -722,15 +771,22 @@ async function main() {
     console.log('\n2. Clicking the active button again turns translation off and restores original audio');
     await page.locator('#movie_player .yas-btn').click();
     await waitForButtonState(page, 'active');
-    await waitForButtonColors(page, { bg: 'rgb(255, 0, 51)', color: 'rgb(255, 255, 255)', arrowBg: 'rgb(255, 0, 51)' });
+    await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)',
+      arrowBg: 'rgba(0, 0, 0, 0)', arrowColor: 'rgb(255, 255, 255)',
+      borderColor: 'rgb(255, 0, 51)', voiceBg: 'rgba(0, 0, 0, 0)',
+    });
     info = await buttonInfo(page);
     eq(info.disabled, false, 'the active toggle stays clickable');
     eq(info.label, 'Turn off translation and return to original audio', 'the active tooltip is English and explains turning off');
     eq(await getActiveId(page), 'ru.3', 'a click switched the player to the Russian track');
     sameJson(await getSetCalls(page), ['ru.3'], 'setAudioTrack was called once with the Russian track');
-    eq(info.bg, 'rgb(255, 0, 51)', 'the active button is YouTube logo red #FF0033');
-    eq(info.color, 'rgb(255, 255, 255)', 'the active button text and icons are white');
-    eq(info.arrowBg, 'rgb(255, 0, 51)', 'the active arrow section is red as well');
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'the active button keeps a transparent background');
+    eq(info.color, 'rgb(255, 255, 255)', 'the active button text and icons remain white');
+    eq(info.borderColor, 'rgb(255, 0, 51)', 'the active capsule outline becomes YouTube logo red #FF0033');
+    eq(info.voiceBg, 'rgba(0, 0, 0, 0)', 'the active red outline still has no filled background');
+    eq(info.arrowBg, 'rgba(0, 0, 0, 0)', 'the active arrow section stays transparent');
+    eq(info.arrowColor, 'rgb(255, 255, 255)', 'the active arrow glyph stays white');
     await waitForToast(page, 'Translation on: Russian');
     ok(true, 'an English confirmation Translation on: Russian is shown');
     let storage = await waitForStorage(worker, { preferredLanguage: 'ru', autoEnable: true });
@@ -748,12 +804,16 @@ async function main() {
     eq(storage.autoEnable, false, 'turning translation off remembers the off state for future videos');
     eq(storage.preferredLanguage, 'ru', 'the preferred translation stays Russian for a later toggle-on');
     await page.mouse.move(510, 70);
-    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)', arrowBg: 'rgb(255, 255, 255)' });
+    info = await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)',
+      arrowBg: 'rgba(0, 0, 0, 0)', borderColor: 'rgb(255, 255, 255)',
+    });
     eq(info.state, 'available', 'after turning off the button is available again');
     eq(info.code, 'RU', 'the white button still points at the preferred Russian translation');
     eq(info.label, 'Turn on translation — Russian', 'the tooltip invites turning translation on again');
-    eq(info.bg, 'rgb(255, 255, 255)', 'after turning off the button is white again');
-    eq(info.color, 'rgb(15, 15, 15)', 'the white button has dark text again');
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'after turning off the button is transparent again');
+    eq(info.color, 'rgb(255, 255, 255)', 'after turning off the icons and text are white');
+    eq(info.borderColor, 'rgb(255, 255, 255)', 'after turning off the outline is white again');
     eq((await getCounters(page)).player, 0, 'main button clicks never bubbled to the player');
     await openAccordion(page);
     panel = await panelInfo(page);
@@ -838,8 +898,10 @@ async function main() {
     eq(storage.preferredLanguage, 'de', 'picking original keeps German as the translation to turn on later');
     eq(storage.autoEnable, false, 'picking original turns autoplay off');
     await page.mouse.move(500, 70);
-    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
-    eq(info.state, 'available', 'after choosing original the big button is white and available for German');
+    info = await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)', borderColor: 'rgb(255, 255, 255)',
+    });
+    eq(info.state, 'available', 'after choosing original the outlined button is available for German');
     eq(info.code, 'DE', 'the white button still shows preferred code DE');
     await openAccordion(page);
     panel = await panelInfo(page);
@@ -901,10 +963,12 @@ async function main() {
     sameJson(await getSetCalls(page), ['zh-Hant.3', 'es-419.4'], 'setAudioTrack received the original track id after the translation');
     await waitForStorage(worker, { preferredLanguage: 'zh-hant', autoEnable: false });
     await page.mouse.move(500, 70);
-    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
+    info = await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)', borderColor: 'rgb(255, 255, 255)',
+    });
     eq(info.code, 'ZH', 'preferred language stays Traditional Chinese after turning off via the original row');
     eq(info.state, 'available', 'white button remains available for the preferred translation');
-    eq(info.bg, 'rgb(255, 255, 255)', 'the white button is restored after this off path');
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'the transparent outlined button is restored after this off path');
 
     console.log('\n6. Gear settings: English UI, autoplay for new tabs and videos, current video untouched');
     await openScenario(page, worker, 'gear-on', { lang: 'ru', auto: true });
@@ -946,8 +1010,10 @@ async function main() {
     eq(await getActiveId(page), 'en-US.4', 'with autoplay off the next video starts with original audio');
     sameJson(await getSetCalls(page), [], 'no auto switch call is made on the next video when autoplay is off');
     await page.mouse.move(500, 70);
-    info = await waitForButtonColors(page, { bg: 'rgb(255, 255, 255)', color: 'rgb(15, 15, 15)' });
-    eq(info.bg, 'rgb(255, 255, 255)', 'the button on the next video is white');
+    info = await waitForButtonColors(page, {
+      bg: 'rgba(0, 0, 0, 0)', color: 'rgb(255, 255, 255)', borderColor: 'rgb(255, 255, 255)',
+    });
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'the button on the next video is transparent with a white outline');
 
     await openAccordion(page);
     await page.locator('#movie_player .yas-panel__gear').click();
@@ -1335,9 +1401,22 @@ async function main() {
     await waitForButtonState(page, 'available');
     await page.evaluate(() => window.__mock.setAvailableMode('loading'));
     info = await waitForButtonState(page, 'loading');
+    info = await waitForButtonColors(page, { borderColor: 'rgba(0, 0, 0, 0)', ringOpacity: '1', ringAnimation: 'yas-border-spin' });
     eq(info.disabled, true, 'while the player returns no tracks the toggle is disabled');
     eq(info.label, 'Checking available translations…', 'the loading tooltip is English');
     eq(info.arrowDisabled, false, 'the arrow remains available during loading');
+    eq(info.bg, 'rgba(0, 0, 0, 0)', 'the loading button stays transparent instead of using a filled pill');
+    eq(info.borderColor, 'rgba(0, 0, 0, 0)', 'the static outline yields to the animated loading ring');
+    eq(info.ringOpacity, '1', 'the loading ring around the voice capsule is visible');
+    eq(info.ringAnimation, 'yas-border-spin', 'the voice capsule border uses the circular loading animation');
+    includes(info.ringImage, 'conic-gradient', 'the animated border is drawn as a gradient arc around the capsule');
+    eq(info.markExists, false, 'no spinner or reserved icon slot exists inside the loading button');
+    eq(info.buttonChildCount, 2, 'loading still leaves only the wave and language code inside the button');
+    const ringAngleOne = await page.evaluate(() => getComputedStyle(document.querySelector('#movie_player .yas-voice'), '::after').getPropertyValue('--yas-border-angle').trim());
+    await delay(120);
+    const ringAngleTwo = await page.evaluate(() => getComputedStyle(document.querySelector('#movie_player .yas-voice'), '::after').getPropertyValue('--yas-border-angle').trim());
+    ok(ringAngleOne && ringAngleTwo && ringAngleOne !== ringAngleTwo, `the loading arc advances around the border (${ringAngleOne} → ${ringAngleTwo})`);
+    await page.screenshot({ path: path.join(artifactsDir, 'player-loading.png'), fullPage: true });
     await openAccordion(page);
     panel = await panelInfo(page);
     eq(panel.rows.length, 0, 'the loading accordion lists no invented languages');
@@ -1354,8 +1433,14 @@ async function main() {
     await page.evaluate(() => window.__mock.setSilentSwitch(true));
     await page.locator('#movie_player .yas-btn').click();
     info = await waitForButtonState(page, 'switching');
+    info = await waitForButtonColors(page, { borderColor: 'rgba(0, 0, 0, 0)', ringOpacity: '1', ringAnimation: 'yas-border-spin' });
     eq(info.disabled, true, 'while switching the toggle is disabled');
     eq(info.label, 'Switching audio track…', 'the switching tooltip is English');
+    eq(info.ringOpacity, '1', 'the animated border replaces the inner spinner while switching tracks');
+    eq(info.ringAnimation, 'yas-border-spin', 'switching uses the same circular border loading animation');
+    eq(info.markExists, false, 'switching adds no spinner slot inside the compact button');
+    eq(info.borderColor, 'rgba(0, 0, 0, 0)', 'the static outline is hidden beneath the switching ring');
+    await page.screenshot({ path: path.join(artifactsDir, 'player-switching.png'), fullPage: true });
     await waitForButtonState(page, 'available', 6500);
     await waitForToast(page, "Couldn't switch the audio track. Please try again.");
     ok(true, 'after the confirmation timeout an English error is shown and the button unlocks');
@@ -1575,15 +1660,19 @@ async function main() {
     eq(initialSpeed.railPointerEvents, 'none', 'a closed rail cannot receive input');
     eq(initialSpeed.railLayoutWidth, 96, 'the vertical preset rail is laid out as a narrow column');
     eq(initialSpeed.railLayoutHeight, 240, 'the closed vertical rail keeps room for five large preset rows');
-    eq(Math.round(initialSpeed.compactRect.width), 132, 'the compact − / number / + group is the only visible speed control when collapsed');
+    eq(Math.round(initialSpeed.compactRect.width), 134, 'the outlined compact − / number / + group is the only visible speed control when collapsed');
     eq(Math.round(initialSpeed.compactRect.height), 28, 'the compact speed group fits the player control-bar height');
+    eq(initialSpeed.compactBackground, 'rgba(0, 0, 0, 0)', 'the speed capsule has a transparent background');
+    eq(initialSpeed.compactBorderColor, 'rgb(255, 255, 255)', 'the speed capsule is surrounded by a white outline');
+    eq(initialSpeed.compactBorderWidth, 1, 'the speed outline uses the same rendered stroke thickness as the voice capsule');
+    eq(initialSpeed.compactShadow, 'none', 'the speed capsule has no filled halo or shadow');
     sameJson(initialSpeed.compactOrder, ['minus', 'toggle', 'plus'], 'the compact widget consists of minus, current-value trigger, and plus in that order');
-    eq(initialSpeed.toggleValueFontSize, 12, 'the current number stays compact while the control is at rest');
+    eq(initialSpeed.toggleValueFontSize, 14, 'the current number is optically matched to the 14 px wave icon at rest');
     eq(initialSpeed.toggleValueFontWeight, 400, 'the current speed uses the regular timer weight, not bold');
     includes(initialSpeed.toggleValueFontFamily, 'Roboto', 'the current number uses the same Roboto-first font family as the timer');
     eq(initialSpeed.toggleValueColor, 'rgba(255, 255, 255, 0.9)', 'the resting current number uses the timer-like light neutral color');
     eq(initialSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'the resting current number has no halo or separate background');
-    eq(initialSpeed.presetFontSize, 17, 'vertical preset numbers are larger and easier to read');
+    eq(initialSpeed.presetFontSize, 18, 'vertical preset numbers are larger and easier to read');
     ok(initialSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontWeight === 400), 'all preset numbers use regular weight, including the active state');
     ok(initialSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontFamily.includes('Roboto')), 'preset numbers share the timer font family');
     ok(initialSpeed.buttons.every((button) => button.scale === 1), 'minus and plus start at their normal size');
@@ -1618,7 +1707,14 @@ async function main() {
     eq(initialSpeed.buttons.find((button) => button.action === 'preset' && button.value === '1.25').label, 'Set playback speed to 1.25×', 'each preset segment has its own accessible label');
     ok(initialSpeed.buttons.every((button) => !button.disabled), 'minus and plus are both enabled at 1×');
     eq(await getActiveId(page), 'en-US.4', 'speed UI is present independently of lacking a preferred translation');
-    eq((await buttonInfo(page)).state, 'unavailable', 'the voice switch is still locked because Ukrainian is unavailable');
+    const unavailableVoice = await buttonInfo(page);
+    eq(unavailableVoice.state, 'unavailable', 'the voice switch is still locked because Ukrainian is unavailable');
+    eq(unavailableVoice.borderColor, 'rgba(255, 255, 255, 0.32)', 'the unavailable toggle keeps a dimmed neutral outline');
+    eq(unavailableVoice.bg, 'rgba(0, 0, 0, 0)', 'the unavailable toggle also stays transparent');
+    eq(unavailableVoice.ringOpacity, '0', 'no loading ring is shown for an unavailable translation');
+    eq(unavailableVoice.borderWidth, initialSpeed.compactBorderWidth, 'both outlined capsules use the same rendered border thickness');
+    eq(unavailableVoice.waveWidth, 14, 'the sound-wave icon is 14 px wide here too');
+    eq(initialSpeed.toggleValueFontSize, unavailableVoice.waveWidth, 'the resting speed number and sound-wave icon share the same 14 px optical size');
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'showing the speed control does not change playback');
     eq((await getStorage(worker)).playbackRate, undefined, 'no speed preference is written before the user chooses one');
     const speedCounters = await getCounters(page);
@@ -1631,7 +1727,7 @@ async function main() {
     ok(hoveredStep.buttons.find((button) => button.action === 'minus').scale === 1, 'the neighbouring minus stays at normal size while plus is hovered');
     eq(hoveredStep.open, false, 'hovering plus does not expand an accordion');
     eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while plus is hovered');
-    eq(hoveredStep.toggleValueFontSize, 12, 'the resting number stays compact while only plus is hovered');
+    eq(hoveredStep.toggleValueFontSize, 14, 'the resting number keeps its optically matched 14 px size while only plus is hovered');
     sameJson(await page.evaluate(() => window.__mock.playbackRateCalls), [], 'hovering plus never changes the actual speed');
 
     await page.locator('#movie_player .yas-speed__step--minus').hover();
@@ -1642,7 +1738,7 @@ async function main() {
     ok(hoveredStep.buttons.find((button) => button.action === 'plus').scale <= 1.01, 'plus shrinks back after the pointer leaves it');
     eq(hoveredStep.open, false, 'hovering minus does not expand an accordion');
     eq(hoveredStep.railVisibility, 'hidden', 'the preset rail stays hidden while minus is hovered');
-    eq(hoveredStep.toggleValueFontSize, 12, 'the resting number stays compact while only minus is hovered');
+    eq(hoveredStep.toggleValueFontSize, 14, 'the resting number keeps its optically matched 14 px size while only minus is hovered');
     await page.mouse.move(520, 70);
     await delay(160);
 
@@ -1708,12 +1804,12 @@ async function main() {
     ok(openedSpeed.clearsVoice, 'the vertical rail does not overlap the voice switch');
     sameJson(openedSpeed.toggleRect, initialSpeed.toggleRect, 'the compact speed number stays under the pointer');
     sameJson(openedSpeed.voiceRect, initialSpeed.voiceRect, 'hover expansion does not shift the voice switch or other controls');
-    eq(openedSpeed.toggleValueFontSize, 16, 'the current number grows when its accordion is hovered and open');
+    eq(openedSpeed.toggleValueFontSize, 18, 'the current number grows to 18 px when its accordion is hovered and open');
     eq(openedSpeed.toggleValueFontWeight, 400, 'the enlarged current number stays regular weight');
     includes(openedSpeed.toggleValueFontFamily, 'Roboto', 'the enlarged current number keeps the timer font family');
     eq(openedSpeed.toggleValueColor, initialSpeed.toggleValueColor, 'opening the menu does not tint the current number pink');
     eq(openedSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'hovering the current number adds no halo behind it');
-    eq(openedSpeed.presetFontSize, 17, 'all preset numbers are rendered at the larger menu size');
+    eq(openedSpeed.presetFontSize, 18, 'all preset numbers are rendered at the larger menu size');
     ok(openedSpeed.buttons.filter((button) => button.action === 'preset').every((button) => button.fontWeight === 400), 'opened preset labels are not bold');
     eq(openedSpeed.text, '1×', 'opening the rail does not change the displayed speed');
     eq(openedSpeed.modified, false, 'opening the rail does not mark speed as changed');
@@ -1732,12 +1828,12 @@ async function main() {
     eq(chosenSpeed.modified, true, 'non-default speed is marked as changed');
     eq(chosenSpeed.open, true, 'the rail remains open while the pointer stays on it after choosing');
     eq(chosenSpeed.expanded, true, 'the expanded aria state remains true after choosing');
-    eq(chosenSpeed.toggleValueFontSize, 16, 'the current number remains enlarged while the preset rail is open');
+    eq(chosenSpeed.toggleValueFontSize, 18, 'the current number remains enlarged while the preset rail is open');
     eq(chosenSpeed.toggleValueFontWeight, 400, 'a modified speed keeps the regular timer-like weight');
     includes(chosenSpeed.toggleValueColor, '255, 255, 255', 'a modified speed stays neutral instead of turning pink');
     eq(chosenSpeed.toggleValueColor, initialSpeed.toggleValueColor, 'choosing 1.5× does not recolor the current number');
     eq(chosenSpeed.toggleBackground, 'rgba(0, 0, 0, 0)', 'the open current number has no halo or filled highlight behind it');
-    eq(chosenSpeed.presetFontSize, 17, 'the selected preset keeps the larger menu type');
+    eq(chosenSpeed.presetFontSize, 18, 'the selected preset keeps the larger menu type');
     sameJson(chosenSpeed.buttons.filter((button) => button.pressed).map((button) => button.value), ['1.5'], 'exactly the 1.5× preset is shown as active');
     eq(chosenSpeed.buttons.find((button) => button.action === 'preset' && button.pressed).fontWeight, 400, 'the selected preset is highlighted without bold text');
     eq(chosenSpeed.toggleLabel, 'Playback speed 1.5×. Choose a speed.', 'the toggle label reflects the new actual speed');
@@ -1767,7 +1863,7 @@ async function main() {
     eq(fineSpeed.buttons.find((button) => button.action === 'plus').label, 'Increase playback speed to 1.6×', 'plus from 1.55× targets 1.6×');
     ok(fineSpeed.buttons.find((button) => button.action === 'plus').scale > 1.3, 'plus is enlarged while the pointer stays on it');
     eq(fineSpeed.buttons.find((button) => button.action === 'plus').backgroundColor, 'rgba(0, 0, 0, 0)', 'the enlarged inline plus has no halo or background');
-    eq(fineSpeed.toggleValueFontSize, 12, 'the number returns to its resting size once the accordion closes');
+    eq(fineSpeed.toggleValueFontSize, 14, 'the number returns to its optically matched resting size once the accordion closes');
     eq(fineSpeed.toggleValueFontWeight, 400, 'the fine-step number keeps the regular weight');
     eq(fineSpeed.toggleValueColor, 'rgba(255, 255, 255, 0.9)', 'a modified speed between presets stays neutral, not pink');
     eq(fineSpeed.railVisibility, 'hidden', 'the preset rail stays closed while fine steps are used');
