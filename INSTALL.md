@@ -1,8 +1,8 @@
-# Install Sound & Speed Control
+# Install Fast Settings for YouTube
 
 **English** · [Русский](INSTALL.ru.md) · [README](README.md)
 
-Sound & Speed Control is installed as an unpacked Chromium extension. You need a permanent folder containing `manifest.json` — either the extracted release or this repository root.
+Fast Settings for YouTube is installed as an unpacked Chromium extension. You need a permanent folder containing `manifest.json` — either the extracted release or this repository root.
 
 ## Open the extensions page
 
@@ -15,7 +15,7 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 
 ## Before you install
 
-1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/sound-speed-control-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) from the [latest release](https://github.com/00-Kane/sound-speed-control-for-youtube/releases/latest).
+1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/fast-settings-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) from the [latest release](https://github.com/00-Kane/fast-settings-for-youtube/releases/latest).
 2. Extract the archive to a permanent folder. Do not load the extension directly from the ZIP.
 3. Make sure the folder `youtube-audio-switch` contains `manifest.json` directly inside it. That is the folder to select.
 4. If you cloned this repository, no extraction or build is needed: select the repository root, which already contains `manifest.json`.
@@ -26,7 +26,7 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 2. Turn on **Developer mode** / **Режим разработчика**.
 3. Click **Load unpacked extension** / **Загрузить распакованное расширение** (the button may read **Загрузить расширение**).
 4. Select the `youtube-audio-switch` folder containing `manifest.json`.
-5. Pin **Sound & Speed Control** from the browser's extensions/puzzle menu.
+5. Pin **Fast Settings for YouTube** from the browser's extensions/puzzle menu.
 6. Refresh open YouTube tabs with `F5` or reload them.
 
 ## Chrome
@@ -35,14 +35,14 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 2. Turn on **Developer mode**.
 3. Click **Load unpacked**.
 4. Select the `youtube-audio-switch` folder containing `manifest.json`.
-5. Pin **Sound & Speed Control** from the extensions (puzzle) menu.
+5. Pin **Fast Settings for YouTube** from the extensions (puzzle) menu.
 6. Refresh open YouTube tabs with `F5` or reload them.
 
 ## Updating an installed copy
 
-- If the extension is loaded from a cloned repository: update the repository, open the extensions page and click the reload icon on the **Sound & Speed Control** card, then refresh open YouTube tabs.
+- If the extension is loaded from a cloned repository: update the repository, open the extensions page and click the reload icon on the **Fast Settings for YouTube** card, then refresh open YouTube tabs.
 - If it is loaded from an extracted archive: extract the new version into the folder that was loaded (replace the old files), reload the extension card, then refresh open YouTube tabs.
-- Keep only one copy of Sound & Speed Control enabled. Two unpacked copies can both inject their button into the same YouTube player.
+- Keep only one copy of Fast Settings for YouTube enabled. Two unpacked copies can both inject their button into the same YouTube player.
 - The version on the extension card should match the release you downloaded.
 
 ## If it does not work

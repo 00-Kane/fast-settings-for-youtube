@@ -2,7 +2,7 @@ Switch audio tracks and adjust playback speed right from YouTube's player contro
 
 YouTube already lets you choose an audio track and change playback speed. The catch is where those controls live: behind the settings gear, away from the buttons you use while watching.
 
-Sound & Speed Control puts both functions in the player's bottom control bar, right beside the controls you already use. Switch audio language with one click, or adjust playback speed with − and + without opening a menu. The same features you had before — just where your hands already are.
+Fast Settings for YouTube puts both functions in the player's bottom control bar, right beside the controls you already use. Switch audio language with one click, or adjust playback speed with − and + without opening a menu. The same features you had before — just where your hands already are.
 
 AUDIO TRACKS, ONE CLICK
 
@@ -26,17 +26,17 @@ YOUR PREFERENCES
 
 PRIVATE BY DESIGN
 
-No accounts, ads, analytics, or extension-initiated network requests. Preferences are stored locally in your browser. Full privacy policy: https://github.com/00-Kane/sound-speed-control-for-youtube/blob/main/PRIVACY.md
+No accounts, ads, analytics, or extension-initiated network requests. Preferences are stored locally in your browser. Full privacy policy: https://github.com/00-Kane/fast-settings-for-youtube/blob/main/PRIVACY.md
 
 GOOD TO KNOW
 
-- Sound & Speed Control only switches between audio tracks YouTube already provides. It does not generate translations or dubbing.
+- Fast Settings for YouTube only switches between audio tracks YouTube already provides. It does not generate translations or dubbing.
 - Audio switching requires a video with more than one audio track. Speed adjustment works whether or not a translation is available, and both controls are unavailable during ads.
 - Use the regular desktop YouTube watch page. Shorts and mobile YouTube are not supported.
 - YouTube's internal player API can change. If a site update breaks the controls, check for an extension update.
 
 ABOUT
 
-Sound & Speed Control is an independent product for Chrome. It is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
+Fast Settings for YouTube is an independent product for Chrome. It is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
 
 YouTube is a trademark of Google LLC.

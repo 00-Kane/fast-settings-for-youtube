@@ -1,6 +1,6 @@
 [English](README.md) · **Русский**
 
-# Sound & Speed Control for YouTube
+# Fast Settings for YouTube
 
 Расширение для Chrome и Яндекс Браузера (Chromium, Manifest V3), которое переносит управление звуковыми дорожками и скоростью воспроизведения в нижнюю панель управления плеером YouTube. Переключайтесь между оригиналом и переводом одним кликом, выбирайте только те дорожки, которые реально есть у ролика, и меняйте скорость кнопками `−` и `+` — без похода в настройки YouTube.
 
@@ -24,9 +24,9 @@
 
 Подробная пошаговая инструкция: [INSTALL.ru.md](INSTALL.ru.md).
 
-1. Скачайте [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/sound-speed-control-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) и распакуйте архив.
+1. Скачайте [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/fast-settings-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) и распакуйте архив.
 2. Откройте `chrome://extensions` (Chrome) или `browser://extensions` (Яндекс Браузер), включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `youtube-audio-switch`, в которой лежит `manifest.json`.
-3. Закрепите **Sound & Speed Control** на панели браузера и обновите открытые вкладки YouTube через `F5`.
+3. Закрепите **Fast Settings for YouTube** на панели браузера и обновите открытые вкладки YouTube через `F5`.
 
 Если репозиторий клонирован, загружать можно сразу его корневую папку — сборка не нужна. После обновления уже загруженного расширения нажмите кнопку перезагрузки на его карточке и обновите вкладку YouTube.
 
@@ -59,12 +59,12 @@ npm install
 npx playwright-core install chromium
 npm test               # 23 unit-проверки
 npm run test:e2e       # 732 проверки в Chromium; скриншоты — в tests/artifacts
-npm run build          # dist/sound-speed-control-for-youtube-v1.1.0.zip
-npm run build:store    # dist/sound-speed-control-for-youtube-v1.1.0-store.zip, manifest.json в корне ZIP
+npm run build          # dist/fast-settings-for-youtube-v1.1.0.zip
+npm run build:store    # dist/fast-settings-for-youtube-v1.1.0-store.zip, manifest.json в корне ZIP
 ```
 
 Если браузер Playwright не установлен, укажите путь к Chromium в `YT_AUDIO_TEST_EXECUTABLE`. Unit-тесты проверяют данные языков и словари; E2E проверяет сценарии расширения на локальном макете YouTube. `dist/` — локальная папка сборки, в git она не попадает.
 
 Флаги: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT — см. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Sound & Speed Control — независимый продукт, не связанный с Google LLC и YouTube, не одобренный ими и не спонсируемый ими.
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Fast Settings for YouTube — независимый продукт, не связанный с Google LLC и YouTube, не одобренный ими и не спонсируемый ими.

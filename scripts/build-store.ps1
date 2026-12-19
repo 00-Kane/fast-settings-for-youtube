@@ -16,12 +16,12 @@ $dist = [System.IO.Path]::GetFullPath((Join-Path $root 'dist'))
 if (-not (Test-Path -LiteralPath $dist)) {
   New-Item -ItemType Directory -Path $dist -Force | Out-Null
 }
-$zipPath = Join-Path $dist ("sound-speed-control-for-youtube-v{0}-store.zip" -f $Version)
+$zipPath = Join-Path $dist ("fast-settings-for-youtube-v{0}-store.zip" -f $Version)
 
 # Chrome Web Store expects manifest.json at the root of the uploaded ZIP. The
-# regular release archive keeps everything inside a sound-speed-control-for-youtube/ folder
+# regular release archive keeps everything inside a fast-settings-for-youtube/ folder
 # for manual unpacked installation; this archive is deliberately flat.
-$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("sound-speed-control-for-youtube-store-" + [guid]::NewGuid().ToString('N'))
+$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("fast-settings-for-youtube-store-" + [guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Path $stagingRoot -Force | Out-Null
 

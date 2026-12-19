@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Sound & Speed Control for YouTube",
-  "short_name": "Sound & Speed",
+  "name": "Fast Settings for YouTube",
+  "short_name": "Fast Settings",
   "version": "1.1.0",
   "description": "Switch audio tracks and adjust playback speed right from YouTube's player control bar. No digging through settings.",
   "icons": {
@@ -11,7 +11,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Sound & Speed Control for YouTube",
+    "default_title": "Fast Settings for YouTube",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

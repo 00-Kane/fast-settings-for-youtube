@@ -1,4 +1,4 @@
-# Sound & Speed Control for YouTube
+# Fast Settings for YouTube
 
 **English** · [Русский](README.ru.md)
 
@@ -24,9 +24,9 @@ Just left of the Autoplay control are the compact `−  1×  +` speed widget and
 
 Full step-by-step guide: [INSTALL.md](INSTALL.md).
 
-1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/sound-speed-control-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
+1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/fast-settings-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) and extract it.
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the `youtube-audio-switch` folder that contains `manifest.json`.
-3. Pin **Sound & Speed Control** to the toolbar and refresh any open YouTube tabs.
+3. Pin **Fast Settings for YouTube** to the toolbar and refresh any open YouTube tabs.
 
 If you cloned this repository, load the repository root as the unpacked extension — no build step is needed. After updating an already loaded extension, click reload on its card and refresh the YouTube tab.
 
@@ -59,12 +59,12 @@ npm install
 npx playwright-core install chromium
 npm test               # 23 unit checks
 npm run test:e2e       # 732 Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/sound-speed-control-for-youtube-v1.1.0.zip
-npm run build:store    # dist/sound-speed-control-for-youtube-v1.1.0-store.zip, manifest at the ZIP root
+npm run build          # dist/fast-settings-for-youtube-v1.1.0.zip
+npm run build:store    # dist/fast-settings-for-youtube-v1.1.0-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.
 
 Flag icons: [flag-icons](https://github.com/lipis/flag-icons) © Panayiotis Lipiridis, MIT — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Sound & Speed Control is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
+YouTube is a trademark of Google LLC. Use of this trademark is subject to Google Permissions. Fast Settings for YouTube is an independent product and is not affiliated with, endorsed by, or sponsored by Google LLC or YouTube.
