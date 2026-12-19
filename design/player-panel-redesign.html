@@ -499,18 +499,6 @@
       padding: 0;
       color: rgba(255, 255, 255, .93);
     }
-    .rail-step::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 1px;
-      height: 16px;
-      background: rgba(255, 255, 255, .16);
-      transform: translateY(-50%);
-      pointer-events: none;
-    }
-    .rail-step:first-child::before { display: none; }
     .rail-step svg { display: block; width: 15px; height: 15px; }
     .rail-step:hover:not(:disabled), .rail-speed__value:hover { background: rgba(255, 255, 255, .1); }
     .rail-step:disabled { opacity: .28; cursor: default; }
@@ -538,11 +526,11 @@
       transition: transform .16s ease, color .16s ease;
     }
     .rail-divider {
-      align-self: center;
+      align-self: stretch;
       flex: 0 0 1px;
       width: 1px;
-      height: 18px;
-      margin: 0 2px;
+      height: auto;
+      margin: 0;
       background: rgba(255, 255, 255, .17);
     }
     .rail-quality {
@@ -596,11 +584,8 @@
       letter-spacing: .055em;
     }
     .rail-audio__btn:hover { background: rgba(255, 255, 255, .1); }
-    .rail-audio__btn.is-active {
-      background: var(--signal);
-      box-shadow: 0 5px 14px rgba(255, 11, 54, .3), inset 0 1px 0 rgba(255, 255, 255, .26);
-    }
-    .rail-audio__btn.is-active:hover { background: var(--signal); filter: brightness(1.08); }
+    .rail-audio__btn.is-active { color: #fff; }
+    .rail-audio__btn.is-active:hover { background: rgba(255, 255, 255, .1); }
     .rail-audio__btn:disabled { cursor: default; }
     .rail-audio__btn.is-locked {
       background: rgba(255, 255, 255, .075);
@@ -609,8 +594,11 @@
     }
     .rail-audio__btn.is-locked:hover { background: rgba(255, 255, 255, .075); filter: none; }
     .rail-lock { display: none; width: 12px; height: 12px; flex: 0 0 12px; }
+    .rail-check { display: none; width: 13px; height: 13px; flex: 0 0 13px; }
     .rail-audio__btn.is-locked .wave { display: none; }
     .rail-audio__btn.is-locked .rail-lock { display: block; }
+    .rail-audio__btn.is-active .wave { display: none; }
+    .rail-audio__btn.is-active .rail-check { display: block; }
     .wave {
       display: inline-flex;
       align-items: center;
@@ -631,14 +619,6 @@
     .wave i:nth-child(2) { height: 12px; }
     .wave i:nth-child(3) { height: 8px; }
     .wave i:nth-child(4) { height: 4px; }
-    .rail-audio__btn.is-active .wave i { animation: wave-level 1s ease-in-out infinite; }
-    .rail-audio__btn.is-active .wave i:nth-child(2) { animation-delay: -.25s; }
-    .rail-audio__btn.is-active .wave i:nth-child(3) { animation-delay: -.5s; }
-    .rail-audio__btn.is-active .wave i:nth-child(4) { animation-delay: -.75s; }
-    @keyframes wave-level {
-      0%, 100% { transform: scaleY(.72); }
-      50% { transform: scaleY(1.05); }
-    }
     .rail-code { display: inline-block; min-width: 16px; text-align: center; }
     .funnel-btn {
       position: relative;
@@ -720,38 +700,59 @@
     }
     .popover__head {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: flex-start;
       flex: 0 0 auto;
-      gap: 14px;
-      padding: 11px 14px 9px 18px;
+      gap: 8px;
+      padding: 10px 12px 8px 18px;
     }
-    .popover__eyebrow {
-      display: block;
-      color: var(--signal-soft);
+    .popover__heading {
+      flex: 1 1 auto;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+    .popover__heading span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .track-style {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      gap: 1px;
+      margin-inline-start: auto;
+      padding: 2px;
+      border: 1px solid rgba(245, 238, 223, .13);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+    }
+    .track-style__btn {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(245, 238, 223, .48);
       font-family: var(--cond);
       font-size: 9.5px;
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    .popover__title {
-      margin: 5px 0 0;
-      color: var(--cream);
-      font-family: var(--serif);
-      font-size: 25px;
       font-weight: 700;
-      line-height: 1.03;
-      letter-spacing: -.037em;
+      line-height: 1;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: background-color .15s ease, color .15s ease;
     }
+    .track-style__btn svg { width: 13px; height: 13px; }
+    .track-style__btn:hover { color: var(--cream); }
+    .track-style__btn[aria-pressed="true"] { background: var(--cream); color: #181414; }
+    .track-style__btn[aria-pressed="true"]:hover { color: #181414; }
+    .track-style__btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 1px; }
     .popover__close {
       display: grid;
       place-items: center;
       width: 29px;
       height: 29px;
       flex: 0 0 29px;
-      margin-top: 1px;
+      margin-top: 0;
       padding: 0;
       border: 1px solid rgba(245, 238, 223, .14);
       border-radius: 50%;
@@ -780,14 +781,6 @@
     .popover__body::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(245, 238, 223, .24); }
     .panel-section { padding: 7px 2px 8px; }
     .panel-section + .panel-section { border-top: 1px solid rgba(245, 238, 223, .09); }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
-      padding: 0 2px;
-    }
     .section-title {
       display: flex;
       align-items: center;
@@ -804,7 +797,6 @@
     }
     .section-title > svg { width: 17px; height: 17px; flex: 0 0 17px; color: #ff8d9c; }
     .section-title .hd-mark { color: #ff8d9c; padding: 3px 4px 2px; font-size: 9px; }
-    .section-hint { flex: 0 0 auto; color: rgba(245, 238, 223, .44); font-size: 10.5px; line-height: 1.2; white-space: nowrap; }
 
     /* ── Вертикальные списки скорости и качества ─────────────────────────── */
 
@@ -967,8 +959,8 @@
       transition: background-color .15s ease, border-color .15s ease;
     }
     .track-row:hover { background: rgba(255, 255, 255, .065); }
-    .track-row.is-active { border-color: rgba(255, 11, 54, .36); background: rgba(255, 11, 54, .135); }
-    .track-row.is-active:hover { background: rgba(255, 11, 54, .18); }
+    .track-row.is-active { border-color: rgba(245, 238, 223, .24); background: rgba(245, 238, 223, .075); }
+    .track-row.is-active:hover { background: rgba(245, 238, 223, .11); }
     .track-flag {
       display: block;
       width: 22px;
@@ -979,6 +971,26 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 2px 4px rgba(0, 0, 0, .32);
       background: #2e2c2b;
     }
+    .track-code {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 18px;
+      flex: 0 0 24px;
+      border-radius: 4px;
+      background: rgba(245, 238, 223, .14);
+      color: rgba(245, 238, 223, .78);
+      font-family: var(--cond);
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: .045em;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .track-list.is-codes .track-flag { display: none; }
+    .track-list.is-codes .track-code { display: inline-flex; }
     .track-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .track-tag {
       flex: 0 0 auto;
@@ -1012,6 +1024,9 @@
     .autotranslate__copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .autotranslate__title { color: rgba(245, 238, 223, .9); font-size: 12px; font-weight: 600; line-height: 1.25; }
     .autotranslate__sub { color: rgba(245, 238, 223, .43); font-size: 10px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .autotranslate__actions { display: flex; align-items: center; flex: 0 0 auto; gap: 9px; margin-inline-start: auto; }
+    .autotranslate.is-sound-off .autotranslate__copy,
+    .autotranslate.is-sound-off .switch { display: none; }
     .switch {
       position: relative;
       flex: 0 0 36px;
@@ -1036,8 +1051,8 @@
       transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .17s ease;
     }
     .switch:hover { border-color: rgba(245, 238, 223, .32); }
-    .switch.is-on { border-color: var(--signal); background: var(--signal); }
-    .switch.is-on .switch__thumb { background: #fff; transform: translateX(16px); }
+    .switch.is-on { border-color: var(--cream); background: var(--cream); }
+    .switch.is-on .switch__thumb { background: #181514; transform: translateX(16px); }
 
     .empty-state { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 28px 22px 30px; text-align: center; }
     .empty-state__icon {
@@ -1058,33 +1073,25 @@
     .ui-language {
       position: relative;
       z-index: 6;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex: 0 0 auto;
-      gap: 12px;
-      padding: 6px 14px 7px 18px;
-      border-top: 1px solid rgba(245, 238, 223, .075);
-      background: rgba(0, 0, 0, .09);
     }
-    .ui-language__label { color: rgba(245, 238, 223, .57); font-size: 11.5px; font-weight: 500; line-height: 1.25; }
-    .ui-language__picker { position: relative; flex: 0 0 auto; }
     .ui-language__button {
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: 7px;
-      min-width: 112px;
+      gap: 4px;
+      min-width: 46px;
       height: 28px;
-      padding: 0 8px 0 11px;
+      padding: 0 6px 0 9px;
       border: 1px solid rgba(245, 238, 223, .15);
       border-radius: 9px;
       background: rgba(255, 255, 255, .045);
       color: var(--cream);
-      font-family: var(--ui);
-      font-size: 11.5px;
-      font-weight: 600;
+      font-family: var(--cond);
+      font-size: 11px;
+      font-weight: 700;
       line-height: 1;
+      letter-spacing: .07em;
       white-space: nowrap;
       cursor: pointer;
       transition: background-color .15s ease, border-color .15s ease, color .15s ease;
@@ -1092,7 +1099,7 @@
     .ui-language__button:hover { border-color: rgba(245, 238, 223, .3); background: rgba(255, 255, 255, .08); }
     .ui-language__button[aria-expanded="true"] { border-color: var(--cream); background: var(--cream); color: #181414; }
     .ui-language__button[aria-expanded="true"] .ui-language__chevron { color: rgba(24, 20, 20, .62); transform: rotate(180deg); }
-    .ui-language__chevron { width: 12px; height: 12px; flex: 0 0 12px; color: rgba(245, 238, 223, .56); transition: transform .16s ease, color .16s ease; }
+    .ui-language__chevron { width: 10px; height: 10px; flex: 0 0 10px; color: rgba(245, 238, 223, .56); transition: transform .16s ease, color .16s ease; }
     .ui-language__button:focus-visible, .ui-option:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
     .ui-language__menu {
       position: absolute;
@@ -1141,7 +1148,7 @@
       transition: background-color .14s ease, border-color .14s ease, color .14s ease;
     }
     .ui-option:hover { background: rgba(255, 255, 255, .07); color: var(--cream); }
-    .ui-option[aria-selected="true"] { border-color: rgba(255, 11, 54, .34); background: rgba(255, 11, 54, .135); color: #fff; }
+    .ui-option[aria-selected="true"] { border-color: rgba(245, 238, 223, .24); background: rgba(245, 238, 223, .08); color: #fff; }
     .ui-option__check { display: grid; place-items: center; width: 14px; height: 14px; flex: 0 0 14px; color: var(--cream); opacity: 0; }
     .ui-option__check svg { width: 12px; height: 12px; }
     .ui-option[aria-selected="true"] .ui-option__check { opacity: 1; }
@@ -1197,10 +1204,6 @@
     .feature-toggle:has(.feature-toggle__input:checked) .feature-toggle__icon { color: var(--cream); }
     .feature-toggle__icon > svg { width: 18px; height: 18px; }
     .feature-toggle__icon .hd-mark { padding: 2.5px 3.5px 2px; font-size: 9px; }
-    .feature-toggle__label { overflow: hidden; text-overflow: ellipsis; }
-    .dock-audio-icon { display: inline-flex; align-items: center; gap: 1px; font-family: var(--cond); font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: .04em; }
-    .dock-audio-icon svg { width: 18px; height: 18px; }
-    .dock-audio-icon span { margin-top: 2px; }
 
     /* ── Панель сценария ─────────────────────────────────────────────────── */
 
@@ -1276,7 +1279,6 @@
     .status-row__label { flex: 1 1 auto; color: rgba(245, 238, 223, .78); }
     .status-row__value { max-width: 160px; overflow: hidden; color: var(--cream); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
     .status-row.is-off .status-row__icon, .status-row.is-off .status-row__label, .status-row.is-off .status-row__value { opacity: .33; }
-    .status-row__value--red { color: #ff9ba8; }
     .status-row__value--locked { color: rgba(245, 238, 223, .48); }
     .inspector__controls { display: flex; flex-direction: column; gap: 10px; }
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -1460,7 +1462,7 @@
       .rail-speed__value { min-width: 54px; font-size: 12px; }
       .rail-quality { gap: 4px; padding: 0 7px; font-size: 11px; }
       .rail-quality .rail-chevron { display: none; }
-      .rail-divider { margin: 0 1px; }
+      .rail-divider { margin: 0; }
       .rail-audio { margin: 0 1px; }
       .rail-audio__btn { gap: 5px; height: 34px; margin: 4px 0; padding: 0 8px 0 9px; font-size: 10.5px; }
       .funnel-btn { width: 39px; min-width: 39px; }
@@ -1468,15 +1470,13 @@
       .player__meta h2 { font-size: 13.5px; }
       .player__meta p { font-size: 10px; }
       .live-pill { height: 19px; font-size: 9px; padding: 0 6px; }
-      .popover__head { padding: 11px 10px 9px 14px; }
-      .popover__title { font-size: 22px; }
+      .popover__head { gap: 7px; padding: 9px 10px 8px 14px; }
+      .popover__heading { font-size: 13.5px; }
       .popover__body { padding-bottom: 6px; }
       .panel-section { padding: 7px 2px 8px; }
-      .section-head { margin-bottom: 6px; }
       .track-row { min-height: 32px; }
-      .autotranslate { padding: 7px 12px 8px 14px; }
-      .ui-language { padding: 6px 11px 7px 14px; }
-      .ui-language__label { font-size: 11px; }
+      .autotranslate { gap: 8px; padding: 7px 12px 8px 14px; }
+      .autotranslate__actions { gap: 7px; }
       .popover__dock { padding-top: 6px; padding-bottom: 7px; }
       .feature-toggle { height: 33px; }
     }
@@ -1487,21 +1487,24 @@
       .rail-quality .hd-mark { padding: 2.5px 3px 2px; font-size: 8.5px; }
       .rail-audio__btn { gap: 4px; padding: 0 6px; font-size: 10px; }
       .funnel-btn { width: 34px; min-width: 34px; }
-      .popover__head { padding: 11px 8px 9px 11px; gap: 10px; }
-      .popover__title { font-size: 21px; }
+      .popover__head { padding: 9px 8px 8px 11px; gap: 6px; }
+      .popover__heading { gap: 6px; font-size: 12px; }
+      .popover__heading > svg { width: 15px; height: 15px; flex: 0 0 15px; }
+      .track-style { gap: 0; }
+      .track-style__btn { width: 22px; height: 21px; font-size: 9px; }
+      .popover__close { width: 27px; height: 27px; flex: 0 0 27px; }
       .popover__body { padding-left: 8px; padding-right: 8px; padding-bottom: 5px; }
       .panel-section { padding-top: 6px; padding-bottom: 6px; }
       .track-row { min-height: 30px; padding-top: 2px; padding-bottom: 2px; }
       .autotranslate { gap: 8px; padding: 6px 10px 7px 12px; }
       .autotranslate__title { font-size: 11px; }
-      .ui-language { gap: 8px; padding: 5px 8px 6px 11px; }
-      .ui-language__label { font-size: 10.5px; }
-      .ui-language__button { min-width: 96px; height: 27px; padding: 0 6px 0 8px; font-size: 10.5px; }
+      .autotranslate__actions { gap: 6px; }
+      .ui-language__button { min-width: 40px; height: 26px; gap: 3px; padding: 0 4px 0 7px; font-size: 10px; }
+      .ui-language__chevron { width: 9px; height: 9px; flex-basis: 9px; }
       .popover__dock { padding-left: 5px; padding-right: 5px; }
       #qualityPopover { width: 180px; }
       .mini-head { padding: 8px 8px 7px 10px; }
       .vertical-option { min-height: 31px; padding-left: 8px; font-size: 11.5px; }
-      .feature-toggle__label { display: none; }
       .feature-toggle { gap: 4px; }
     }
 
@@ -1525,8 +1528,17 @@
           <path d="M20 8.54V4a2 2 0 1 0-4 0v3m-8.388 5.524a3 3 0 1 0-1.6 4.3"/>
         </g>
       </symbol>
-      <symbol id="i-clef" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M13 11V7.5l2.2-2.21c.8-.79.95-2.05.39-3.03A2.47 2.47 0 0 0 13.45 1c-.21 0-.45.03-.64.09C11.73 1.38 11 2.38 11 3.5v3.24L7.86 9.91a5.95 5.95 0 0 0-1.25 6.43c.77 1.9 2.45 3.21 4.39 3.55v.61c0 .26-.23.5-.5.5H9v2h1.5c1.35 0 2.5-1.11 2.5-2.5V20c2.03 0 4.16-1.92 4.16-4.75c0-2.3-1.92-4.25-4.16-4.25m0-7.5c0-.23.11-.41.32-.47c.22-.06.45.03.56.23a.5.5 0 0 1-.08.61l-.8.86zm-2 8c-.97.64-1.7 1.74-1.96 2.76l1.96.52v3.05a3.86 3.86 0 0 1-2.57-2.26c-.59-1.46-.27-3.12.83-4.24L11 9.5zm2 6.5v-5.06c1.17 0 2.18 1.1 2.18 2.31C15.18 17 13.91 18 13 18"/>
+      <symbol id="i-music-notes" viewBox="0 0 24 24">
+        <g fill="currentColor">
+          <ellipse cx="6.2" cy="18" rx="3.4" ry="2.5" transform="rotate(-22 6.2 18)"/>
+          <ellipse cx="16.8" cy="15.4" rx="3.4" ry="2.5" transform="rotate(-22 16.8 15.4)"/>
+          <rect x="8.6" y="5.4" width="1.4" height="12.5"/>
+          <rect x="19.2" y="2.4" width="1.4" height="13"/>
+          <path d="M8.6 5.1L20.6 1.9v2.8L8.6 7.9z"/>
+        </g>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/>
       </symbol>
       <symbol id="i-funnel" viewBox="0 0 24 24">
         <path fill="currentColor" d="M6 13h12v-2H6M3 6v2h18V6M10 18h4v-2h-4z"/>
@@ -1582,11 +1594,11 @@
 
     <section class="intro" aria-labelledby="pageTitle">
       <div>
-        <p class="kicker">Редизайн панели плеера · макет 03</p>
+        <p class="kicker">Редизайн панели плеера · макет 06</p>
         <h1 id="pageTitle">Настройки —<br><em>над виджетом.</em></h1>
       </div>
       <div class="intro__aside">
-        <p>Скорость, качество и звук собраны в одну компактную панель. Скорость и качество раскрываются вертикально над своими виджетами, а крайний аккордеон отвечает за звук, автоперевод и три чекбокса внизу. Язык интерфейса расширения по умолчанию — English, его можно сменить внизу аккордеона.</p>
+        <p>Скорость и качество раскрываются вертикально над своими виджетами, а крайний аккордеон отвечает за звук и автоперевод. В его шапке — только «Звуковые дорожки» и переключатель «флаги / буквенные коды». Язык интерфейса расширения по умолчанию — English; его меняет компактная кнопка EN рядом с автопереводом.</p>
         <div class="intro__meta"><i aria-hidden="true"></i>Сценарий 1 · состояние после установки</div>
       </div>
     </section>
@@ -1728,14 +1740,14 @@
               <div class="extension-dock" id="extensionDock">
                 <div class="control-rail" id="controlRail">
                   <div class="rail-speed" id="railSpeedWrap">
-                    <button class="rail-step" id="speedDown" type="button" aria-label="Снизить скорость на 0.25×" title="−0.25×">
+                    <button class="rail-step" id="speedDown" type="button" aria-label="Decrease speed by 0.05×" title="−0.05×">
                       <svg aria-hidden="true"><use href="#i-minus"/></svg>
                     </button>
                     <button class="rail-speed__value" id="speedValueBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="speedPopover" aria-label="Скорость 1.25×. Открыть список скоростей">
                       <span id="speedValueText">1.25×</span>
                       <svg class="speed-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </button>
-                    <button class="rail-step" id="speedUp" type="button" aria-label="Повысить скорость на 0.25×" title="+0.25×">
+                    <button class="rail-step" id="speedUp" type="button" aria-label="Increase speed by 0.05×" title="+0.05×">
                       <svg aria-hidden="true"><use href="#i-plus"/></svg>
                     </button>
                   </div>
@@ -1744,7 +1756,6 @@
 
                   <div class="rail-segment" id="railQualityWrap">
                     <button class="rail-quality" id="qualityButton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="qualityPopover" aria-label="Качество видео: 1080p. Открыть список разрешений">
-                      <span class="hd-mark" aria-hidden="true">HD</span>
                       <span id="qualityText">1080p</span>
                       <svg class="rail-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </button>
@@ -1755,6 +1766,7 @@
                   <div class="rail-audio" id="railAudioWrap">
                     <button class="rail-audio__btn" id="audioToggle" type="button" aria-pressed="false" aria-label="Enable translation: Russian">
                       <span class="wave" id="audioWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                      <svg class="rail-check" aria-hidden="true"><use href="#i-check"/></svg>
                       <svg class="rail-lock" aria-hidden="true"><use href="#i-lock"/></svg>
                       <span class="rail-code" id="audioCode">RU</span>
                     </button>
@@ -1776,11 +1788,16 @@
             </div>
           </div>
 
-          <section class="popover is-open" id="settingsPopover" role="dialog" aria-labelledby="popoverTitle" tabindex="-1">
+          <section class="popover is-open" id="settingsPopover" role="dialog" aria-labelledby="soundSectionTitle" tabindex="-1">
             <header class="popover__head">
-              <div>
-                <span class="popover__eyebrow" data-i18n="settings.eyebrow">Fast Settings · this video</span>
-                <h2 class="popover__title" id="popoverTitle" data-i18n="settings.title">Playback settings</h2>
+              <h2 class="section-title popover__heading" id="soundSectionTitle"><svg aria-hidden="true"><use href="#i-music-notes"/></svg><span data-i18n="sound.title">Audio tracks</span></h2>
+              <div class="track-style" role="group" aria-label="Language badge style">
+                <button class="track-style__btn" id="trackStyleFlags" type="button" aria-pressed="true" aria-label="Show flags" title="Show flags">
+                  <svg aria-hidden="true"><use href="#i-flag"/></svg>
+                </button>
+                <button class="track-style__btn" id="trackStyleCodes" type="button" aria-pressed="false" aria-label="Show Latin letter codes" title="Show Latin letter codes">
+                  <span aria-hidden="true">OFF</span>
+                </button>
               </div>
               <button class="popover__close" id="popoverClose" type="button" aria-label="Close player settings">
                 <svg aria-hidden="true"><use href="#i-close"/></svg>
@@ -1789,10 +1806,6 @@
 
             <div class="popover__body" id="popoverBody">
               <section class="panel-section" id="soundSection" aria-labelledby="soundSectionTitle">
-                <div class="section-head">
-                  <h3 class="section-title" id="soundSectionTitle"><svg aria-hidden="true"><use href="#i-clef"/></svg><span data-i18n="sound.title">Audio tracks</span></h3>
-                  <span class="section-hint" id="trackCount">7 languages</span>
-                </div>
                 <div class="track-list" id="trackList" role="radiogroup" aria-label="Audio track of this video"></div>
               </section>
 
@@ -1808,19 +1821,17 @@
                 <span class="autotranslate__title" id="autoTitle" data-i18n="auto.title">Enable auto-translation</span>
                 <span class="autotranslate__sub" id="autoSub">On new videos · Russian</span>
               </div>
-              <button class="switch" id="autoSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="autoTitle">
-                <span class="switch__thumb" aria-hidden="true"></span>
-              </button>
-            </div>
-
-            <div class="ui-language" id="uiLanguageRow">
-              <span class="ui-language__label" id="uiLanguageLabel" data-i18n="ui.label">Interface language</span>
-              <div class="ui-language__picker">
-                <button class="ui-language__button" id="uiLanguageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="uiLanguageMenu" aria-labelledby="uiLanguageLabel uiLanguageCurrent">
-                  <span id="uiLanguageCurrent">English</span>
-                  <svg class="ui-language__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+              <div class="autotranslate__actions">
+                <button class="switch" id="autoSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="autoTitle">
+                  <span class="switch__thumb" aria-hidden="true"></span>
                 </button>
-                <div class="ui-language__menu" id="uiLanguageMenu" role="listbox" aria-labelledby="uiLanguageLabel" hidden></div>
+                <div class="ui-language" id="uiLanguageRow">
+                  <button class="ui-language__button" id="uiLanguageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="uiLanguageMenu" aria-label="Interface language: English">
+                    <span id="uiLanguageCurrent">EN</span>
+                    <svg class="ui-language__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                  </button>
+                  <div class="ui-language__menu" id="uiLanguageMenu" role="listbox" aria-label="Interface language" hidden></div>
+                </div>
               </div>
             </div>
 
@@ -1829,19 +1840,16 @@
                 <input class="feature-toggle__input" type="checkbox" id="toggleSpeed" data-feature="speed" aria-label="Show speed widget" checked>
                 <span class="feature-toggle__check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
                 <span class="feature-toggle__icon" aria-hidden="true"><svg><use href="#i-rabbit"/></svg></span>
-                <span class="feature-toggle__label" data-i18n="dock.speed">Speed</span>
               </label>
               <label class="feature-toggle" title="Show video quality (HD)">
                 <input class="feature-toggle__input" type="checkbox" id="toggleQuality" data-feature="quality" aria-label="Show video quality (HD)">
                 <span class="feature-toggle__check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
                 <span class="feature-toggle__icon" aria-hidden="true"><span class="hd-mark">HD</span></span>
-                <span class="feature-toggle__label" data-i18n="dock.quality">Quality</span>
               </label>
               <label class="feature-toggle" title="Show audio track picker">
                 <input class="feature-toggle__input" type="checkbox" id="toggleSound" data-feature="sound" aria-label="Show audio track picker" checked>
                 <span class="feature-toggle__check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
-                <span class="feature-toggle__icon" aria-hidden="true"><span class="dock-audio-icon"><svg><use href="#i-clef"/></svg><span>EN</span></span></span>
-                <span class="feature-toggle__label" data-i18n="dock.sound">Sound</span>
+                <span class="feature-toggle__icon" aria-hidden="true"><svg><use href="#i-music-notes"/></svg></span>
               </label>
             </footer>
           </section>
@@ -1850,6 +1858,7 @@
             <div class="mini-card">
               <header class="mini-head">
                 <span class="mini-title"><svg aria-hidden="true"><use href="#i-rabbit"/></svg><span data-i18n="speed.title">Speed</span></span>
+                <span class="mini-hint">±0.05</span>
               </header>
               <div class="vertical-options" id="speedOptions" role="group" aria-label="Choose playback speed"></div>
             </div>
@@ -1858,7 +1867,7 @@
           <section class="mini-popover" id="qualityPopover" role="dialog" aria-label="Video quality" tabindex="-1" aria-hidden="true" inert>
             <div class="mini-card">
               <header class="mini-head">
-                <span class="mini-title"><span class="hd-mark" aria-hidden="true">HD</span><span data-i18n="quality.title">Quality</span></span>
+                <span class="mini-title"><span data-i18n="quality.title">Quality</span></span>
                 <span class="mini-hint" id="qualityPopoverHint">Full HD</span>
               </header>
               <div class="vertical-options" id="qualityOptions" role="group" aria-label="Choose video quality"></div>
@@ -1894,7 +1903,7 @@
             <span class="status-row__value" id="statusQuality">скрыт</span>
           </li>
           <li class="status-row" data-status="sound">
-            <span class="status-row__icon" aria-hidden="true"><svg><use href="#i-clef"/></svg></span>
+            <span class="status-row__icon" aria-hidden="true"><svg><use href="#i-music-notes"/></svg></span>
             <span class="status-row__label">Звук</span>
             <span class="status-row__value" id="statusSound">Оригинал</span>
           </li>
@@ -1903,7 +1912,7 @@
         <div class="inspector__controls">
           <span class="eyebrow eyebrow--quiet">Проверить состояния</span>
           <div class="preset-grid" id="presetGrid" role="group" aria-label="Пресеты состояний"></div>
-          <p class="inspector__tip"><i aria-hidden="true">i</i><span>Чекбоксы внизу аккордеона управляют составом панели. Скорость и качество раскрываются над виджетами, язык интерфейса — внизу меню. Пресеты — для проверки макета.</span></p>
+          <p class="inspector__tip"><i aria-hidden="true">i</i><span>Чекбоксы внизу аккордеона управляют составом панели. Язык интерфейса меняет кнопка EN в нижней строке, вид языкового списка — переключатель «флаги / коды» в шапке. Пресеты — для проверки макета.</span></p>
           <button class="inspector-cta" id="inspectorMenuBtn" type="button" aria-expanded="true" aria-controls="settingsPopover" data-keep-open>
             <svg aria-hidden="true"><use href="#i-funnel"/></svg>
             <span id="inspectorMenuLabel">Закрыть аккордеон</span>
@@ -1921,7 +1930,7 @@
       <article class="note">
         <span class="note__index">02</span>
         <h3>Настройки — над виджетом</h3>
-        <p>Скорость и качество раскрываются над своими кнопками: сразу при прямом наведении или с задержкой 0.3 с при движении вдоль панели. Крайний аккордеон открывается только по клику.</p>
+        <p>Скорость и качество раскрываются над своими кнопками: сразу при прямом наведении или с задержкой 0.3 с при движении вдоль панели. Крайний аккордеон открывается только по клику, а кнопки − и + меняют скорость шагом 0.05×.</p>
       </article>
       <article class="note">
         <span class="note__index">03</span>
@@ -1942,7 +1951,8 @@
     (() => {
       'use strict';
 
-      const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+      const SPEED_STEP = 0.05;
+      const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
       const QUALITIES = [
         { id: 'auto', hint: 'Network' },
         { id: '2160p', label: '2160p', hint: '4K' },
@@ -1963,13 +1973,13 @@
       ];
       const ALL_TRACK_IDS = TRACKS.map((track) => track.id);
       const UI_LANGUAGES = [
-        { code: 'en', name: 'English', dir: 'ltr' },
-        { code: 'ru', name: 'Русский', dir: 'ltr' },
-        { code: 'es', name: 'Español', dir: 'ltr' },
-        { code: 'fr', name: 'Français', dir: 'ltr' },
-        { code: 'de', name: 'Deutsch', dir: 'ltr' },
-        { code: 'zh', name: '简体中文', dir: 'ltr' },
-        { code: 'ar', name: 'العربية', dir: 'rtl' }
+        { code: 'en', short: 'EN', name: 'English', dir: 'ltr' },
+        { code: 'ru', short: 'RU', name: 'Русский', dir: 'ltr' },
+        { code: 'es', short: 'ES', name: 'Español', dir: 'ltr' },
+        { code: 'fr', short: 'FR', name: 'Français', dir: 'ltr' },
+        { code: 'de', short: 'DE', name: 'Deutsch', dir: 'ltr' },
+        { code: 'zh', short: 'ZH', name: '简体中文', dir: 'ltr' },
+        { code: 'ar', short: 'AR', name: 'العربية', dir: 'rtl' }
       ];
 
       const I18N = {
@@ -1985,6 +1995,9 @@
           'auto.title': 'Enable auto-translation',
           'auto.sub': 'On new videos · {lang}',
           'ui.label': 'Interface language',
+          'style.group': 'Language badge style',
+          'style.flags': 'Show flags',
+          'style.codes': 'Show Latin letter codes',
           'empty.soundOff.title': 'Sound is off',
           'empty.soundOff.copy': 'Audio tracks and auto-translation are hidden while the Sound widget is off. Turn on “Sound” below and the languages will appear here.',
           'empty.allOff.title': 'All widgets are hidden',
@@ -1998,8 +2011,8 @@
           'dock.soundAria': 'Show audio track picker',
           'speed.title': 'Speed',
           'speed.trigger': 'Speed {value}. Open speed list',
-          'speed.down': 'Decrease speed by 0.25×',
-          'speed.up': 'Increase speed by 0.25×',
+          'speed.down': 'Decrease speed by 0.05×',
+          'speed.up': 'Increase speed by 0.05×',
           'speed.choose': 'Choose playback speed',
           'speed.triggerTitle': 'Choose speed',
           'speed.triggerTitleClose': 'Close speed list',
@@ -2027,6 +2040,9 @@
           'auto.title': 'Включать перевод автоматически',
           'auto.sub': 'На новых роликах · {lang}',
           'ui.label': 'Язык интерфейса',
+          'style.group': 'Вид обозначения языков',
+          'style.flags': 'Показывать флаги',
+          'style.codes': 'Показывать латинские буквенные коды',
           'empty.soundOff.title': 'Звук выключен',
           'empty.soundOff.copy': 'Список дорожек и автоперевод скрыты, потому что виджет звука выключен. Включи «Звук» ниже — и дорожки появятся здесь.',
           'empty.allOff.title': 'Все виджеты скрыты',
@@ -2040,8 +2056,8 @@
           'dock.soundAria': 'Показывать выбор звуковых дорожек',
           'speed.title': 'Скорость',
           'speed.trigger': 'Скорость {value}. Открыть список скоростей',
-          'speed.down': 'Снизить скорость на 0.25×',
-          'speed.up': 'Повысить скорость на 0.25×',
+          'speed.down': 'Снизить скорость на 0.05×',
+          'speed.up': 'Повысить скорость на 0.05×',
           'speed.choose': 'Выберите скорость воспроизведения',
           'speed.triggerTitle': 'Выбрать скорость',
           'speed.triggerTitleClose': 'Закрыть список скоростей',
@@ -2069,6 +2085,9 @@
           'auto.title': 'Activar traducción automática',
           'auto.sub': 'En videos nuevos · {lang}',
           'ui.label': 'Idioma de la interfaz',
+          'style.group': 'Estilo de los indicadores de idioma',
+          'style.flags': 'Mostrar banderas',
+          'style.codes': 'Mostrar códigos de letras latinas',
           'empty.soundOff.title': 'Sonido desactivado',
           'empty.soundOff.copy': 'Las pistas de audio y la traducción automática se ocultan mientras el widget de sonido está desactivado. Activa «Sonido» abajo y los idiomas aparecerán aquí.',
           'empty.allOff.title': 'Todos los widgets están ocultos',
@@ -2082,8 +2101,8 @@
           'dock.soundAria': 'Mostrar selector de pista de audio',
           'speed.title': 'Velocidad',
           'speed.trigger': 'Velocidad {value}. Abrir lista de velocidades',
-          'speed.down': 'Bajar la velocidad 0.25×',
-          'speed.up': 'Subir la velocidad 0.25×',
+          'speed.down': 'Bajar la velocidad 0.05×',
+          'speed.up': 'Subir la velocidad 0.05×',
           'speed.choose': 'Elige la velocidad de reproducción',
           'speed.triggerTitle': 'Elegir velocidad',
           'speed.triggerTitleClose': 'Cerrar lista de velocidades',
@@ -2111,6 +2130,9 @@
           'auto.title': 'Activer la traduction automatique',
           'auto.sub': 'Sur les nouvelles vidéos · {lang}',
           'ui.label': 'Langue de l’interface',
+          'style.group': 'Style des repères de langue',
+          'style.flags': 'Afficher les drapeaux',
+          'style.codes': 'Afficher les codes en lettres latines',
           'empty.soundOff.title': 'Son désactivé',
           'empty.soundOff.copy': 'Les pistes audio et la traduction automatique sont masquées tant que le widget Son est désactivé. Activez « Son » ci-dessous pour afficher les langues.',
           'empty.allOff.title': 'Tous les widgets sont masqués',
@@ -2124,8 +2146,8 @@
           'dock.soundAria': 'Afficher le choix de la piste audio',
           'speed.title': 'Vitesse',
           'speed.trigger': 'Vitesse {value}. Ouvrir la liste des vitesses',
-          'speed.down': 'Réduire la vitesse de 0,25×',
-          'speed.up': 'Augmenter la vitesse de 0,25×',
+          'speed.down': 'Réduire la vitesse de 0,05×',
+          'speed.up': 'Augmenter la vitesse de 0,05×',
           'speed.choose': 'Choisir la vitesse de lecture',
           'speed.triggerTitle': 'Choisir la vitesse',
           'speed.triggerTitleClose': 'Fermer la liste des vitesses',
@@ -2153,6 +2175,9 @@
           'auto.title': 'Automatische Übersetzung aktivieren',
           'auto.sub': 'Bei neuen Videos · {lang}',
           'ui.label': 'Sprache der Oberfläche',
+          'style.group': 'Darstellung der Sprachkennzeichen',
+          'style.flags': 'Flaggen anzeigen',
+          'style.codes': 'Lateinische Buchstabenkürzel anzeigen',
           'empty.soundOff.title': 'Ton ist ausgeschaltet',
           'empty.soundOff.copy': 'Tonspuren und automatische Übersetzung sind ausgeblendet, solange das Ton-Widget aus ist. Aktiviere „Ton“ unten, dann erscheinen die Sprachen hier.',
           'empty.allOff.title': 'Alle Widgets sind ausgeblendet',
@@ -2166,8 +2191,8 @@
           'dock.soundAria': 'Tonspurauswahl anzeigen',
           'speed.title': 'Tempo',
           'speed.trigger': 'Tempo {value}. Geschwindigkeitsliste öffnen',
-          'speed.down': 'Geschwindigkeit um 0,25× verringern',
-          'speed.up': 'Geschwindigkeit um 0,25× erhöhen',
+          'speed.down': 'Geschwindigkeit um 0,05× verringern',
+          'speed.up': 'Geschwindigkeit um 0,05× erhöhen',
           'speed.choose': 'Wiedergabegeschwindigkeit wählen',
           'speed.triggerTitle': 'Tempo wählen',
           'speed.triggerTitleClose': 'Geschwindigkeitsliste schließen',
@@ -2195,6 +2220,9 @@
           'auto.title': '自动开启翻译',
           'auto.sub': '在新视频上 · {lang}',
           'ui.label': '界面语言',
+          'style.group': '语言标识样式',
+          'style.flags': '显示国旗',
+          'style.codes': '显示拉丁字母代码',
           'empty.soundOff.title': '声音已关闭',
           'empty.soundOff.copy': '声音控件关闭时，音轨和自动翻译会隐藏。开启下方的“声音”，语言列表就会出现在这里。',
           'empty.allOff.title': '所有控件已隐藏',
@@ -2208,8 +2236,8 @@
           'dock.soundAria': '显示音轨选择',
           'speed.title': '速度',
           'speed.trigger': '速度 {value}。打开速度列表',
-          'speed.down': '降低 0.25× 速度',
-          'speed.up': '提高 0.25× 速度',
+          'speed.down': '降低 0.05× 速度',
+          'speed.up': '提高 0.05× 速度',
           'speed.choose': '选择播放速度',
           'speed.triggerTitle': '选择速度',
           'speed.triggerTitleClose': '关闭速度列表',
@@ -2237,6 +2265,9 @@
           'auto.title': 'تفعيل الترجمة التلقائية',
           'auto.sub': 'على الفيديوهات الجديدة · {lang}',
           'ui.label': 'لغة الواجهة',
+          'style.group': 'نمط رمز اللغة',
+          'style.flags': 'إظهار الأعلام',
+          'style.codes': 'إظهار رموز الأحرف اللاتينية',
           'empty.soundOff.title': 'الصوت متوقف',
           'empty.soundOff.copy': 'تُخفى المسارات الصوتية والترجمة التلقائية عند إيقاف أداة الصوت. شغّل «الصوت» أدناه لتظهر اللغات هنا.',
           'empty.allOff.title': 'كل الأدوات مخفية',
@@ -2250,8 +2281,8 @@
           'dock.soundAria': 'إظهار اختيار المسار الصوتي',
           'speed.title': 'السرعة',
           'speed.trigger': 'السرعة {value}. فتح قائمة السرعات',
-          'speed.down': 'خفض السرعة بمقدار 0.25×',
-          'speed.up': 'زيادة السرعة بمقدار 0.25×',
+          'speed.down': 'خفض السرعة بمقدار 0.05×',
+          'speed.up': 'زيادة السرعة بمقدار 0.05×',
           'speed.choose': 'اختر سرعة التشغيل',
           'speed.triggerTitle': 'اختيار السرعة',
           'speed.triggerTitleClose': 'إغلاق قائمة السرعات',
@@ -2307,7 +2338,8 @@
         availableTrackIds: [...ALL_TRACK_IDS],
         autoTranslate: false,
         presetKey: 'start',
-        uiLanguage: 'en'
+        uiLanguage: 'en',
+        badgeStyle: 'flags'
       };
 
       const $ = (selector, root = document) => root.querySelector(selector);
@@ -2413,6 +2445,7 @@
         const row = (track) => `
           <button class="track-row" type="button" role="radio" aria-checked="false" data-track="${track.id}" tabindex="-1">
             <img class="track-flag" src="${track.flag}" width="22" height="16" alt="">
+            <span class="track-code" aria-hidden="true">${track.short}</span>
             <span class="track-name">${track.name}</span>
             ${track.original ? `<span class="track-tag" data-i18n="sound.original">${t('sound.original')}</span>` : ''}
             <span class="track-check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
@@ -2468,7 +2501,15 @@
           el.dir = info.dir;
         });
         $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-        uiLanguageCurrent.textContent = info.name;
+        uiLanguageCurrent.textContent = info.short;
+        uiLanguageButton.setAttribute('aria-label', `${t('ui.label')}: ${info.name}`);
+        uiLanguageButton.title = `${t('ui.label')}: ${info.name}`;
+        uiLanguageMenu.setAttribute('aria-label', t('ui.label'));
+        $('#trackStyleFlags').setAttribute('aria-label', t('style.flags'));
+        $('#trackStyleFlags').title = t('style.flags');
+        $('#trackStyleCodes').setAttribute('aria-label', t('style.codes'));
+        $('#trackStyleCodes').title = t('style.codes');
+        $('.track-style').setAttribute('aria-label', t('style.group'));
         syncUiLanguageOptions();
       }
 
@@ -2532,7 +2573,8 @@
         $('#railAudioWrap').hidden = !f.sound;
         $('#soundSection').hidden = !f.sound;
         $('#emptyState').hidden = f.sound;
-        $('#autoRow').hidden = !f.sound;
+        $('#autoRow').hidden = false;
+        $('#autoRow').classList.toggle('is-sound-off', !f.sound);
         controlRail.classList.toggle('is-bare', !anyVisible);
 
         if (!f.sound) {
@@ -2592,8 +2634,11 @@
         audioToggle.setAttribute('aria-label', audioLabel);
         audioToggle.title = audioLabel;
         $('#audioCode').textContent = (translating ? activeTrack : pref).short;
-        trackList.setAttribute('aria-label', t('sound.aria'));
-        $('#trackCount').textContent = t('sound.count', { n: list.length });
+        trackList.setAttribute('aria-label', `${t('sound.aria')} · ${t('sound.count', { n: list.length })}`);
+        const codesMode = state.badgeStyle === 'codes';
+        trackList.classList.toggle('is-codes', codesMode);
+        $('#trackStyleFlags').setAttribute('aria-pressed', String(!codesMode));
+        $('#trackStyleCodes').setAttribute('aria-pressed', String(codesMode));
         $$('[data-track]', trackList).forEach((row) => {
           const active = row.dataset.track === state.activeTrackId;
           row.classList.toggle('is-active', active);
@@ -2638,7 +2683,6 @@
         $('[data-status="quality"]').classList.toggle('is-off', !f.quality);
         $('[data-status="sound"]').classList.toggle('is-off', !f.sound);
         const soundValue = $('[data-status="sound"] .status-row__value');
-        soundValue.classList.toggle('status-row__value--red', f.sound && translating);
         soundValue.classList.toggle('status-row__value--locked', f.sound && locked);
         $$('[data-preset]', presetGrid).forEach((button) => {
           button.setAttribute('aria-pressed', String(button.dataset.preset === state.presetKey));
@@ -2930,8 +2974,8 @@
       }
 
       function bindEvents() {
-        $('#speedDown').addEventListener('click', () => changeSpeed(state.speed - 0.25));
-        $('#speedUp').addEventListener('click', () => changeSpeed(state.speed + 0.25));
+        $('#speedDown').addEventListener('click', () => changeSpeed(state.speed - SPEED_STEP));
+        $('#speedUp').addEventListener('click', () => changeSpeed(state.speed + SPEED_STEP));
         speedValueBtn.addEventListener('click', (event) => togglePanel('speed', event.currentTarget));
         qualityButton.addEventListener('click', (event) => togglePanel('quality', event.currentTarget));
         audioToggle.addEventListener('click', toggleTranslation);
@@ -2979,6 +3023,14 @@
           chooseTrack(next.dataset.track);
           next.focus({ preventScroll: false });
         });
+        const setBadgeStyle = (style) => {
+          if (state.badgeStyle === style) return;
+          state.badgeStyle = style;
+          render();
+          announce(style === 'codes' ? 'Языки показаны буквенными кодами.' : 'Языки показаны флагами.');
+        };
+        $('#trackStyleFlags').addEventListener('click', () => setBadgeStyle('flags'));
+        $('#trackStyleCodes').addEventListener('click', () => setBadgeStyle('codes'));
 
         // Нижние чекбоксы и автоперевод.
         $$('.feature-toggle__input').forEach((input) => {

@@ -23,7 +23,8 @@ function findChromium() {
 }
 
 const outputs = [
-  { id: 'shot-controls', file: 'screenshots/01-sound-and-speed.png' },
+  { id: 'shot-controls', file: 'screenshots/01-controls-in-player.png' },
+  { id: 'shot-tracks', file: 'screenshots/02-audio-tracks.png' },
   { id: 'promo-small', file: 'promo-small-440x280.png' },
 ];
 

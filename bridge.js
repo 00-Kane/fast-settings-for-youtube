@@ -10,6 +10,9 @@
   const SHOW_FLAGS_KEY = 'showFlags';
   const UI_LANGUAGE_KEY = 'uiLanguage';
   const PLAYBACK_RATE_KEY = 'playbackRate';
+  const SHOW_SPEED_KEY = 'showSpeed';
+  const SHOW_QUALITY_KEY = 'showQuality';
+  const SHOW_SOUND_KEY = 'showSound';
   const UI_LANGUAGES = new Set(['en', 'ru', 'es', 'fr', 'de', 'zh', 'ar']);
 
   let lastState = null;
@@ -18,6 +21,9 @@
   let showFlags = true;
   let uiLanguage = 'en';
   let playbackRate = null;
+  let showSpeed = true;
+  let showQuality = false;
+  let showSound = true;
   let configRequest = 0;
 
   function normalizeCode(value) {
@@ -74,8 +80,14 @@
     let flags = true;
     let ui = 'en';
     let rate = null;
+    let speed = true;
+    let quality = false;
+    let sound = true;
     try {
-      const stored = await chrome.storage.local.get([LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY, PLAYBACK_RATE_KEY]);
+      const stored = await chrome.storage.local.get([
+        LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY, PLAYBACK_RATE_KEY,
+        SHOW_SPEED_KEY, SHOW_QUALITY_KEY, SHOW_SOUND_KEY,
+      ]);
       const languageValue = stored && stored[LANGUAGE_KEY];
       if (typeof languageValue === 'string') {
         const normalized = normalizeCode(languageValue);
@@ -85,10 +97,16 @@
       if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
       if (stored) ui = normalizeUiLanguage(stored[UI_LANGUAGE_KEY]);
       if (stored) rate = normalizePlaybackRate(stored[PLAYBACK_RATE_KEY]);
+      if (stored && typeof stored[SHOW_SPEED_KEY] === 'boolean') speed = stored[SHOW_SPEED_KEY];
+      if (stored && typeof stored[SHOW_QUALITY_KEY] === 'boolean') quality = stored[SHOW_QUALITY_KEY];
+      if (stored && typeof stored[SHOW_SOUND_KEY] === 'boolean') sound = stored[SHOW_SOUND_KEY];
     } catch (_) {
       // Если хранилище недоступно, работаем с языком браузера и выключенным автозапуском.
     }
-    return { language, autoEnable: auto, showFlags: flags, uiLanguage: ui, playbackRate: rate };
+    return {
+      language, autoEnable: auto, showFlags: flags, uiLanguage: ui, playbackRate: rate,
+      showSpeed: speed, showQuality: quality, showSound: sound,
+    };
   }
 
   async function sendConfig() {
@@ -100,12 +118,18 @@
     showFlags = config.showFlags;
     uiLanguage = config.uiLanguage;
     playbackRate = config.playbackRate;
+    showSpeed = config.showSpeed;
+    showQuality = config.showQuality;
+    showSound = config.showSound;
     postToPage('CONFIG', {
       lang: config.language,
       autoEnable: config.autoEnable,
       showFlags: config.showFlags,
       uiLanguage: config.uiLanguage,
       playbackRate: config.playbackRate,
+      showSpeed: config.showSpeed,
+      showQuality: config.showQuality,
+      showSound: config.showSound,
     });
   }
 
@@ -141,6 +165,12 @@
     if (normalized === null) return;
     try {
       await chrome.storage.local.set({ [PLAYBACK_RATE_KEY]: normalized });
+    } catch (_) {}
+  }
+
+  async function saveVisibility(key, value) {
+    try {
+      await chrome.storage.local.set({ [key]: Boolean(value) });
     } catch (_) {}
   }
 
@@ -217,6 +247,18 @@
     }
     if (message.type === 'SET_PLAYBACK_RATE') {
       savePlaybackRate(message.value);
+      return;
+    }
+    if (message.type === 'SET_SHOW_SPEED') {
+      saveVisibility(SHOW_SPEED_KEY, message.value);
+      return;
+    }
+    if (message.type === 'SET_SHOW_QUALITY') {
+      saveVisibility(SHOW_QUALITY_KEY, message.value);
+      return;
+    }
+    if (message.type === 'SET_SHOW_SOUND') {
+      saveVisibility(SHOW_SOUND_KEY, message.value);
     }
   });
 
@@ -231,11 +273,17 @@
         showFlags,
         uiLanguage,
         playbackRate,
+        showSpeed,
+        showQuality,
+        showSound,
       });
       return undefined;
     }
     if (message.type === 'YAS_GET_PREFERENCE') {
-      sendResponse({ ok: true, preferredLanguage, autoEnable, showFlags, uiLanguage, playbackRate });
+      sendResponse({
+        ok: true, preferredLanguage, autoEnable, showFlags, uiLanguage, playbackRate,
+        showSpeed, showQuality, showSound,
+      });
       return undefined;
     }
     return undefined;
@@ -247,7 +295,10 @@
       || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)
       || Object.prototype.hasOwnProperty.call(changes, UI_LANGUAGE_KEY)
-      || Object.prototype.hasOwnProperty.call(changes, PLAYBACK_RATE_KEY)) {
+      || Object.prototype.hasOwnProperty.call(changes, PLAYBACK_RATE_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, SHOW_SPEED_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, SHOW_QUALITY_KEY)
+      || Object.prototype.hasOwnProperty.call(changes, SHOW_SOUND_KEY)) {
       lastState = null;
       sendConfig();
     }

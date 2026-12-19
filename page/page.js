@@ -17,7 +17,9 @@
   const SWITCH_CONFIRM_TIMEOUT_MS = 3500;
   const SPEED_CLOSE_DELAY_MS = 220;
   const SPEED_HOVER_INTENT_MS = 300;
+  const SETTINGS_POINTER_CLOSE_MS = 220;
   const SPEED_RAIL_ID = 'yas-speed-rail';
+  const QUALITY_RAIL_ID = 'yas-quality-rail';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -38,6 +40,22 @@
         { tag: 'path', attrs: { d: 'M2.4 4.3 6 7.9l3.6-3.6', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
       ],
     },
+    minus: {
+      viewBox: '0 0 24 24',
+      width: '15',
+      height: '15',
+      children: [
+        { tag: 'path', attrs: { d: 'M5 12h14', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round' } },
+      ],
+    },
+    plus: {
+      viewBox: '0 0 24 24',
+      width: '15',
+      height: '15',
+      children: [
+        { tag: 'path', attrs: { d: 'M12 5v14M5 12h14', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round' } },
+      ],
+    },
     check: {
       viewBox: '0 0 16 16',
       width: '14',
@@ -54,11 +72,68 @@
         { tag: 'path', attrs: { d: 'M9.8 3.2 5 8l4.8 4.8', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
       ],
     },
+    notes: {
+      viewBox: '0 0 24 24',
+      width: '18',
+      height: '18',
+      children: [
+        { tag: 'ellipse', attrs: { cx: '6.2', cy: '18', rx: '3.4', ry: '2.5', transform: 'rotate(-22 6.2 18)', fill: 'currentColor' } },
+        { tag: 'ellipse', attrs: { cx: '16.8', cy: '15.4', rx: '3.4', ry: '2.5', transform: 'rotate(-22 16.8 15.4)', fill: 'currentColor' } },
+        { tag: 'rect', attrs: { x: '8.6', y: '5.4', width: '1.4', height: '12.5', fill: 'currentColor' } },
+        { tag: 'rect', attrs: { x: '19.2', y: '2.4', width: '1.4', height: '13', fill: 'currentColor' } },
+        { tag: 'path', attrs: { d: 'M8.6 5.1 20.6 1.9v2.8L8.6 7.9z', fill: 'currentColor' } },
+      ],
+    },
+    lock: {
+      viewBox: '0 0 24 24',
+      width: '16',
+      height: '16',
+      children: [
+        { tag: 'path', attrs: { d: 'M12 17a2 2 0 0 0 2-2a2 2 0 0 0-2-2a2 2 0 0 0-2 2a2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5a5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3', fill: 'currentColor' } },
+      ],
+    },
+    funnel: {
+      viewBox: '0 0 24 24',
+      width: '18',
+      height: '18',
+      children: [
+        { tag: 'path', attrs: { d: 'M6 13h12v-2H6M3 6v2h18V6M10 18h4v-2h-4z', fill: 'currentColor' } },
+      ],
+    },
+    rabbit: {
+      viewBox: '0 0 24 24',
+      width: '18',
+      height: '18',
+      children: [
+        { tag: 'path', attrs: { d: 'M13 16a3 3 0 0 1 2.24 5M18 12h.01', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
+        { tag: 'path', attrs: { d: 'M18 21h-8a4 4 0 0 1-4-4a7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
+        { tag: 'path', attrs: { d: 'M20 8.54V4a2 2 0 1 0-4 0v3m-8.388 5.524a3 3 0 1 0-1.6 4.3', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
+      ],
+    },
+    flag: {
+      viewBox: '0 0 24 24',
+      width: '16',
+      height: '16',
+      children: [
+        { tag: 'path', attrs: { d: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z', fill: 'currentColor' } },
+      ],
+    },
+    close: {
+      viewBox: '0 0 24 24',
+      width: '16',
+      height: '16',
+      children: [
+        { tag: 'path', attrs: { d: 'M18 6 6 18M6 6l12 12', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
+      ],
+    },
   });
 
   let preferredCode = LANGS.getDefaultLanguage(navigator.language || 'en');
   let autoEnable = false;
   let showFlags = true;
+  let showSpeed = true;
+  let showQuality = false;
+  let showSound = true;
   let uiLanguage = I18N.DEFAULT;
   let playbackRatePreference = null;
   let configReceived = false;
@@ -70,8 +145,11 @@
 
   let controlEl = null;
   let toggleBtn = null;
-  let arrowBtn = null;
   let controlHost = null;
+  let railEl = null;
+  let voiceEl = null;
+  let settingsButton = null;
+  let sepEls = {};
   let speedEl = null;
   let speedToggle = null;
   let speedValueEl = null;
@@ -79,26 +157,40 @@
   let speedMinusBtn = null;
   let speedPlusBtn = null;
   let speedPresetButtons = [];
-  let speedOpen = false;
-  let speedPinned = false;
-  let speedHovered = false;
-  let speedCloseTimer = 0;
-  let speedOpenTimer = 0;
-  let speedPointerVisitedStep = false;
+  let localOpen = null;
+  let localPinned = false;
+  let localHovered = false;
+  let localOpenTimer = 0;
+  let localCloseTimer = 0;
+  let localPending = null;
+  let qualityEl = null;
+  let qualityToggle = null;
+  let qualityValueEl = null;
+  let qualityRail = null;
+  let qualityOptionsEl = null;
+  let qualityPresetButtons = [];
+  let qualityPreference = 'auto';
+  let actualQuality = 'auto';
+  let availableQualities = [];
   let actualPlaybackRate = CORE.PLAYBACK_RATE_DEFAULT;
   let speedAppliedVideoId = '';
 
   let panelEl = null;
   let panelPlayer = null;
   let panelOpen = false;
-  let panelView = 'languages';
-  let panelAutoInput = null;
-  let panelAutoState = null;
-  let panelFlagsInput = null;
-  let panelFlagsState = null;
+  let panelCloseButton = null;
+  let panelStyleFlagsBtn = null;
+  let panelStyleCodesBtn = null;
+  let panelAutoSwitch = null;
+  let panelAutoSubEl = null;
+  let panelUiCode = null;
   let panelUiTrigger = null;
   let panelUiMenu = null;
   let panelUiMenuOpen = false;
+  let panelPointerCloseTimer = 0;
+  let pointerCloseSuppressed = false;
+  let pointerX = -1;
+  let pointerY = -1;
 
   let toastEl = null;
   let toastTimer = 0;
@@ -182,7 +274,11 @@
       state.videoId || '',
       state.status || '',
       state.preferred || '',
+      state.autoEnable ? '1' : '0',
       state.showFlags === false ? '0' : '1',
+      showSpeed ? '1' : '0',
+      showQuality ? '1' : '0',
+      showSound ? '1' : '0',
       uiLanguage,
       state.targetTrackId || '',
       state.originalTrackId || '',
@@ -254,18 +350,24 @@
     return `${CORE.formatPlaybackRate(value)}×`;
   }
 
-  function clearSpeedCloseTimer() {
-    if (speedCloseTimer) {
-      clearTimeout(speedCloseTimer);
-      speedCloseTimer = 0;
+  function clearLocalOpenTimer() {
+    if (localOpenTimer) {
+      clearTimeout(localOpenTimer);
+      localOpenTimer = 0;
     }
   }
 
-  function clearSpeedOpenTimer() {
-    if (speedOpenTimer) {
-      clearTimeout(speedOpenTimer);
-      speedOpenTimer = 0;
+  function clearLocalCloseTimer() {
+    if (localCloseTimer) {
+      clearTimeout(localCloseTimer);
+      localCloseTimer = 0;
     }
+  }
+
+  function cancelLocalPopoverTimers() {
+    clearLocalOpenTimer();
+    clearLocalCloseTimer();
+    localPending = null;
   }
 
   function renderSpeedControl() {
@@ -277,10 +379,14 @@
     const toggleLabel = t('page.speed.toggle', { rate: displayText });
     speedToggle.setAttribute('aria-label', toggleLabel);
     speedToggle.title = toggleLabel;
-    speedToggle.setAttribute('aria-expanded', String(speedOpen));
-    speedEl.dataset.open = String(speedOpen);
+    speedToggle.setAttribute('aria-expanded', String(localOpen === 'speed'));
+    speedEl.dataset.open = String(localOpen === 'speed');
     speedEl.dataset.modified = String(Math.abs(normalized - CORE.PLAYBACK_RATE_DEFAULT) > 0.0001);
-    if (speedRail) speedRail.setAttribute('aria-label', t('page.speed.group'));
+    if (speedRail) {
+      speedRail.setAttribute('aria-label', t('page.speed.group'));
+      const headingLabel = speedRail.querySelector('.yas-local-pop__title-label');
+      if (headingLabel) headingLabel.textContent = t('page.speed.title');
+    }
 
     if (speedMinusBtn) {
       const target = CORE.stepPlaybackRate(normalized, -1);
@@ -420,91 +526,156 @@
     renderSpeedControl();
   }
 
-  function handleSpeedPointerEnter() {
-    speedHovered = true;
-    clearSpeedCloseTimer();
-    if (panelOpen) return;
-    if (speedOpen) return;
-    // Если курсор только что прошёл через − или +, не раскрываем меню на
-    // случайном пересечении центрального числа. Осознанное наведение
-    // срабатывает через hover intent; прямой заход с видео — сразу.
-    if (speedPointerVisitedStep) {
-      clearSpeedOpenTimer();
-      speedOpenTimer = setTimeout(() => {
-        speedOpenTimer = 0;
-        if (panelOpen || speedPinned || !speedHovered || speedOpen) return;
-        speedOpen = true;
-        renderSpeedControl();
-      }, SPEED_HOVER_INTENT_MS);
-      return;
+  function localPopoverInfo(name) {
+    if (name === 'speed') {
+      return { root: speedEl, trigger: speedToggle, rail: speedRail };
     }
-    speedOpen = true;
-    renderSpeedControl();
+    if (name === 'quality') {
+      return { root: qualityEl, trigger: qualityToggle, rail: qualityRail };
+    }
+    return null;
   }
 
-  function handleSpeedPointerLeave() {
-    speedHovered = false;
-    clearSpeedOpenTimer();
-    if (speedPinned || !speedOpen) return;
-    clearSpeedCloseTimer();
-    speedCloseTimer = setTimeout(() => {
-      speedCloseTimer = 0;
-      if (!speedOpen || speedPinned || speedHovered) return;
-      speedOpen = false;
-      renderSpeedControl();
+  function isFeatureShown(name) {
+    if (name === 'speed') return showSpeed;
+    if (name === 'quality') return showQuality;
+    return false;
+  }
+
+  function renderLocalPopovers() {
+    for (const name of ['speed', 'quality']) {
+      const info = localPopoverInfo(name);
+      if (!info || !info.root) continue;
+      const open = localOpen === name;
+      info.root.dataset.open = String(open);
+      if (info.trigger) info.trigger.setAttribute('aria-expanded', String(open));
+      if (info.rail) {
+        info.rail.setAttribute('aria-hidden', String(!open));
+        info.rail.inert = !open;
+      }
+    }
+  }
+
+  function closeLocalPopover(options) {
+    const returnFocus = Boolean(options && options.returnFocus);
+    if (!localOpen) return;
+    const info = localPopoverInfo(localOpen);
+    const active = document.activeElement;
+    const focusInside = Boolean(info && info.rail && active && info.rail.contains(active));
+    const trigger = info && info.trigger;
+    cancelLocalPopoverTimers();
+    localOpen = null;
+    localPinned = false;
+    localHovered = false;
+    renderLocalPopovers();
+    if (returnFocus && focusInside && trigger) trigger.focus({ preventScroll: true });
+  }
+
+  function scheduleLocalPopoverClose() {
+    if (!localOpen || localPinned) return;
+    clearLocalCloseTimer();
+    localCloseTimer = setTimeout(() => {
+      localCloseTimer = 0;
+      if (!localOpen || localPinned) return;
+      localOpen = null;
+      localHovered = false;
+      renderLocalPopovers();
     }, SPEED_CLOSE_DELAY_MS);
   }
 
-  function handleSpeedStepPointerEnter() {
-    speedPointerVisitedStep = true;
+  function onLocalTriggerEnter(name, event) {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    clearLocalCloseTimer();
+    if (!isFeatureShown(name) || panelOpen) {
+      clearLocalOpenTimer();
+      localPending = null;
+      return;
+    }
+    if (localOpen === name) {
+      clearLocalOpenTimer();
+      localPending = null;
+      return;
+    }
+    // Закреплённый кликом список не перебивается простым наведением.
+    if (localOpen && localPinned) return;
+    clearLocalOpenTimer();
+    localPending = name;
+    const from = event.relatedTarget;
+    const delay = from instanceof Node && controlEl && controlEl.contains(from)
+      ? SPEED_HOVER_INTENT_MS
+      : 0;
+    const open = () => {
+      if (localPending !== name) return;
+      localOpenTimer = 0;
+      localPending = null;
+      if (panelOpen || !isFeatureShown(name)) return;
+      if (localOpen && localPinned) return;
+      localOpen = name;
+      localPinned = false;
+      localHovered = true;
+      renderLocalPopovers();
+    };
+    if (delay === 0) open();
+    else localOpenTimer = setTimeout(open, delay);
   }
 
-  function handleSpeedRootPointerLeave() {
-    speedPointerVisitedStep = false;
+  function onLocalTriggerLeave() {
+    clearLocalOpenTimer();
+    localPending = null;
+    localHovered = false;
+    scheduleLocalPopoverClose();
   }
 
-  function handleSpeedToggleClick(event) {
+  function onLocalRailEnter() {
+    clearLocalCloseTimer();
+  }
+
+  function onLocalRailLeave() {
+    localHovered = false;
+    scheduleLocalPopoverClose();
+  }
+
+  function toggleLocalPopover(name, event) {
     event.preventDefault();
     event.stopPropagation();
-    clearSpeedOpenTimer();
-    if (speedPinned) {
-      speedPinned = false;
-      clearSpeedCloseTimer();
-      if (!speedHovered) speedOpen = false;
-      renderSpeedControl();
+    cancelLocalPopoverTimers();
+    if (localOpen === name) {
+      if (!localPinned) {
+        localPinned = true;
+        renderLocalPopovers();
+        return;
+      }
+      closeLocalPopover({ returnFocus: true });
       return;
     }
     if (panelOpen) closePanel(false);
-    clearSpeedCloseTimer();
-    speedPinned = true;
-    speedOpen = true;
-    renderSpeedControl();
+    localOpen = name;
+    localPinned = true;
+    localHovered = false;
+    renderLocalPopovers();
   }
 
-  function handleSpeedKeydown(event) {
+  function handleLocalKeydown(name, event) {
     event.stopPropagation();
-    if (event.key !== 'Escape' || !speedOpen) return;
+    if (event.key !== 'Escape' || localOpen !== name) return;
     event.preventDefault();
-    const active = document.activeElement;
-    const shouldMoveFocus = Boolean(active && speedEl && speedEl.contains(active) && active !== speedToggle);
-    clearSpeedOpenTimer();
-    speedPinned = false;
-    speedHovered = false;
-    clearSpeedCloseTimer();
-    speedOpen = false;
-    renderSpeedControl();
-    if (shouldMoveFocus && speedToggle) speedToggle.focus({ preventScroll: true });
+    const info = localPopoverInfo(name);
+    const shouldMoveFocus = Boolean(info && info.rail && info.rail.contains(document.activeElement));
+    closeLocalPopover({ returnFocus: shouldMoveFocus });
   }
 
   function onDocumentSpeedPointerDown(event) {
-    clearSpeedOpenTimer();
-    if (!speedPinned) return;
+    clearLocalOpenTimer();
+    localPending = null;
+    if (!localOpen) return;
+    const info = localPopoverInfo(localOpen);
     const target = event.target;
-    if (speedEl && target instanceof Node && speedEl.contains(target)) return;
-    speedPinned = false;
-    clearSpeedCloseTimer();
-    speedOpen = false;
-    renderSpeedControl();
+    if (info && info.root && target instanceof Node && info.root.contains(target)) return;
+    cancelLocalPopoverTimers();
+    localOpen = null;
+    localPinned = false;
+    localHovered = false;
+    renderLocalPopovers();
   }
 
   function onDocumentRateChange(event) {
@@ -526,12 +697,14 @@
     const value = createEl('span', 'yas-speed__value', speedRateText(actualPlaybackRate));
     value.setAttribute('aria-hidden', 'true');
     toggle.appendChild(value);
-    toggle.addEventListener('click', handleSpeedToggleClick);
+    toggle.addEventListener('click', (event) => toggleLocalPopover('speed', event));
+    toggle.addEventListener('pointerenter', (event) => onLocalTriggerEnter('speed', event));
+    toggle.addEventListener('pointerleave', onLocalTriggerLeave);
 
-    const minus = createEl('button', 'yas-speed__step yas-speed__step--minus', '−');
+    const minus = createEl('button', 'yas-speed__step yas-speed__step--minus');
     minus.type = 'button';
     minus.dataset.speedAction = 'minus';
-    minus.addEventListener('pointerenter', handleSpeedStepPointerEnter);
+    minus.appendChild(createUiIcon('minus'));
     minus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -539,10 +712,10 @@
     });
     compact.appendChild(minus);
 
-    const plus = createEl('button', 'yas-speed__step yas-speed__step--plus', '+');
+    const plus = createEl('button', 'yas-speed__step yas-speed__step--plus');
     plus.type = 'button';
     plus.dataset.speedAction = 'plus';
-    plus.addEventListener('pointerenter', handleSpeedStepPointerEnter);
+    plus.appendChild(createUiIcon('plus'));
     plus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -552,37 +725,50 @@
     const rail = createEl('div', 'yas-speed__rail');
     rail.id = SPEED_RAIL_ID;
     rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-hidden', 'true');
+    rail.inert = true;
+
+    const head = createEl('div', 'yas-local-pop__head');
+    const heading = createEl('span', 'yas-local-pop__title');
+    heading.appendChild(createUiIcon('rabbit'));
+    heading.appendChild(createEl('span', 'yas-local-pop__title-label', t('page.speed.title')));
+    head.appendChild(heading);
+    head.appendChild(createEl('span', 'yas-local-pop__hint', '±0.05'));
+    rail.appendChild(head);
+    const options = createEl('div', 'yas-local-pop__options');
+    rail.appendChild(options);
 
     const presets = [];
     // Визуально и по порядку Tab: медленнее внизу, быстрее вверху. Меню
     // растёт вверх от числа, поэтому «быстрее» совпадает с движением вверх.
     for (const preset of CORE.PLAYBACK_RATE_PRESETS.slice().reverse()) {
-      const button = createEl('button', 'yas-speed__preset', speedRateText(preset));
+      const button = createEl('button', 'yas-speed__preset');
       button.type = 'button';
       button.dataset.speedAction = 'preset';
       button.dataset.speedValue = String(preset);
       button.setAttribute('aria-pressed', 'false');
+      button.appendChild(createEl('span', 'yas-speed__preset-label', speedRateText(preset)));
+      const check = createEl('span', 'yas-local-pop__check');
+      check.setAttribute('aria-hidden', 'true');
+      check.appendChild(createUiIcon('check'));
+      button.appendChild(check);
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         changePlaybackRate(preset);
+        closeLocalPopover({ returnFocus: true });
       });
       presets.push({ button, value: preset });
-      rail.appendChild(button);
+      options.appendChild(button);
     }
 
     compact.appendChild(toggle);
     compact.appendChild(plus);
     root.appendChild(compact);
     root.appendChild(rail);
-    // Меню раскрывает только центральное число. Кнопки − и + — обычные
-    // соседние кнопки: они работают и получают отклик без раскрытия меню.
-    toggle.addEventListener('pointerenter', handleSpeedPointerEnter);
-    toggle.addEventListener('pointerleave', handleSpeedPointerLeave);
-    rail.addEventListener('pointerenter', handleSpeedPointerEnter);
-    rail.addEventListener('pointerleave', handleSpeedPointerLeave);
-    root.addEventListener('pointerleave', handleSpeedRootPointerLeave);
-    root.addEventListener('keydown', handleSpeedKeydown);
+    rail.addEventListener('pointerenter', onLocalRailEnter);
+    rail.addEventListener('pointerleave', onLocalRailLeave);
+    root.addEventListener('keydown', (event) => handleLocalKeydown('speed', event));
     root.addEventListener('keyup', stopEvents);
     root.addEventListener('click', stopEvents);
     ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
@@ -596,6 +782,217 @@
     speedPlusBtn = plus;
     speedPresetButtons = presets;
     renderSpeedControl();
+    renderLocalPopovers();
+    return root;
+  }
+
+  /* ── Качество видео ─────────────────────────────────────────────────── */
+
+  const QUALITY_LEVEL_INFO = Object.freeze({
+    highres: { label: '4320p', hint: '8K' },
+    hd2160: { label: '2160p', hint: '4K' },
+    hd1440: { label: '1440p', hint: '2K' },
+    hd1080: { label: '1080p', hint: 'Full HD' },
+    hd720: { label: '720p', hint: 'HD' },
+    large: { label: '480p', hint: 'SD' },
+    medium: { label: '360p', hint: 'SD' },
+    small: { label: '240p', hint: 'SD' },
+    tiny: { label: '144p', hint: 'SD' },
+  });
+  const QUALITY_ORDER = Object.freeze(Object.keys(QUALITY_LEVEL_INFO));
+
+  function qualityDisplayInfo(key) {
+    if (!key || key === 'auto') {
+      return { key: 'auto', label: t('page.quality.auto'), hint: t('page.quality.autoHint') };
+    }
+    const info = QUALITY_LEVEL_INFO[key];
+    return info
+      ? { key, label: info.label, hint: info.hint }
+      : { key, label: String(key), hint: '' };
+  }
+
+  function displayedQualityKey() {
+    if (qualityPreference !== 'auto') return qualityPreference;
+    if (actualQuality && actualQuality !== 'auto') return actualQuality;
+    return 'auto';
+  }
+
+  function syncQualityFromPlayer(player) {
+    if (!player) return;
+    let levels = [];
+    try {
+      if (typeof player.getAvailableQualityLevels === 'function') {
+        const raw = player.getAvailableQualityLevels();
+        if (raw && typeof raw[Symbol.iterator] === 'function') levels = Array.from(raw);
+      }
+    } catch (_) {}
+    levels = levels.map(String)
+      .filter((level, index, list) => QUALITY_LEVEL_INFO[level] && list.indexOf(level) === index)
+      .sort((a, b) => QUALITY_ORDER.indexOf(a) - QUALITY_ORDER.indexOf(b));
+    let nextActual = 'auto';
+    try {
+      if (typeof player.getPlaybackQuality === 'function') {
+        const rawQuality = String(player.getPlaybackQuality() || 'auto');
+        if (rawQuality === 'auto' || QUALITY_LEVEL_INFO[rawQuality]) nextActual = rawQuality;
+      }
+    } catch (_) {}
+    const levelsChanged = levels.join('|') !== availableQualities.join('|');
+    const actualChanged = nextActual !== actualQuality;
+    availableQualities = levels;
+    actualQuality = nextActual;
+    if (qualityPreference !== 'auto' && !availableQualities.includes(qualityPreference)) {
+      qualityPreference = 'auto';
+    }
+    if (levelsChanged) buildQualityOptions();
+    if (levelsChanged || actualChanged) renderQualityControl();
+  }
+
+  function buildQualityOptions() {
+    if (!qualityOptionsEl) return;
+    qualityOptionsEl.replaceChildren();
+    qualityPresetButtons = [];
+    const keys = ['auto', ...availableQualities];
+    for (const key of keys) {
+      const info = qualityDisplayInfo(key);
+      const button = createEl('button', 'yas-quality__option');
+      button.type = 'button';
+      button.dataset.quality = key;
+      button.setAttribute('aria-pressed', 'false');
+      const main = createEl('span', 'yas-quality__option-main');
+      main.appendChild(createEl('span', 'yas-quality__option-label', info.label));
+      if (info.hint) main.appendChild(createEl('span', 'yas-quality__option-hint', info.hint));
+      button.appendChild(main);
+      const check = createEl('span', 'yas-local-pop__check');
+      check.setAttribute('aria-hidden', 'true');
+      check.appendChild(createUiIcon('check'));
+      button.appendChild(check);
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        chooseQuality(key);
+      });
+      qualityPresetButtons.push({ button, key, info });
+      qualityOptionsEl.appendChild(button);
+    }
+  }
+
+  function renderQualityControl() {
+    if (!qualityEl || !qualityToggle || !qualityValueEl) return;
+    const display = qualityDisplayInfo(displayedQualityKey());
+    if (qualityValueEl.textContent !== display.label) qualityValueEl.textContent = display.label;
+    const label = t('page.quality.trigger', { value: display.label });
+    qualityToggle.setAttribute('aria-label', label);
+    qualityToggle.title = label;
+    qualityEl.dataset.modified = String(qualityPreference !== 'auto');
+    if (qualityRail) {
+      qualityRail.setAttribute('aria-label', t('page.quality.choose'));
+      const headingLabel = qualityRail.querySelector('.yas-local-pop__title-label');
+      if (headingLabel) headingLabel.textContent = t('page.quality.title');
+      const hint = qualityRail.querySelector('.yas-local-pop__hint');
+      if (hint) hint.textContent = qualityPreference === 'auto' ? t('page.quality.auto') : display.label;
+    }
+    for (const entry of qualityPresetButtons) {
+      const active = entry.key === qualityPreference;
+      entry.button.setAttribute('aria-pressed', String(active));
+      entry.button.dataset.active = String(active);
+      const value = entry.info.key === 'auto'
+        ? `${entry.info.label} — ${entry.info.hint}`
+        : [entry.info.label, entry.info.hint].filter(Boolean).join(' ');
+      entry.button.setAttribute('aria-label', value);
+    }
+  }
+
+  function applyQualityToPlayer(player, key) {
+    if (!player) return false;
+    try {
+      if (typeof player.setPlaybackQualityRange === 'function') {
+        player.setPlaybackQualityRange(key, key);
+        return true;
+      }
+    } catch (error) {
+      console.warn('[Fast Settings] Could not change video quality:', error);
+    }
+    try {
+      if (typeof player.setPlaybackQuality === 'function') {
+        player.setPlaybackQuality(key);
+        return true;
+      }
+    } catch (error) {
+      console.warn('[Fast Settings] Could not change video quality:', error);
+    }
+    return false;
+  }
+
+  function chooseQuality(key) {
+    const player = document.querySelector('#movie_player');
+    if (!player) return;
+    if (key === qualityPreference) {
+      closeLocalPopover({ returnFocus: true });
+      return;
+    }
+    const previous = qualityPreference;
+    qualityPreference = key;
+    if (!applyQualityToPlayer(player, key)) {
+      qualityPreference = previous;
+      renderQualityControl();
+      showToast(t('page.toast.qualityError'));
+      return;
+    }
+    syncQualityFromPlayer(player);
+    renderQualityControl();
+    closeLocalPopover({ returnFocus: true });
+  }
+
+  function createQualityControl() {
+    const root = createEl('span', 'yas-quality');
+    root.dataset.open = 'false';
+    root.dataset.modified = 'false';
+    const toggle = createEl('button', 'yas-quality__toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', QUALITY_RAIL_ID);
+    toggle.setAttribute('aria-expanded', 'false');
+    const value = createEl('span', 'yas-quality__value');
+    value.setAttribute('aria-hidden', 'true');
+    toggle.appendChild(value);
+    const chevron = createUiIcon('chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    toggle.appendChild(chevron);
+    toggle.addEventListener('click', (event) => toggleLocalPopover('quality', event));
+    toggle.addEventListener('pointerenter', (event) => onLocalTriggerEnter('quality', event));
+    toggle.addEventListener('pointerleave', onLocalTriggerLeave);
+    root.appendChild(toggle);
+
+    const rail = createEl('div', 'yas-quality__rail');
+    rail.id = QUALITY_RAIL_ID;
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-hidden', 'true');
+    rail.inert = true;
+    const head = createEl('div', 'yas-local-pop__head');
+    const heading = createEl('span', 'yas-local-pop__title');
+    heading.appendChild(createEl('span', 'yas-local-pop__title-label', t('page.quality.title')));
+    head.appendChild(heading);
+    head.appendChild(createEl('span', 'yas-local-pop__hint', ''));
+    rail.appendChild(head);
+    const options = createEl('div', 'yas-local-pop__options');
+    rail.appendChild(options);
+    rail.addEventListener('pointerenter', onLocalRailEnter);
+    rail.addEventListener('pointerleave', onLocalRailLeave);
+    root.addEventListener('keydown', (event) => handleLocalKeydown('quality', event));
+    root.addEventListener('keyup', stopEvents);
+    root.addEventListener('click', stopEvents);
+    ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
+      .forEach((type) => root.addEventListener(type, stopEvents));
+    root.appendChild(rail);
+
+    qualityEl = root;
+    qualityToggle = toggle;
+    qualityValueEl = value;
+    qualityRail = rail;
+    qualityOptionsEl = options;
+    qualityPresetButtons = [];
+    buildQualityOptions();
+    renderQualityControl();
+    renderLocalPopovers();
     return root;
   }
 
@@ -605,7 +1002,21 @@
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', t('page.control.ariaLabel'));
 
-    const btn = createEl('button', 'ytp-button yas-btn');
+    const rail = createEl('span', 'yas-rail');
+    const makeSeparator = (name) => {
+      const separator = createEl('span', 'yas-sep');
+      separator.dataset.sep = name;
+      separator.setAttribute('aria-hidden', 'true');
+      separator.hidden = true;
+      sepEls[name] = separator;
+      return separator;
+    };
+
+    const speedControl = createSpeedControl();
+    const qualityControl = createQualityControl();
+
+    const voice = createEl('span', 'yas-voice');
+    const btn = createEl('button', 'yas-btn');
     btn.type = 'button';
     btn.dataset.yasState = 'loading';
     btn.disabled = true;
@@ -617,8 +1028,19 @@
     // в MAIN-мире были бы заблокированы.
     const wave = createEl('span', 'yas-btn__wave');
     for (let index = 0; index < 4; index += 1) wave.appendChild(document.createElement('i'));
+    const checkMark = createEl('span', 'yas-btn__check');
+    checkMark.setAttribute('aria-hidden', 'true');
+    checkMark.appendChild(createUiIcon('check'));
+    const lockMark = createEl('span', 'yas-btn__lock');
+    lockMark.setAttribute('aria-hidden', 'true');
+    lockMark.appendChild(createUiIcon('lock'));
+    const spinner = createEl('span', 'yas-btn__spinner');
+    spinner.setAttribute('aria-hidden', 'true');
     const code = createEl('span', 'yas-btn__code');
     btn.appendChild(wave);
+    btn.appendChild(checkMark);
+    btn.appendChild(lockMark);
+    btn.appendChild(spinner);
     btn.appendChild(code);
 
     btn.addEventListener('click', handleToggleClick);
@@ -632,29 +1054,42 @@
       }
     });
     btn.addEventListener('keyup', stopEvents);
-
-    const arrow = createEl('button', 'ytp-button yas-arrow');
-    arrow.type = 'button';
-    arrow.setAttribute('aria-label', t('page.arrow.choose'));
-    arrow.setAttribute('aria-haspopup', 'dialog');
-    arrow.setAttribute('aria-expanded', 'false');
-    arrow.setAttribute('aria-controls', PANEL_ID);
-    arrow.title = t('page.arrow.choose');
-    arrow.appendChild(createUiIcon('chevron'));
-    arrow.addEventListener('click', handleArrowClick);
-    ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
-      .forEach((type) => arrow.addEventListener(type, stopEvents));
-    arrow.addEventListener('keydown', stopEvents);
-    arrow.addEventListener('keyup', stopEvents);
-
-    const voice = createEl('span', 'yas-voice');
     voice.appendChild(btn);
-    voice.appendChild(arrow);
 
-    group.appendChild(createSpeedControl());
-    group.appendChild(voice);
+    const settings = createEl('button', 'yas-settings');
+    settings.type = 'button';
+    settings.setAttribute('aria-label', t('page.arrow.choose'));
+    settings.setAttribute('aria-haspopup', 'dialog');
+    settings.setAttribute('aria-expanded', 'false');
+    settings.setAttribute('aria-controls', PANEL_ID);
+    settings.title = t('page.arrow.choose');
+    settings.appendChild(createUiIcon('funnel'));
+    settings.addEventListener('click', handleSettingsClick);
+    settings.addEventListener('pointerenter', () => {
+      cancelSettingsPointerClose();
+    });
+    settings.addEventListener('pointerleave', () => {
+      scheduleSettingsPointerClose();
+    });
+    ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'contextmenu']
+      .forEach((type) => settings.addEventListener(type, stopEvents));
+    settings.addEventListener('keydown', stopEvents);
+    settings.addEventListener('keyup', stopEvents);
+
+    rail.appendChild(speedControl);
+    rail.appendChild(makeSeparator('speed-quality'));
+    rail.appendChild(qualityControl);
+    rail.appendChild(makeSeparator('quality-sound'));
+    rail.appendChild(voice);
+    rail.appendChild(makeSeparator('sound-settings'));
+    rail.appendChild(settings);
+    group.appendChild(rail);
+
     toggleBtn = btn;
-    arrowBtn = arrow;
+    voiceEl = voice;
+    railEl = rail;
+    settingsButton = settings;
+    renderControls();
     return group;
   }
 
@@ -677,17 +1112,18 @@
 
   function removeControl() {
     closePanel(false);
-    clearSpeedCloseTimer();
-    clearSpeedOpenTimer();
-    speedOpen = false;
-    speedPinned = false;
-    speedHovered = false;
-    speedPointerVisitedStep = false;
+    cancelLocalPopoverTimers();
+    localOpen = null;
+    localPinned = false;
+    localHovered = false;
     if (controlEl) controlEl.remove();
     controlEl = null;
     toggleBtn = null;
-    arrowBtn = null;
     controlHost = null;
+    railEl = null;
+    voiceEl = null;
+    settingsButton = null;
+    sepEls = {};
     speedEl = null;
     speedToggle = null;
     speedValueEl = null;
@@ -695,25 +1131,72 @@
     speedMinusBtn = null;
     speedPlusBtn = null;
     speedPresetButtons = [];
+    qualityEl = null;
+    qualityToggle = null;
+    qualityValueEl = null;
+    qualityRail = null;
+    qualityOptionsEl = null;
+    qualityPresetButtons = [];
+    availableQualities = [];
+    actualQuality = 'auto';
     speedAppliedVideoId = '';
   }
 
   function renderControls() {
     renderSpeedControl();
+    renderQualityControl();
+    for (const rail of [speedRail, qualityRail]) {
+      if (!rail) continue;
+      rail.lang = uiLanguage;
+      rail.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
+    }
+    renderLocalPopovers();
     if (controlEl) controlEl.setAttribute('aria-label', t('page.control.ariaLabel'));
-    if (!controlEl || !toggleBtn || !arrowBtn || !lastState) return;
+    if (!controlEl) return;
+
+    // Видимость виджетов в рельсе и разделителей между ними.
+    if (speedEl) speedEl.hidden = !showSpeed;
+    if (qualityEl) qualityEl.hidden = !showQuality;
+    if (voiceEl) voiceEl.hidden = !showSound;
+    if (railEl) railEl.classList.toggle('is-bare', !(showSpeed || showQuality || showSound));
+    if (sepEls['speed-quality']) sepEls['speed-quality'].hidden = !(showSpeed && showQuality);
+    if (sepEls['quality-sound']) sepEls['quality-sound'].hidden = !(showQuality && showSound);
+    if (sepEls['sound-settings']) sepEls['sound-settings'].hidden = !(showSpeed || showQuality || showSound);
+    if (localOpen && !isFeatureShown(localOpen)) {
+      cancelLocalPopoverTimers();
+      localOpen = null;
+      localPinned = false;
+      renderLocalPopovers();
+    }
+
+    if (settingsButton) {
+      const settingsLabel = panelOpen ? t('page.arrow.closeLabel') : t('page.arrow.choose');
+      settingsButton.setAttribute('aria-expanded', String(panelOpen));
+      settingsButton.setAttribute('aria-label', settingsLabel);
+      settingsButton.title = panelOpen ? t('page.arrow.closeTitle') : t('page.arrow.choose');
+    }
+
+    if (!toggleBtn || !lastState) return;
     const state = lastState;
     const meta = LANGS.getLanguageInfo(state.preferred || preferredCode);
-    let visual = 'loading';
-    if (state.status === 'available') visual = 'available';
-    else if (state.status === 'active') visual = 'active';
-    else if (state.status === 'unavailable') visual = 'unavailable';
-    else if (state.status === 'switching') visual = 'switching';
+    let visual = 'unavailable';
+    if (state.status === 'loading' || state.status === 'switching') {
+      visual = state.status;
+    } else if (state.targetTrackId && state.status === 'active') {
+      visual = 'active';
+    } else if (state.targetTrackId && state.status === 'available') {
+      visual = 'available';
+    }
 
     const isDisabled = visual !== 'available' && visual !== 'active';
     const label = tooltipForState(state);
 
     controlEl.dataset.yasState = visual;
+    const player = document.querySelector('#movie_player');
+    const liveTranslationActive = visual === 'active'
+      || ((visual === 'loading' || visual === 'switching')
+        && currentAudioIsPreferredTranslation(player, state.preferred || preferredCode));
+    controlEl.dataset.yasActiveTranslation = String(liveTranslationActive);
     toggleBtn.dataset.yasState = visual;
     toggleBtn.disabled = isDisabled;
     toggleBtn.title = label;
@@ -721,13 +1204,6 @@
 
     const codeEl = toggleBtn.querySelector('.yas-btn__code');
     if (codeEl && codeEl.textContent !== meta.short) codeEl.textContent = meta.short;
-
-    const arrowLabel = panelOpen
-      ? t('page.arrow.closeLabel')
-      : t('page.arrow.choose');
-    arrowBtn.setAttribute('aria-expanded', String(panelOpen));
-    arrowBtn.title = panelOpen ? t('page.arrow.closeTitle') : t('page.arrow.choose');
-    arrowBtn.setAttribute('aria-label', arrowLabel);
   }
 
   function publishState(state, targetRaw, originalRaw, force) {
@@ -735,7 +1211,7 @@
     lastTargetRaw = targetRaw || null;
     lastOriginalRaw = originalRaw || null;
     renderControls();
-    if (panelOpen && panelView === 'languages') {
+    if (panelOpen) {
       const signature = statePanelSignature(state);
       if (signature !== renderedPanelSig) renderPanel();
     }
@@ -787,6 +1263,24 @@
     } catch (_) {
       return null;
     }
+  }
+
+  function currentAudioIsPreferredTranslation(player, preferred) {
+    const current = readCurrentAudioInfo(player);
+    if (!current) return false;
+    // An original track can share the preferred language code (for example,
+    // an original Russian video with Russian preferred). It is not a
+    // translation and must keep the loading/available icon instead of a check.
+    if (CORE.isOriginalTrackLabel(current.name) || /\.4$/.test(current.id)) return false;
+    const code = CORE.normalizeTrackIdToCode(current.id);
+    if (!code) return false;
+    return CORE.scoreTrack({
+      id: current.id,
+      code,
+      name: current.name,
+      isOriginal: false,
+      isAutoDubbed: false,
+    }, preferred) > 0;
   }
 
   function findRawTrackById(rawTracks, id) {
@@ -858,7 +1352,6 @@
     event.preventDefault();
     event.stopPropagation();
     if (switching || !lastState) return;
-    if (panelOpen) closePanel(false);
 
     const state = lastState;
     const player = document.querySelector('#movie_player');
@@ -920,51 +1413,75 @@
   }
 
   function syncPanelSetting() {
-    if (panelAutoInput) panelAutoInput.checked = autoEnable;
-    if (panelAutoState) panelAutoState.textContent = autoEnable ? t('page.on') : t('page.off');
+    if (panelAutoSwitch) panelAutoSwitch.setAttribute('aria-checked', String(autoEnable));
+    if (panelAutoSubEl) {
+      panelAutoSubEl.textContent = t('page.settings.autoplay.sub', {
+        lang: languageDisplayName(preferredCode),
+      });
+    }
   }
 
   function syncPanelFlagsSetting() {
-    if (panelFlagsInput) panelFlagsInput.checked = showFlags;
-    if (panelFlagsState) {
-      panelFlagsState.textContent = showFlags ? t('page.settings.flags.on') : t('page.settings.flags.off');
+    if (panelStyleFlagsBtn) {
+      panelStyleFlagsBtn.setAttribute('aria-pressed', String(showFlags));
+      panelStyleFlagsBtn.title = t('page.style.flags');
+      panelStyleFlagsBtn.setAttribute('aria-label', t('page.style.flags'));
+    }
+    if (panelStyleCodesBtn) {
+      panelStyleCodesBtn.setAttribute('aria-pressed', String(!showFlags));
+      panelStyleCodesBtn.title = t('page.style.codes');
+      panelStyleCodesBtn.setAttribute('aria-label', t('page.style.codes'));
     }
   }
 
   function createPanelHead() {
-    const head = createEl('div', 'yas-panel__head');
-
-    if (panelView === 'settings') {
-      const back = createEl('button', 'yas-panel__back');
-      back.type = 'button';
-      back.title = t('page.panel.back');
-      back.setAttribute('aria-label', t('page.panel.back'));
-      back.appendChild(createUiIcon('back'));
-      back.addEventListener('click', () => {
-        panelView = 'languages';
-        renderPanel();
-        focusPanelElement('.yas-lang[aria-checked="true"]') || focusPanelElement('.yas-panel__gear');
-      });
-      head.appendChild(back);
-    }
-
-    const heading = createEl('div', 'yas-panel__heading');
-    heading.appendChild(createEl('span', 'yas-panel__eyebrow', panelView === 'settings' ? t('page.panel.eyebrow.settings') : t('page.panel.eyebrow.languages')));
-    heading.appendChild(createEl('strong', 'yas-panel__title', panelView === 'settings' ? t('page.panel.title.settings') : t('page.panel.title.languages')));
+    const head = createEl('header', 'yas-panel__head');
+    const heading = createEl('h2', 'yas-panel__heading');
+    heading.id = 'yas-panel-title';
+    heading.appendChild(createUiIcon('notes'));
+    heading.appendChild(createEl('span', '', t('page.panel.title.languages')));
     head.appendChild(heading);
 
-    const gear = createEl('button', 'yas-panel__gear');
-    gear.type = 'button';
-    gear.title = panelView === 'settings' ? t('page.panel.back') : t('page.panel.gear');
-    gear.setAttribute('aria-label', gear.title);
-    gear.setAttribute('aria-expanded', String(panelView === 'settings'));
-    gear.appendChild(createUiIcon('gear'));
-    gear.addEventListener('click', () => {
-      panelView = panelView === 'settings' ? 'languages' : 'settings';
-      renderPanel();
-      focusPanelElement('.yas-panel__gear');
+    const style = createEl('div', 'yas-style');
+    style.setAttribute('role', 'group');
+    style.setAttribute('aria-label', t('page.style.group'));
+    const flagsButton = createEl('button', 'yas-style__btn yas-style__btn--flags');
+    flagsButton.type = 'button';
+    flagsButton.appendChild(createUiIcon('flag'));
+    flagsButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleFlagsSettingChange(true);
     });
-    head.appendChild(gear);
+    const codesButton = createEl('button', 'yas-style__btn yas-style__btn--codes');
+    codesButton.type = 'button';
+    const off = createEl('span', '', 'OFF');
+    off.setAttribute('aria-hidden', 'true');
+    codesButton.appendChild(off);
+    codesButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleFlagsSettingChange(false);
+    });
+    style.appendChild(flagsButton);
+    style.appendChild(codesButton);
+    head.appendChild(style);
+    panelStyleFlagsBtn = flagsButton;
+    panelStyleCodesBtn = codesButton;
+    syncPanelFlagsSetting();
+
+    const close = createEl('button', 'yas-panel__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', t('page.arrow.closeLabel'));
+    close.title = t('page.arrow.closeLabel');
+    close.appendChild(createUiIcon('close'));
+    close.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel(true);
+    });
+    panelCloseButton = close;
+    head.appendChild(close);
     return head;
   }
 
@@ -1003,18 +1520,16 @@
     return btn;
   }
 
-  function createLanguagesBody() {
-    const body = createEl('div', 'yas-panel__body yas-panel__body--languages');
+  function createTrackListContent() {
     const state = lastState;
     const tracks = state && Array.isArray(state.tracks) ? state.tracks : [];
     if (tracks.length === 0) {
       const loading = state && state.status === 'loading';
-      body.appendChild(createEl(
+      return createEl(
         'div',
         'yas-langs__empty',
         loading ? t('page.langs.empty.loading') : t('page.langs.empty.none')
-      ));
-      return body;
+      );
     }
 
     // Ровно те дорожки, которые вернул YouTube: ничего не добавляем из
@@ -1032,151 +1547,140 @@
       list.appendChild(divider);
     }
     for (const track of groups.translations) list.appendChild(createTrackRow(track, state));
-    body.appendChild(list);
-    return body;
+    return list;
   }
 
-  function createSettingsBody() {
-    const body = createEl('div', 'yas-panel__body yas-panel__body--settings');
-    const row = createEl('div', 'yas-setting yas-setting--autoplay');
-
-    const copy = createEl('div', 'yas-setting__copy');
-    copy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.autoplay.title')));
-    copy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.autoplay.sub')));
-    row.appendChild(copy);
-
-    const switchLabel = createEl('label', 'yas-switch');
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.className = 'yas-switch__input';
-    input.checked = autoEnable;
-    input.setAttribute('role', 'switch');
-    input.setAttribute('aria-label', t('page.settings.autoplay.aria'));
-    const track = createEl('span', 'yas-switch__track');
-    track.appendChild(createEl('span', 'yas-switch__thumb'));
-    switchLabel.appendChild(input);
-    switchLabel.appendChild(track);
-    row.appendChild(switchLabel);
-
-    const stateLine = createEl('div', 'yas-setting__state yas-setting__state--autoplay');
-    stateLine.setAttribute('aria-live', 'polite');
-    stateLine.appendChild(document.createTextNode(t('page.currently')));
-    const stateValue = createEl('strong', '', autoEnable ? t('page.on') : t('page.off'));
-    stateLine.appendChild(stateValue);
-
-    const languageName = languageDisplayName(preferredCode);
-    const note = createEl(
+  function createPanelEmpty() {
+    const allOff = !(showSpeed || showQuality || showSound);
+    const empty = createEl('div', 'yas-panel__empty');
+    const icon = createEl('span', 'yas-panel__empty-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.appendChild(createUiIcon('funnel'));
+    empty.appendChild(icon);
+    empty.appendChild(createEl(
+      'h3',
+      '',
+      allOff ? t('page.empty.allOff.title') : t('page.empty.soundOff.title')
+    ));
+    empty.appendChild(createEl(
       'p',
-      'yas-panel__note',
-      t('page.settings.autoplay.note', { name: languageName })
-    );
+      '',
+      allOff ? t('page.empty.allOff.copy') : t('page.empty.soundOff.copy')
+    ));
+    return empty;
+  }
 
-    input.addEventListener('change', (event) => handleAutoSettingChange(event.target.checked));
-    panelAutoInput = input;
-    panelAutoState = stateValue;
+  function createAutoAndUi() {
+    const row = createEl('div', 'yas-auto');
+    if (!showSound) row.classList.add('is-sound-off');
 
-    body.appendChild(row);
-    body.appendChild(stateLine);
-    body.appendChild(note);
+    const copy = createEl('div', 'yas-auto__copy');
+    copy.appendChild(createEl('span', 'yas-auto__title', t('page.settings.autoplay.title')));
+    const sub = createEl('span', 'yas-auto__sub', t('page.settings.autoplay.sub', {
+      lang: languageDisplayName(preferredCode),
+    }));
+    copy.appendChild(sub);
+    row.appendChild(copy);
+    panelAutoSubEl = sub;
 
-    // Второй переключатель: вместо цветных флагов можно показывать
-    // минималистичные серые плашки с кодом языка.
-    const flagsRow = createEl('div', 'yas-setting yas-setting--flags');
-    const flagsCopy = createEl('div', 'yas-setting__copy');
-    flagsCopy.appendChild(createEl('div', 'yas-setting__title', t('page.settings.flags.title')));
-    flagsCopy.appendChild(createEl('div', 'yas-setting__sub', t('page.settings.flags.sub')));
-    flagsRow.appendChild(flagsCopy);
+    const actions = createEl('div', 'yas-auto__actions');
+    const autoSwitch = createEl('button', 'yas-auto__switch');
+    autoSwitch.type = 'button';
+    autoSwitch.setAttribute('role', 'switch');
+    autoSwitch.setAttribute('aria-checked', String(autoEnable));
+    autoSwitch.setAttribute('aria-label', t('page.settings.autoplay.aria'));
+    autoSwitch.title = t('page.settings.autoplay.aria');
+    autoSwitch.appendChild(createEl('span', 'yas-auto__switch-thumb'));
+    autoSwitch.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleAutoSettingChange(!autoEnable);
+    });
+    actions.appendChild(autoSwitch);
+    panelAutoSwitch = autoSwitch;
 
-    const flagsSwitchLabel = createEl('label', 'yas-switch');
-    const flagsInput = document.createElement('input');
-    flagsInput.type = 'checkbox';
-    flagsInput.className = 'yas-switch__input yas-flags__input';
-    flagsInput.checked = showFlags;
-    flagsInput.setAttribute('role', 'switch');
-    flagsInput.setAttribute('aria-label', t('page.settings.flags.aria'));
-    const flagsTrack = createEl('span', 'yas-switch__track');
-    flagsTrack.appendChild(createEl('span', 'yas-switch__thumb'));
-    flagsSwitchLabel.appendChild(flagsInput);
-    flagsSwitchLabel.appendChild(flagsTrack);
-    flagsRow.appendChild(flagsSwitchLabel);
-
-    const flagsState = createEl('div', 'yas-setting__state yas-setting__state--flags');
-    flagsState.setAttribute('aria-live', 'polite');
-    flagsState.appendChild(document.createTextNode(t('page.currently')));
-    const flagsValue = createEl('strong', '', showFlags ? t('page.settings.flags.on') : t('page.settings.flags.off'));
-    flagsState.appendChild(flagsValue);
-
-    flagsInput.addEventListener('change', (event) => handleFlagsSettingChange(event.target.checked));
-    panelFlagsInput = flagsInput;
-    panelFlagsState = flagsValue;
-
-    body.appendChild(flagsRow);
-    body.appendChild(flagsState);
-
-    // Interface language accordion: collapsed by default, seven native names.
-    const uiRow = createEl('div', 'yas-setting yas-setting--interface');
-    const trigger = createEl('button', 'yas-ui-picker__trigger');
+    const ui = createEl('div', 'yas-ui');
+    const trigger = createEl('button', 'yas-ui__button');
     trigger.type = 'button';
-    trigger.setAttribute('aria-label', t('page.settings.interface.aria'));
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', String(panelUiMenuOpen));
-    const uiCopy = createEl('span', 'yas-setting__copy');
-    uiCopy.appendChild(createEl('span', 'yas-setting__title', t('page.settings.interface.title')));
-    uiCopy.appendChild(createEl('span', 'yas-setting__sub', t('page.settings.interface.sub')));
-    trigger.appendChild(uiCopy);
+    trigger.setAttribute('aria-controls', 'yas-ui-menu');
     const currentUi = I18N.UI_LANGUAGES.find((item) => item.code === uiLanguage) || I18N.UI_LANGUAGES[0];
-    const currentLabel = createEl('span', 'yas-ui-picker__current');
-    currentLabel.appendChild(createEl('span', 'yas-ui-picker__value', currentUi.label));
+    const uiLabel = `${t('page.settings.interface.aria')}: ${currentUi.label}`;
+    trigger.setAttribute('aria-label', uiLabel);
+    trigger.title = uiLabel;
+    const uiCode = createEl('span', 'yas-ui__code', currentUi.short);
+    trigger.appendChild(uiCode);
     const chevron = createUiIcon('chevron');
+    chevron.classList.add('yas-ui__chevron');
     chevron.setAttribute('aria-hidden', 'true');
-    currentLabel.appendChild(chevron);
-    trigger.appendChild(currentLabel);
-    uiRow.appendChild(trigger);
+    trigger.appendChild(chevron);
+    ui.appendChild(trigger);
 
-    const menu = createEl('div', 'yas-ui-picker__menu');
+    const menu = createEl('div', 'yas-ui__menu');
+    menu.id = 'yas-ui-menu';
     menu.setAttribute('role', 'listbox');
     menu.setAttribute('aria-label', t('page.settings.interface.aria'));
     menu.hidden = !panelUiMenuOpen;
+    if ('popover' in menu) menu.popover = 'manual';
     const options = [];
     for (const item of I18N.UI_LANGUAGES) {
-      const option = createEl('button', 'yas-ui-picker__option');
+      const option = createEl('button', 'yas-ui__option');
       option.type = 'button';
       option.dataset.uiLang = item.code;
       option.lang = item.code;
       option.dir = item.code === 'ar' ? 'rtl' : 'ltr';
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', String(item.code === uiLanguage));
-      option.appendChild(createEl('span', 'yas-ui-picker__name', item.label));
+      option.appendChild(createEl('span', 'yas-ui__option-name', item.label));
       if (item.code === uiLanguage) {
-        const checkWrap = createEl('span', 'yas-ui-picker__check');
-        const check = createUiIcon('check');
-        check.setAttribute('aria-hidden', 'true');
-        checkWrap.appendChild(check);
-        option.appendChild(checkWrap);
+        const wrap = createEl('span', 'yas-ui__option-check');
+        wrap.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(createUiIcon('check'));
+        option.appendChild(wrap);
       }
       option.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        panelUiMenuOpen = false;
+        // The menu can extend above the panel. Once the selected option
+        // disappears, keep the accordion until the pointer actually moves.
+        pointerCloseSuppressed = true;
+        dismissUiLanguageMenu(false);
         handleUiLanguageChange(item.code);
       });
       options.push(option);
       menu.appendChild(option);
     }
-    uiRow.appendChild(menu);
+    menu.addEventListener('pointerenter', () => {
+      if (panelUiMenuOpen) cancelSettingsPointerClose();
+    });
+    menu.addEventListener('pointerleave', () => {
+      if (panelUiMenuOpen) scheduleSettingsPointerClose();
+    });
+    ui.appendChild(menu);
+    actions.appendChild(ui);
+    row.appendChild(actions);
     panelUiTrigger = trigger;
     panelUiMenu = menu;
+    panelUiCode = uiCode;
 
     const focusOption = (option) => {
       if (option && typeof option.focus === 'function') option.focus({ preventScroll: true });
     };
     const setUiMenuOpen = (open) => {
-      panelUiMenuOpen = Boolean(open);
-      menu.hidden = !panelUiMenuOpen;
-      trigger.setAttribute('aria-expanded', String(panelUiMenuOpen));
-      if (panelUiMenuOpen) {
-        focusOption(options.find((option) => option.dataset.uiLang === uiLanguage) || options[0]);
+      if (!open) {
+        dismissUiLanguageMenu(false);
+        return;
       }
+      panelUiMenuOpen = true;
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      try {
+        if (typeof menu.showPopover === 'function') menu.showPopover();
+      } catch (_) {}
+      positionUiMenu();
+      focusOption(options.find((option) => option.dataset.uiLang === uiLanguage) || options[0]);
+      cancelSettingsPointerClose();
     };
     trigger.addEventListener('click', (event) => {
       event.preventDefault();
@@ -1200,9 +1704,7 @@
         return;
       }
       if (event.key === 'Tab') {
-        panelUiMenuOpen = false;
-        menu.hidden = true;
-        trigger.setAttribute('aria-expanded', 'false');
+        dismissUiLanguageMenu(false);
         return;
       }
       let next = -1;
@@ -1216,39 +1718,229 @@
         focusOption(options[next]);
       }
     });
-    body.appendChild(uiRow);
-    return body;
+    return row;
+  }
+
+  function handleWidgetVisibilityChange(feature, checked) {
+    const next = Boolean(checked);
+    if (feature === 'speed') {
+      if (next === showSpeed) return;
+      showSpeed = next;
+      post({ type: 'SET_SHOW_SPEED', value: showSpeed });
+    } else if (feature === 'quality') {
+      if (next === showQuality) return;
+      showQuality = next;
+      post({ type: 'SET_SHOW_QUALITY', value: showQuality });
+    } else if (feature === 'sound') {
+      if (next === showSound) return;
+      showSound = next;
+      post({ type: 'SET_SHOW_SOUND', value: showSound });
+    } else {
+      return;
+    }
+    renderControls();
+    renderPanel();
+    if (panelOpen) {
+      const selector = `#yas-show-${feature}`;
+      const input = panelEl && panelEl.querySelector(selector);
+      if (input) input.focus({ preventScroll: true });
+    }
+  }
+
+  function createDock() {
+    const dock = createEl('footer', 'yas-dock');
+    dock.setAttribute('aria-label', t('page.widgets.aria'));
+    const items = [
+      { feature: 'speed', checked: showSpeed, label: t('page.widget.speed'), icon: 'rabbit' },
+      { feature: 'quality', checked: showQuality, label: t('page.widget.quality'), icon: 'hd' },
+      { feature: 'sound', checked: showSound, label: t('page.widget.sound'), icon: 'notes' },
+    ];
+    for (const item of items) {
+      const label = createEl('label', 'yas-dock__toggle');
+      label.title = item.label;
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'yas-dock__input';
+      input.id = `yas-show-${item.feature}`;
+      input.dataset.feature = item.feature;
+      input.checked = item.checked;
+      input.setAttribute('aria-label', item.label);
+      const check = createEl('span', 'yas-dock__check');
+      check.setAttribute('aria-hidden', 'true');
+      check.appendChild(createUiIcon('check'));
+      const iconWrap = createEl('span', 'yas-dock__icon');
+      iconWrap.setAttribute('aria-hidden', 'true');
+      if (item.icon === 'hd') iconWrap.appendChild(createEl('span', 'yas-hd', 'HD'));
+      else iconWrap.appendChild(createUiIcon(item.icon));
+      label.appendChild(input);
+      label.appendChild(check);
+      label.appendChild(iconWrap);
+      input.addEventListener('change', () => handleWidgetVisibilityChange(item.feature, input.checked));
+      dock.appendChild(label);
+    }
+    return dock;
   }
 
   function renderPanel() {
     if (!panelEl) return;
-    panelEl.dataset.view = panelView;
-    panelAutoInput = null;
-    panelAutoState = null;
-    panelFlagsInput = null;
-    panelFlagsState = null;
+    if (panelUiMenuOpen) dismissUiLanguageMenu(false);
+    panelEl.dataset.view = 'all';
+    panelCloseButton = null;
+    panelStyleFlagsBtn = null;
+    panelStyleCodesBtn = null;
+    panelAutoSwitch = null;
+    panelAutoSubEl = null;
+    panelUiCode = null;
     panelUiTrigger = null;
     panelUiMenu = null;
     panelUiMenuOpen = false;
     panelEl.lang = uiLanguage;
     panelEl.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
-    renderedPanelSig = panelView === 'languages' ? statePanelSignature(lastState) : '';
+    renderedPanelSig = statePanelSignature(lastState);
     const head = createPanelHead();
-    const body = panelView === 'settings' ? createSettingsBody() : createLanguagesBody();
-    panelEl.replaceChildren(head, body);
+    const body = createEl('div', 'yas-panel__body');
+    body.addEventListener('scroll', () => {
+      if (panelUiMenuOpen) positionUiMenu();
+    }, { passive: true });
+    if (showSound) {
+      const section = createEl('section', 'yas-panel__section');
+      section.appendChild(createTrackListContent());
+      body.appendChild(section);
+    } else {
+      body.appendChild(createPanelEmpty());
+    }
+    const auto = createAutoAndUi();
+    const dock = createDock();
+    panelEl.replaceChildren(head, body, auto, dock);
+    positionSettingsPanel();
+    requestAnimationFrame(() => positionSettingsPanel());
   }
 
-  function openPanel(view) {
+  function cancelSettingsPointerClose() {
+    if (panelPointerCloseTimer) {
+      clearTimeout(panelPointerCloseTimer);
+      panelPointerCloseTimer = 0;
+    }
+  }
+
+  function isPointInsideElement(el, x, y) {
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  function scheduleSettingsPointerClose() {
+    if (!panelOpen || pointerCloseSuppressed) return;
+    cancelSettingsPointerClose();
+    panelPointerCloseTimer = setTimeout(() => {
+      panelPointerCloseTimer = 0;
+      if (!panelOpen) return;
+      // A re-render can make the browser fire pointerleave for a replaced
+      // child even though the cursor never left the accordion. Check the
+      // last pointer coordinates against the live geometry instead of
+      // trusting that transient event or :hover state.
+      const overPanel = isPointInsideElement(panelEl, pointerX, pointerY)
+        || (panelUiMenuOpen && isPointInsideElement(panelUiMenu, pointerX, pointerY));
+      if (overPanel || isPointInsideElement(settingsButton, pointerX, pointerY)) return;
+      closePanel(false);
+    }, SETTINGS_POINTER_CLOSE_MS);
+  }
+
+  function hideUiMenuPopover() {
+    const menu = panelUiMenu;
+    if (!menu) return;
+    try {
+      if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
+    } catch (_) {}
+  }
+
+  function dismissUiLanguageMenu(restoreFocus) {
+    hideUiMenuPopover();
+    if (panelUiMenu) panelUiMenu.hidden = true;
+    if (panelUiTrigger) {
+      panelUiTrigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) panelUiTrigger.focus({ preventScroll: true });
+    }
+    panelUiMenuOpen = false;
+  }
+
+  function positionUiMenu() {
+    if (!panelUiMenuOpen || !panelUiMenu || !panelUiTrigger) return;
+    const menu = panelUiMenu;
+    const trigger = panelUiTrigger;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const margin = 8;
+    const gap = 7;
+    const width = Math.min(190, Math.max(0, vw - margin * 2));
+    menu.style.position = 'fixed';
+    menu.style.right = 'auto';
+    menu.style.bottom = 'auto';
+    menu.style.left = '0px';
+    menu.style.top = '0px';
+    menu.style.width = `${width}px`;
+    menu.style.maxHeight = 'none';
+    const triggerRect = trigger.getBoundingClientRect();
+    const above = Math.max(0, triggerRect.top - gap - margin);
+    const below = Math.max(0, vh - triggerRect.bottom - gap - margin);
+    const needed = Math.min(242, menu.offsetHeight);
+    let placement = 'top';
+    if (above < needed && (below >= needed || below > above)) placement = 'bottom';
+    const available = placement === 'top' ? above : below;
+    menu.style.maxHeight = `${Math.max(0, Math.floor(Math.min(needed, available)))}px`;
+    const height = menu.offsetHeight;
+    const rtl = panelEl && panelEl.dir === 'rtl';
+    let left = rtl ? triggerRect.left : triggerRect.right - width;
+    left = Math.max(margin, Math.min(left, vw - width - margin));
+    let top = placement === 'top' ? triggerRect.top - gap - height : triggerRect.bottom + gap;
+    top = Math.max(margin, Math.min(top, vh - margin - height));
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+  }
+
+  function positionSettingsPanel() {
+    if (!panelOpen || !panelEl || !panelPlayer || !controlEl) return;
+    const pr = panelPlayer.getBoundingClientRect();
+    const cr = controlEl.getBoundingClientRect();
+    if (!pr.width || !pr.height || !cr.width) return;
+    const gap = 12;
+    const width = panelEl.offsetWidth || 388;
+    const desiredRight = pr.right - cr.right;
+    const maxRight = Math.max(gap, pr.width - width - gap);
+    const right = Math.max(gap, Math.min(desiredRight, maxRight));
+    panelEl.style.right = `${Math.round(right)}px`;
+    const bottom = Math.max(54, Math.round(pr.bottom - cr.top + 10));
+    panelEl.style.bottom = `${bottom}px`;
+    const maxHeight = Math.max(250, Math.min(500, Math.floor(pr.height - bottom - 18)));
+    panelEl.style.maxHeight = `${maxHeight}px`;
+    const body = panelEl.querySelector('.yas-panel__body');
+    if (body) {
+      const scrollable = body.scrollHeight > body.clientHeight + 2;
+      const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+      body.classList.toggle('is-scrollable', scrollable);
+      body.classList.toggle('is-scrolled-end', atEnd);
+    }
+    if (panelUiMenuOpen) positionUiMenu();
+  }
+
+  function openPanel() {
     const player = document.querySelector('#movie_player');
     if (!player) return;
     panelOpen = true;
-    panelView = view || 'languages';
+    pointerCloseSuppressed = false;
     panelPlayer = player;
+    cancelLocalPopoverTimers();
+    localOpen = null;
+    localPinned = false;
+    localHovered = false;
+    renderLocalPopovers();
+    cancelSettingsPointerClose();
 
     if (!panelEl) {
       panelEl = createEl('section', 'yas-panel');
       panelEl.id = PANEL_ID;
       panelEl.setAttribute('role', 'dialog');
+      panelEl.setAttribute('aria-labelledby', 'yas-panel-title');
       panelEl.setAttribute('aria-label', t('page.panel.dialogLabel'));
       panelEl.tabIndex = -1;
       ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'contextmenu']
@@ -1258,22 +1950,27 @@
         if (event.key === 'Escape') {
           event.preventDefault();
           if (panelUiMenuOpen && panelUiMenu && panelUiTrigger) {
-            panelUiMenuOpen = false;
-            panelUiMenu.hidden = true;
-            panelUiTrigger.setAttribute('aria-expanded', 'false');
-            panelUiTrigger.focus({ preventScroll: true });
+            dismissUiLanguageMenu(true);
           } else {
             closePanel(true);
           }
         }
       });
       panelEl.addEventListener('keyup', stopEvents);
+      panelEl.addEventListener('pointerenter', () => {
+        cancelSettingsPointerClose();
+      });
+      panelEl.addEventListener('pointerleave', () => {
+        scheduleSettingsPointerClose();
+      });
     }
 
     if (panelEl.parentElement !== player) player.appendChild(panelEl);
     renderPanel();
     renderControls();
     document.addEventListener('pointerdown', onDocumentPointerDown, true);
+    positionSettingsPanel();
+    requestAnimationFrame(() => positionSettingsPanel());
     panelEl.focus({ preventScroll: true });
   }
 
@@ -1281,10 +1978,13 @@
     if (!panelOpen && !panelEl) return;
     const wasOpen = panelOpen;
     panelOpen = false;
+    pointerCloseSuppressed = false;
+    cancelSettingsPointerClose();
+    if (panelUiMenuOpen) dismissUiLanguageMenu(false);
     if (panelEl) panelEl.remove();
     document.removeEventListener('pointerdown', onDocumentPointerDown, true);
     renderControls();
-    if (wasOpen && restoreFocus && arrowBtn) arrowBtn.focus({ preventScroll: true });
+    if (wasOpen && restoreFocus && settingsButton) settingsButton.focus({ preventScroll: true });
   }
 
   function onDocumentPointerDown(event) {
@@ -1295,15 +1995,14 @@
     closePanel(false);
   }
 
-  function handleArrowClick(event) {
+  function handleSettingsClick(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (switching) return;
     if (panelOpen) {
       closePanel(false);
       return;
     }
-    openPanel('languages');
+    openPanel();
   }
 
   function choosePanelTrack(trackId) {
@@ -1335,7 +2034,6 @@
       autoEnable = false;
       post({ type: 'SET_AUTO_ENABLE', value: false });
       autoAppliedFor = autoKey(videoId, preferredCode);
-      closePanel(true);
       if (state.activeTrackId === track.id) {
         publishState(
           Object.assign({}, state, { autoEnable: false }),
@@ -1367,7 +2065,6 @@
     if (languageChanged) post({ type: 'SET_LANGUAGE', lang: preferredCode });
     post({ type: 'SET_AUTO_ENABLE', value: true });
     autoAppliedFor = autoKey(videoId, preferredCode);
-    closePanel(true);
 
     const baseState = Object.assign({}, state, {
       preferred: preferredCode,
@@ -1420,6 +2117,7 @@
       );
     }
     syncPanelSetting();
+    if (panelOpen) focusPanelElement('.yas-auto__switch');
   }
 
   function handleFlagsSettingChange(checked) {
@@ -1439,6 +2137,9 @@
       );
     }
     syncPanelFlagsSetting();
+    if (panelOpen) {
+      focusPanelElement(next ? '.yas-style__btn--flags' : '.yas-style__btn--codes');
+    }
   }
 
   function handleUiLanguageChange(next) {
@@ -1450,7 +2151,7 @@
     renderControls();
     if (panelOpen) {
       renderPanel();
-      focusPanelElement('.yas-ui-picker__trigger');
+      focusPanelElement('.yas-ui__button');
     }
   }
 
@@ -1463,7 +2164,10 @@
       lastHref = location.href;
       navigationAt = Date.now();
       hideToast();
+      // Quality is a per-video choice: a new video starts from its own Auto.
+      qualityPreference = 'auto';
       closePanel(false);
+      closeLocalPopover();
     }
 
     const videoId = getVideoIdFromUrl();
@@ -1499,6 +2203,7 @@
       return;
     }
     syncPlaybackRate(player, videoId, playerVideoId);
+    syncQualityFromPlayer(player);
 
     let rawTracks = null;
     try {
@@ -1634,6 +2339,7 @@
       return;
     }
 
+    if (panelOpen) positionSettingsPanel();
     publishState(state, targetRaw, originalRaw, Boolean(force));
   }
 
@@ -1642,6 +2348,7 @@
     navigationAt = Date.now();
     hideToast();
     closePanel(false);
+    closeLocalPopover();
     refresh(true);
   }
 
@@ -1655,6 +2362,9 @@
       const nextAuto = Boolean(message.autoEnable);
       const nextFlags = message.showFlags !== false;
       const nextUi = I18N.normalize(message.uiLanguage);
+      const nextShowSpeed = message.showSpeed !== false;
+      const nextShowQuality = message.showQuality === true;
+      const nextShowSound = message.showSound !== false;
       const nextPlaybackRate = message.playbackRate == null
         ? null
         : CORE.normalizePlaybackRate(message.playbackRate);
@@ -1663,12 +2373,18 @@
       const autoChanged = nextAuto !== autoEnable;
       const flagsChanged = nextFlags !== showFlags;
       const uiChanged = nextUi !== uiLanguage;
+      const visibilityChanged = nextShowSpeed !== showSpeed
+        || nextShowQuality !== showQuality
+        || nextShowSound !== showSound;
       const playbackRateChanged = nextPlaybackRate !== playbackRatePreference;
 
       if (nextLanguage) preferredCode = nextLanguage;
       autoEnable = nextAuto;
       showFlags = nextFlags;
       uiLanguage = nextUi;
+      showSpeed = nextShowSpeed;
+      showQuality = nextShowQuality;
+      showSound = nextShowSound;
       playbackRatePreference = nextPlaybackRate;
       configReceived = true;
 
@@ -1685,9 +2401,10 @@
       }
 
       if (panelOpen) {
-        if (languageChanged || flagsChanged || uiChanged) renderPanel();
+        if (languageChanged || flagsChanged || uiChanged || visibilityChanged || autoChanged) renderPanel();
         else syncPanelSetting();
       }
+      if (visibilityChanged || flagsChanged || uiChanged) renderControls();
       if (uiChanged) hideToast();
       if (!switching) refresh(true);
       return;
@@ -1704,8 +2421,29 @@
   window.addEventListener('yt-player-updated', () => {
     if (!switching) refresh();
   }, true);
+  window.addEventListener('resize', () => {
+    if (panelOpen) positionSettingsPanel();
+  }, { passive: true });
   document.addEventListener('pointerdown', onDocumentSpeedPointerDown, true);
   document.addEventListener('ratechange', onDocumentRateChange, true);
+  document.addEventListener('pointermove', (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!panelOpen) return;
+    pointerCloseSuppressed = false;
+    const overPanel = isPointInsideElement(panelEl, pointerX, pointerY)
+      || (panelUiMenuOpen && isPointInsideElement(panelUiMenu, pointerX, pointerY));
+    const overFunnel = isPointInsideElement(settingsButton, pointerX, pointerY);
+    if (overPanel || overFunnel) {
+      if (panelPointerCloseTimer) cancelSettingsPointerClose();
+      return;
+    }
+    if (!panelPointerCloseTimer) scheduleSettingsPointerClose();
+  }, true);
+  document.addEventListener('pointerdown', (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+  }, true);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
   });

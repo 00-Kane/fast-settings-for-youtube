@@ -1,23 +1,37 @@
-/* Голосовой виджет — прозрачная капсула с рамкой, как у контролов YouTube.
-   Белая рамка = перевод доступен и выключен, красная = перевод включён.
-   Внешняя рамка также служит индикатором загрузки и переключения. */
-
-@property --yas-border-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+/* Fast Settings for YouTube — in-player control rail, local popovers and
+   the single settings accordion. Everything is scoped under the player
+   controls or the panel. */
 
 .ytp-right-controls .yas-control,
-.yas-panel {
-  --yas-red: #ff0033;
-  --yas-ink: #0f0f0f;
-  --yas-paper: #f7f2e5;
+.yas-panel,
+.yas-toast {
+  --yas-red: #ff0b36;
+  --yas-cream: #f5eedf;
+  --yas-signal-soft: #ff8d9c;
   --yas-font-ui: "Aptos", "Segoe UI", sans-serif;
   --yas-font-cond: "Bahnschrift", "Aptos", "Segoe UI", sans-serif;
   --yas-font-numeric: "Roboto", Arial, sans-serif;
-  --yas-font-mono: "Cascadia Mono", Consolas, monospace;
+  --yas-font-serif: Georgia, "Times New Roman", serif;
 }
+
+.ytp-right-controls .yas-control *,
+.ytp-right-controls .yas-control *::before,
+.ytp-right-controls .yas-control *::after,
+.yas-panel *,
+.yas-panel *::before,
+.yas-panel *::after,
+.yas-toast * {
+  box-sizing: border-box;
+}
+
+.ytp-right-controls .yas-control [hidden],
+.ytp-right-controls .yas-control [hidden] *,
+.ytp-right-controls .yas-control .yas-rail [hidden],
+.yas-panel [hidden] {
+  display: none !important;
+}
+
+/* ── Control rail ───────────────────────────────────────────────────── */
 
 .ytp-right-controls .yas-control {
   box-sizing: border-box !important;
@@ -33,227 +47,67 @@
   direction: ltr !important;
 }
 
-.ytp-right-controls .yas-control *,
-.yas-panel *,
-.yas-panel *::before,
-.yas-panel *::after {
-  box-sizing: border-box;
-}
-
-.ytp-right-controls .yas-voice {
+.ytp-right-controls .yas-rail {
   box-sizing: border-box !important;
   position: relative !important;
   display: inline-flex !important;
-  align-items: stretch !important;
+  align-items: center !important;
   flex: 0 0 auto !important;
-  height: 28px !important;
+  height: 29px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 1.5px solid #fff !important;
   border-radius: 999px !important;
   background: transparent !important;
   box-shadow: none !important;
-  vertical-align: top !important;
-  line-height: 1 !important;
-  transition: border-color 150ms ease, transform 150ms ease !important;
+  direction: ltr !important;
 }
 
-.ytp-right-controls .yas-voice .yas-btn.ytp-button,
-.ytp-right-controls .yas-voice .yas-arrow.ytp-button {
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 auto !important;
+.ytp-right-controls .yas-rail.is-bare {
+  border-color: transparent !important;
+}
+
+.ytp-right-controls .yas-rail > * {
   height: 100% !important;
+}
+
+.ytp-right-controls .yas-sep {
+  display: block !important;
+  flex: 0 0 1px !important;
+  width: 1px !important;
+  height: auto !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, .17) !important;
+}
+
+.ytp-right-controls .yas-rail button {
+  box-sizing: border-box !important;
   margin: 0 !important;
   border: 0 !important;
+  outline: none !important;
   background: transparent !important;
-  color: #fff !important;
-  font-family: var(--yas-font-cond) !important;
-  line-height: 1 !important;
-  letter-spacing: normal !important;
   text-transform: none !important;
   text-shadow: none !important;
   opacity: 1 !important;
-  outline: none !important;
-  box-shadow: none !important;
   cursor: pointer !important;
   -webkit-appearance: none !important;
   appearance: none !important;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms ease,
-    filter 150ms ease,
-    opacity 150ms ease !important;
+  font-family: var(--yas-font-ui) !important;
+  line-height: 1 !important;
 }
 
-.ytp-right-controls .yas-btn.ytp-button {
-  gap: 5px !important;
-  width: auto !important;
-  min-width: 0 !important;
-  padding: 0 9px 0 8px !important;
-  border-radius: 999px 0 0 999px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-}
-
-.ytp-right-controls .yas-arrow.ytp-button {
-  width: 25px !important;
-  min-width: 25px !important;
-  padding: 0 !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
-  border-radius: 0 999px 999px 0 !important;
-}
-
-.ytp-right-controls .yas-control .yas-arrow > svg {
-  display: block !important;
-  width: 12px !important;
-  height: 12px !important;
-  flex: 0 0 12px !important;
-  transition: transform 180ms ease;
-}
-
-.ytp-right-controls .yas-control .yas-arrow[aria-expanded="true"] > svg {
-  transform: rotate(180deg);
-}
-
-.yas-btn__wave {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 14px;
-  gap: 2px;
-  width: 14px;
-  height: 12px;
-}
-
-.yas-btn__wave i {
-  display: block;
-  width: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transform-origin: center;
-}
-
-.yas-btn__wave i:nth-child(1) { height: 5px; }
-.yas-btn__wave i:nth-child(2) { height: 11px; }
-.yas-btn__wave i:nth-child(3) { height: 8px; }
-.yas-btn__wave i:nth-child(4) { height: 4px; }
-
-.yas-btn__code {
-  display: inline-block;
-  min-width: 15px;
-  text-align: center;
-  letter-spacing: 0.06em;
-}
-
-/* Тонкая вращающаяся дуга вместо старого спиннера внутри кнопки. */
-
-.ytp-right-controls .yas-voice::after {
-  content: "" !important;
-  box-sizing: border-box !important;
-  position: absolute !important;
+.ytp-right-controls .yas-rail button:focus-visible {
+  position: relative !important;
   z-index: 3 !important;
-  inset: -1.5px !important;
-  padding: 1.5px !important;
-  border-radius: 999px !important;
-  background: conic-gradient(
-    from var(--yas-border-angle),
-    rgba(255, 255, 255, 0.16) 0deg 215deg,
-    #fff 290deg 360deg
-  ) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  mask-composite: exclude !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
+  box-shadow: inset 0 0 0 1.5px #fff !important;
 }
 
-.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-voice::after,
-.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-voice::after {
-  opacity: 1 !important;
-  animation: yas-border-spin 850ms linear infinite !important;
-}
-
-/* Перевод доступен и выключен: белая рамка, прозрачный фон. */
-.ytp-right-controls .yas-control[data-yas-state="available"] .yas-voice:hover,
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice:hover {
-  transform: translateY(-1px);
-}
-
-/* Перевод включён: прозрачная кнопка с красной рамкой. */
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice {
-  border-color: var(--yas-red) !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-arrow.ytp-button {
-  border-left-color: rgba(255, 255, 255, 0.32) !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i {
-  animation: yas-level 1000ms ease-in-out infinite;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(2) { animation-delay: -260ms; }
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(3) { animation-delay: -520ms; }
-.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave i:nth-child(4) { animation-delay: -740ms; }
-
-/* Список дорожек ещё читается или идёт переключение: рамка вращается. */
-.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-voice,
-.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-voice {
-  border-color: transparent !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn.ytp-button,
-.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn.ytp-button {
-  color: rgba(255, 255, 255, 0.68) !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-arrow.ytp-button,
-.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-arrow.ytp-button {
-  border-left-color: rgba(255, 255, 255, 0.18) !important;
-  color: rgba(255, 255, 255, 0.8) !important;
-}
-
-/* Перевода на выбранный язык нет: переключатель заблокирован, но стрелка
-   остаётся активной — язык можно выбрать и посмотреть настройки. */
-.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-voice {
-  border-color: rgba(255, 255, 255, 0.32) !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn.ytp-button {
-  color: rgba(255, 255, 255, 0.44) !important;
-  cursor: default !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-arrow.ytp-button {
-  border-left-color: rgba(255, 255, 255, 0.2) !important;
-  color: #fff !important;
-}
-
-.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-voice:has(.yas-arrow:hover) {
-  border-color: rgba(255, 255, 255, 0.66) !important;
-}
-
-.ytp-right-controls .yas-voice:has(.yas-btn:focus-visible),
-.ytp-right-controls .yas-voice:has(.yas-arrow:focus-visible) {
-  z-index: 2 !important;
-  box-shadow: 0 0 0 2px rgba(15, 15, 15, 0.92), 0 0 0 4px #fff !important;
-}
-
-@keyframes yas-border-spin {
-  to { --yas-border-angle: 360deg; }
-}
-
-/* ── Скорость: компактная группа − / число / + и вертикальное меню ───── */
+/* Speed: − number + inside the rail, a separate popover above the number. */
 
 .ytp-right-controls .yas-speed {
-  box-sizing: border-box !important;
   position: relative !important;
   z-index: 20 !important;
   display: inline-flex !important;
@@ -261,248 +115,548 @@
   justify-content: center !important;
   flex: 0 0 auto !important;
   width: auto !important;
-  height: 100% !important;
-  margin: 0 5px 0 0 !important;
+  margin: 0 !important;
   padding: 0 !important;
-  vertical-align: top !important;
   line-height: 1 !important;
-  direction: ltr !important;
 }
 
-.ytp-right-controls .yas-speed[data-open="true"] {
+.ytp-right-controls .yas-speed[data-open="true"],
+.ytp-right-controls .yas-quality[data-open="true"] {
   z-index: 45 !important;
 }
 
 .ytp-right-controls .yas-speed__compact {
-  box-sizing: border-box !important;
-  position: relative !important;
-  z-index: 2 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  height: 28px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 1.5px solid #fff !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.ytp-right-controls .yas-speed__toggle,
-.ytp-right-controls .yas-speed__step {
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 auto !important;
   height: 100% !important;
   margin: 0 !important;
+  padding: 0 !important;
   border: 0 !important;
-  outline: none !important;
   background: transparent !important;
-  text-transform: none !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-  cursor: pointer !important;
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .ytp-right-controls .yas-speed__step {
-  position: relative !important;
-  z-index: 1 !important;
-  flex: 0 0 34px !important;
-  width: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 100% !important;
   padding: 0 !important;
-  border-radius: 999px !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-family: var(--yas-font-cond) !important;
-  font-size: 18px !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  transform: scale(1) !important;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    opacity 120ms ease,
-    transform 120ms cubic-bezier(0.2, 0.85, 0.3, 1.25) !important;
+  color: rgba(255, 255, 255, .84) !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.ytp-right-controls .yas-speed__step > svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 15px !important;
+  pointer-events: none !important;
 }
 
 .ytp-right-controls .yas-speed__step:hover:not(:disabled) {
-  z-index: 3 !important;
+  background: rgba(255, 255, 255, .1) !important;
   color: #fff !important;
-  transform: scale(1.34) !important;
-}
-
-.ytp-right-controls .yas-speed__step:active:not(:disabled) {
-  transform: scale(1.18) !important;
 }
 
 .ytp-right-controls .yas-speed__step:disabled {
-  opacity: 0.28 !important;
+  opacity: .26 !important;
   cursor: default !important;
-  transform: none !important;
 }
 
 .ytp-right-controls .yas-speed__toggle {
   position: relative !important;
-  z-index: 2 !important;
-  flex: 0 0 64px !important;
-  width: 64px !important;
-  min-width: 64px !important;
-  padding: 0 5px !important;
-  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 51px !important;
+  width: 51px !important;
+  height: 100% !important;
+  padding: 0 4px !important;
   color: #fff !important;
-  font-family: var(--yas-font-cond) !important;
+  font-family: var(--yas-font-numeric) !important;
   font-variant-numeric: tabular-nums !important;
-  line-height: 1 !important;
-  transition: background-color 130ms ease, color 130ms ease !important;
+  transition: background-color 130ms ease !important;
 }
 
-.ytp-right-controls .yas-speed__toggle::before,
-.ytp-right-controls .yas-speed__toggle::after {
-  content: "" !important;
-  position: absolute !important;
-  top: 7px !important;
-  bottom: 7px !important;
-  width: 1px !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  pointer-events: none !important;
+.ytp-right-controls .yas-speed__toggle:hover,
+.ytp-right-controls .yas-speed[data-open="true"] .yas-speed__toggle {
+  background: rgba(255, 255, 255, .1) !important;
 }
-
-.ytp-right-controls .yas-speed__toggle::before { left: 0 !important; }
-.ytp-right-controls .yas-speed__toggle::after { right: 0 !important; }
 
 .ytp-right-controls .yas-speed__value {
   display: inline-block !important;
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: rgba(255, 255, 255, .94) !important;
   font-family: var(--yas-font-numeric) !important;
-  font-size: 14px !important;
-  line-height: 1 !important;
+  font-size: 13.5px !important;
   font-weight: 400 !important;
+  line-height: 1 !important;
   letter-spacing: normal !important;
   font-variant-numeric: tabular-nums !important;
 }
 
-.ytp-right-controls .yas-speed__toggle:hover .yas-speed__value,
-.ytp-right-controls .yas-speed[data-open="true"] .yas-speed__value {
-  font-size: 18px !important;
-  letter-spacing: normal !important;
+/* Quality: current resolution and chevron. */
+
+.ytp-right-controls .yas-quality {
+  position: relative !important;
+  z-index: 18 !important;
+  display: inline-flex !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-.ytp-right-controls .yas-speed__rail {
+.ytp-right-controls .yas-quality__toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 100% !important;
+  padding: 0 7px !important;
+  color: #fff !important;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  transition: background-color 130ms ease !important;
+}
+
+.ytp-right-controls .yas-quality__toggle:hover,
+.ytp-right-controls .yas-quality[data-open="true"] .yas-quality__toggle {
+  background: rgba(255, 255, 255, .1) !important;
+}
+
+.yas-panel .yas-hd {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  padding: 3px 4px 2px !important;
+  border: 1px solid currentColor !important;
+  border-radius: 4px !important;
+  color: inherit;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: .035em !important;
+}
+
+.ytp-right-controls .yas-quality__value {
+  display: inline-block !important;
+  color: rgba(255, 255, 255, .92) !important;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: .015em !important;
+  white-space: nowrap !important;
+}
+
+.ytp-right-controls .yas-quality__toggle > svg {
+  display: block !important;
+  width: 9px !important;
+  height: 9px !important;
+  flex: 0 0 9px !important;
+  color: rgba(255, 255, 255, .52) !important;
+  transition: transform 150ms ease !important;
+}
+
+.ytp-right-controls .yas-quality[data-open="true"] .yas-quality__toggle > svg {
+  transform: rotate(180deg) !important;
+}
+
+/* ── Local popovers (speed and quality) ─────────────────────────────── */
+
+.ytp-right-controls .yas-speed__rail,
+.ytp-right-controls .yas-quality__rail {
   box-sizing: border-box !important;
   position: absolute !important;
-  z-index: 1 !important;
+  z-index: 60 !important;
   top: auto !important;
-  right: auto !important;
-  bottom: calc(100% + 2px) !important;
-  left: 50% !important;
+  bottom: calc(100% + 12px) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
-  gap: 4px !important;
-  width: 96px !important;
+  gap: 0 !important;
+  width: 188px !important;
   height: auto !important;
+  max-height: min(350px, 70vh) !important;
   margin: 0 !important;
-  padding: 6px !important;
-  overflow: visible !important;
-  border: 1px solid rgba(255, 255, 255, 0.17) !important;
-  border-radius: 18px !important;
+  padding: 0 0 5px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(245, 238, 223, .15) !important;
+  border-radius: 15px !important;
   outline: none !important;
-  background: rgba(20, 19, 17, 0.97) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46) !important;
-  transform: translate(-50%, 8px) scale(0.96) !important;
-  transform-origin: 50% 100% !important;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 11, 54, .1) 0%, transparent 56%),
+    linear-gradient(155deg, #221c1c 0%, #1b1718 48%, #131112 100%) !important;
+  box-shadow: 0 20px 42px rgba(0, 0, 0, .56), 0 6px 16px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .085) !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
-  direction: ltr !important;
-  transition:
-    opacity 120ms ease,
-    transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    visibility 0s linear 160ms !important;
+  transform: translate(-50%, 8px) scale(.97) !important;
+  transform-origin: 50% 100% !important;
+  transition: opacity 120ms ease, transform 160ms cubic-bezier(.2, .75, .25, 1), visibility 0s linear 160ms !important;
+  font-family: var(--yas-font-ui) !important;
+  color: var(--yas-cream) !important;
+  text-align: start !important;
+  line-height: 1.2 !important;
 }
 
-.ytp-right-controls .yas-speed__rail::after {
-  content: "" !important;
-  position: absolute !important;
-  left: 50% !important;
-  bottom: -5px !important;
-  width: 9px !important;
-  height: 9px !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.17) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.17) !important;
-  background: rgb(20, 19, 17) !important;
-  transform: translateX(-50%) rotate(45deg) !important;
-  pointer-events: none !important;
+.ytp-right-controls .yas-speed__rail { left: 50% !important; }
+.ytp-right-controls .yas-quality__rail {
+  right: 0 !important;
+  left: auto !important;
+  transform: translate(0, 8px) scale(.97) !important;
+  transform-origin: 80% 100% !important;
 }
 
-.ytp-right-controls .yas-speed[data-open="true"] .yas-speed__rail {
-  transform: translate(-50%, 0) scale(1) !important;
+.ytp-right-controls .yas-speed[data-open="true"] .yas-speed__rail,
+.ytp-right-controls .yas-quality[data-open="true"] .yas-quality__rail {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-  transition:
-    opacity 120ms ease,
-    transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    visibility 0s linear 0s !important;
+  transform: translate(-50%, 0) scale(1) !important;
+  transition: opacity 120ms ease, transform 160ms cubic-bezier(.2, .75, .25, 1), visibility 0s linear 0s !important;
 }
 
-.ytp-right-controls .yas-speed__preset {
-  box-sizing: border-box !important;
+.ytp-right-controls .yas-quality[data-open="true"] .yas-quality__rail {
+  transform: translate(0, 0) scale(1) !important;
+}
+
+.ytp-right-controls .yas-local-pop__head {
   display: flex !important;
   align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 42px !important;
-  width: 100% !important;
-  height: 42px !important;
+  justify-content: space-between !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  min-height: 34px !important;
   margin: 0 !important;
-  padding: 0 4px !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  outline: none !important;
+  padding: 9px 12px 7px 13px !important;
+  border-bottom: 1px solid rgba(245, 238, 223, .08) !important;
+}
+
+.ytp-right-controls .yas-local-pop__title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  color: rgba(245, 238, 223, .88) !important;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase !important;
+}
+
+.ytp-right-controls .yas-local-pop__title > svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 14px !important;
+  color: var(--yas-signal-soft) !important;
+}
+
+.ytp-right-controls .yas-local-pop__hint {
+  color: rgba(245, 238, 223, .4) !important;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 9.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.ytp-right-controls .yas-local-pop__options {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(245, 238, 223, .24) transparent !important;
+}
+
+.ytp-right-controls .yas-speed__preset,
+.ytp-right-controls .yas-quality__option {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 3px 9px 3px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
   background: transparent !important;
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: rgba(245, 238, 223, .82) !important;
+  font-family: var(--yas-font-ui) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: normal !important;
+  text-align: start !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.ytp-right-controls .yas-speed__preset:hover:not([aria-pressed="true"]),
+.ytp-right-controls .yas-quality__option:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, .075) !important;
+  color: var(--yas-cream) !important;
+}
+
+.ytp-right-controls .yas-speed__preset[aria-pressed="true"],
+.ytp-right-controls .yas-quality__option[aria-pressed="true"] {
+  background: rgba(245, 238, 223, .94) !important;
+  color: #181414 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6) !important;
+}
+
+.ytp-right-controls .yas-speed__preset-label { font-variant-numeric: tabular-nums; }
+
+.ytp-right-controls .yas-quality__option-main {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+
+.ytp-right-controls .yas-quality__option-label {
   font-family: var(--yas-font-numeric) !important;
-  font-size: 18px !important;
-  font-weight: 400 !important;
+  font-size: 12px !important;
   font-variant-numeric: tabular-nums !important;
+}
+
+.ytp-right-controls .yas-quality__option-hint {
+  color: rgba(245, 238, 223, .42) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+}
+
+.ytp-right-controls .yas-quality__option[aria-pressed="true"] .yas-quality__option-hint {
+  color: rgba(24, 20, 20, .58) !important;
+}
+
+.ytp-right-controls .yas-local-pop__check {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: #181414 !important;
+  opacity: 0 !important;
+}
+
+.ytp-right-controls .yas-local-pop__check > svg {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.ytp-right-controls [aria-pressed="true"] > .yas-local-pop__check { opacity: 1 !important; }
+
+/* ── Audio voice button ─────────────────────────────────────────────── */
+
+.ytp-right-controls .yas-voice {
+  display: inline-flex !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.ytp-right-controls .yas-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  gap: 5px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 9px 0 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  font-family: var(--yas-font-cond) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   letter-spacing: normal !important;
   text-transform: none !important;
   text-shadow: none !important;
-  white-space: nowrap !important;
   opacity: 1 !important;
+  outline: none !important;
+  box-shadow: none !important;
   cursor: pointer !important;
   -webkit-appearance: none !important;
   appearance: none !important;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 130ms ease, color 130ms ease !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
 }
 
-.ytp-right-controls .yas-speed__preset:hover:not([aria-pressed="true"]) {
-  background: rgba(255, 255, 255, 0.14) !important;
+.ytp-right-controls .yas-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .1) !important;
+}
+
+.ytp-right-controls .yas-btn:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #fff !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn {
+  color: rgba(255, 255, 255, .68) !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn {
+  color: rgba(255, 255, 255, .44) !important;
+  cursor: default !important;
+}
+
+.yas-btn__wave {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 14px !important;
+  gap: 2px !important;
+  width: 14px !important;
+  height: 12px !important;
+}
+
+.yas-btn__wave i {
+  display: block !important;
+  width: 2px !important;
+  border-radius: 2px !important;
+  background: currentColor !important;
+}
+
+.yas-btn__wave i:nth-child(1) { height: 5px !important; }
+.yas-btn__wave i:nth-child(2) { height: 11px !important; }
+.yas-btn__wave i:nth-child(3) { height: 8px !important; }
+.yas-btn__wave i:nth-child(4) { height: 4px !important; }
+
+.yas-btn__code {
+  display: inline-block !important;
+  min-width: 15px !important;
+  text-align: center !important;
+  letter-spacing: .06em !important;
+}
+
+.ytp-right-controls .yas-btn__check,
+.ytp-right-controls .yas-btn__lock {
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.ytp-right-controls .yas-btn__spinner {
+  display: none !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  box-sizing: border-box !important;
+  border: 1.7px solid rgba(255, 255, 255, .25) !important;
+  border-top-color: currentColor !important;
+  border-radius: 50% !important;
+  transform-origin: 50% 50% !important;
+  animation: yas-btn-spin 760ms linear infinite !important;
+}
+
+.ytp-right-controls .yas-btn__check > svg,
+.ytp-right-controls .yas-btn__lock > svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__wave,
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn__wave,
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn__wave,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn__wave {
+  display: none !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="active"] .yas-btn__check {
+  display: inline-flex !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="unavailable"] .yas-btn__lock {
+  display: inline-flex !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn__spinner,
+.ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn__spinner {
+  display: inline-block !important;
+}
+
+/* Translation is already playing while the language list is still loading
+   or catching up: the check takes the icon slot instead of the spinner. */
+.ytp-right-controls .yas-control[data-yas-active-translation="true"] .yas-btn__wave,
+.ytp-right-controls .yas-control[data-yas-active-translation="true"] .yas-btn__spinner,
+.ytp-right-controls .yas-control[data-yas-active-translation="true"] .yas-btn__lock {
+  display: none !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-active-translation="true"] .yas-btn__check {
+  display: inline-flex !important;
+}
+
+.ytp-right-controls .yas-control[data-yas-active-translation="true"] .yas-btn {
   color: #fff !important;
 }
 
-.ytp-right-controls .yas-speed__preset[aria-pressed="true"] {
-  background: var(--yas-paper) !important;
-  color: #171410 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64) !important;
+.ytp-right-controls .yas-settings {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 37px !important;
+  width: 37px !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border-radius: 0 999px 999px 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, .93) !important;
+  cursor: pointer !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
 }
 
-.ytp-right-controls .yas-speed__toggle:focus-visible,
-.ytp-right-controls .yas-speed__preset:focus-visible,
-.ytp-right-controls .yas-speed__step:focus-visible {
-  position: relative !important;
-  z-index: 3 !important;
-  box-shadow: 0 0 0 2px rgba(15, 15, 15, 0.92), 0 0 0 4px #fff !important;
+.ytp-right-controls .yas-rail.is-bare .yas-settings {
+  flex-basis: 35px !important;
+  width: 35px !important;
+  border-radius: 999px !important;
 }
 
-/* ── Аккордеон внутри плеера ────────────────────────────────────────── */
+.ytp-right-controls .yas-settings:hover,
+.ytp-right-controls .yas-settings[aria-expanded="true"] {
+  background: rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+}
+
+.ytp-right-controls .yas-settings > svg {
+  display: block !important;
+  width: 17px !important;
+  height: 17px !important;
+}
+
+.ytp-right-controls .yas-settings:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #fff !important;
+}
+
+/* ── Settings accordion ─────────────────────────────────────────────── */
 
 .yas-panel {
   position: absolute;
@@ -511,152 +665,151 @@
   z-index: 80;
   display: flex;
   flex-direction: column;
-  width: min(304px, calc(100% - 24px));
+  width: min(388px, calc(100% - 24px));
   max-height: calc(100% - 64px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
+  border: 1px solid rgba(245, 238, 223, .14);
+  border-radius: 22px;
   outline: none;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 0, 51, 0.16), transparent 48%),
-    #1b1c17;
-  color: var(--yas-paper);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 11, 54, .14), transparent 50%),
+    linear-gradient(155deg, #221c1c 0%, #1b1718 48%, #131112 100%);
+  color: var(--yas-cream);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, .56), 0 6px 18px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .085);
   font-family: var(--yas-font-ui);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: normal;
-  text-align: left;
+  text-align: start;
   text-transform: none;
-  animation: yas-panel-in 180ms ease-out both;
 }
 
 .yas-panel__head {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   flex: 0 0 auto;
   gap: 8px;
-  padding: 10px 11px 9px 13px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.yas-panel__back,
-.yas-panel__gear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 9px;
-  outline: none;
-  background: rgba(255, 255, 255, 0.055);
-  color: var(--yas-paper);
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
-}
-
-.yas-panel__gear {
-  margin-left: auto;
-}
-
-.yas-panel__back:hover,
-.yas-panel__gear:hover {
-  background: rgba(255, 255, 255, 0.13);
-}
-
-.yas-panel__gear[aria-expanded="true"] {
-  border-color: var(--yas-red);
-  background: var(--yas-red);
-  color: #fff;
-}
-
-.yas-panel__back:focus-visible,
-.yas-panel__gear:focus-visible,
-.yas-lang:focus-visible {
-  box-shadow: 0 0 0 2px #1b1c17, 0 0 0 4px #fff;
+  padding: 10px 12px 8px 18px;
 }
 
 .yas-panel__heading {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 7px;
   min-width: 0;
-}
-
-.yas-panel__eyebrow {
-  color: rgba(247, 242, 229, 0.48);
-  font-family: var(--yas-font-cond);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  margin: 0;
+  color: var(--yas-cream);
+  font-family: var(--yas-font-ui);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -.005em;
   white-space: nowrap;
 }
 
-.yas-panel__title {
+.yas-panel__heading > svg {
+  display: block;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  color: var(--yas-signal-soft);
+}
+
+.yas-panel__heading > span {
+  min-width: 0;
   overflow: hidden;
-  color: #fbf7eb;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
+
+.yas-style {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 1px;
+  margin-inline-start: auto;
+  padding: 2px;
+  border: 1px solid rgba(245, 238, 223, .13);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.yas-style__btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: rgba(245, 238, 223, .48);
+  font-family: var(--yas-font-cond);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.yas-style__btn > svg { display: block; width: 13px; height: 13px; }
+.yas-style__btn:hover { color: var(--yas-cream); }
+.yas-style__btn[aria-pressed="true"] { background: var(--yas-cream); color: #181414; }
+.yas-style__btn[aria-pressed="true"]:hover { color: #181414; }
+.yas-style__btn:focus-visible { outline: 2px solid var(--yas-cream); outline-offset: 1px; }
+
+.yas-panel__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(245, 238, 223, .14);
+  border-radius: 50%;
+  outline: none;
+  background: rgba(255, 255, 255, .045);
+  color: rgba(245, 238, 223, .82);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.yas-panel__close:hover { background: rgba(255, 255, 255, .12); border-color: rgba(245, 238, 223, .28); color: #fff; }
+.yas-panel__close:focus-visible { outline: 2px solid var(--yas-cream); outline-offset: 2px; }
+.yas-panel__close > svg { display: block; width: 15px; height: 15px; }
 
 .yas-panel__body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
+  padding: 0 12px 8px;
   scrollbar-width: thin;
+  scrollbar-color: rgba(245, 238, 223, .24) transparent;
 }
 
-.yas-panel__body::-webkit-scrollbar {
-  width: 6px;
+.yas-panel__body.is-scrollable:not(.is-scrolled-end) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
 }
 
-.yas-panel__body::-webkit-scrollbar-thumb {
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.25);
-}
-
-.yas-panel__body--languages {
-  padding: 0 6px 8px;
-}
-
-.yas-panel__body--settings {
-  padding: 14px 14px 13px;
-}
+.yas-panel__body::-webkit-scrollbar { width: 5px; }
+.yas-panel__body::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(245, 238, 223, .24); }
+.yas-panel__section { padding: 7px 2px 8px; }
 
 .yas-langs {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.yas-langs__divider {
-  flex: 0 0 1px;
-  height: 1px;
-  margin: 6px 9px 7px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
-}
-
-.yas-langs__empty {
-  padding: 17px 13px 19px;
-  color: rgba(247, 242, 229, 0.62);
-  font-size: 12px;
-  line-height: 1.45;
-  text-align: center;
+  gap: 1px;
+  margin: 0 -2px;
 }
 
 .yas-lang {
@@ -665,32 +818,37 @@
   gap: 9px;
   flex: 0 0 auto;
   width: 100%;
-  min-height: 35px;
+  min-height: 32px;
   margin: 0;
-  padding: 4px 9px 4px 7px;
+  padding: 3px 8px 3px 7px;
   border: 1px solid transparent;
   border-radius: 9px;
   outline: none;
   background: transparent;
-  color: #f4efe2;
+  color: #f2ebde;
   font-family: var(--yas-font-ui);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: normal;
-  text-align: left;
+  text-align: start;
   text-transform: none;
   cursor: pointer;
-  transition: background-color 130ms ease, border-color 130ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.yas-lang:hover {
-  background: rgba(255, 255, 255, 0.075);
-}
+.yas-lang:hover { background: rgba(255, 255, 255, .065); }
 
 .yas-lang[aria-checked="true"] {
-  border-color: rgba(255, 0, 51, 0.42);
-  background: rgba(255, 0, 51, 0.14);
+  border-color: rgba(245, 238, 223, .24);
+  background: rgba(245, 238, 223, .075);
+}
+
+.yas-lang[aria-checked="true"]:hover { background: rgba(245, 238, 223, .11); }
+
+.yas-lang:focus-visible {
+  outline: 2px solid var(--yas-cream);
+  outline-offset: 1px;
 }
 
 .yas-lang__flag {
@@ -700,48 +858,31 @@
   height: 16px;
   border-radius: 3px;
   object-fit: cover;
-  background: #32342f;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.28);
+  background: #2e2c2b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 2px 4px rgba(0, 0, 0, .32);
 }
 
 .yas-lang__code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 23px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(247, 242, 229, 0.84);
-  font-family: var(--yas-font-mono);
-  font-size: 9.5px;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(245, 238, 223, .14);
+  color: rgba(245, 238, 223, .78);
+  font-family: var(--yas-font-cond);
+  font-size: 8.5px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: .045em;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .yas-lang[aria-checked="true"] .yas-lang__code {
-  background: var(--yas-red);
-  color: #fff;
-}
-
-.yas-lang__tag {
-  flex: 0 0 auto;
-  padding: 3px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 999px;
-  color: rgba(247, 242, 229, 0.56);
-  font-family: var(--yas-font-cond);
-  font-size: 8px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.yas-lang[aria-checked="true"] .yas-lang__tag {
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(245, 238, 223, .22);
   color: #fff;
 }
 
@@ -753,269 +894,304 @@
   white-space: nowrap;
 }
 
-.yas-lang__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  color: #fff;
-}
-
-.yas-setting {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.045);
-}
-
-.yas-setting--flags {
-  margin-top: 14px;
-}
-
-.yas-setting--interface {
-  display: block;
-  margin-top: 14px;
-  padding: 0;
-  overflow: hidden;
-}
-
-.yas-ui-picker__trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-  padding: 12px 13px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color 130ms ease;
-}
-
-.yas-ui-picker__trigger:hover {
-  background: rgba(255, 255, 255, 0.035);
-}
-
-.yas-ui-picker__trigger:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--yas-red);
-}
-
-.yas-ui-picker__current {
-  display: inline-flex;
-  align-items: center;
+.yas-lang__tag {
   flex: 0 0 auto;
-  gap: 6px;
-  padding: 5px 7px 5px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.2);
-  color: #fbf7eb;
-  font-family: var(--yas-font-ui);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.yas-ui-picker__current > svg {
-  display: block !important;
-  flex: 0 0 12px !important;
-  width: 12px !important;
-  height: 12px !important;
-  opacity: 0.72;
-  transition: transform 160ms ease;
-}
-
-.yas-ui-picker__trigger[aria-expanded="true"] .yas-ui-picker__current > svg {
-  transform: rotate(180deg);
-}
-
-.yas-ui-picker__menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 4px;
-  padding: 2px 8px 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.yas-ui-picker__menu[hidden] {
-  display: none;
-}
-
-.yas-ui-picker__option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  margin: 0;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  outline: none;
-  background: transparent;
-  color: rgba(247, 242, 229, 0.78);
-  font-family: var(--yas-font-ui);
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.yas-ui-picker__option:hover {
-  background: rgba(255, 255, 255, 0.075);
-  color: #fff;
-}
-
-.yas-ui-picker__option[aria-selected="true"] {
-  border-color: rgba(255, 0, 51, 0.42);
-  background: rgba(255, 0, 51, 0.14);
-  color: #fff;
-}
-
-.yas-ui-picker__option:focus-visible {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
-}
-
-.yas-ui-picker__name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.yas-ui-picker__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 14px;
-  width: 14px;
-  height: 14px;
-  color: #fff;
-}
-
-.yas-ui-picker__check > svg {
-  display: block !important;
-  flex: 0 0 14px !important;
-  width: 14px !important;
-  height: 14px !important;
-}
-
-.yas-setting__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.yas-setting__title {
-  color: #fbf7eb;
+  padding: 3px 6px 2px;
+  border: 1px solid rgba(245, 238, 223, .14);
+  border-radius: 999px;
+  color: rgba(245, 238, 223, .56);
   font-family: var(--yas-font-cond);
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .11em;
+  text-transform: uppercase;
 }
 
-.yas-setting__sub {
-  color: rgba(247, 242, 229, 0.56);
-  font-size: 11px;
-  line-height: 1.3;
+.yas-lang[aria-checked="true"] .yas-lang__tag {
+  border-color: rgba(255, 255, 255, .29);
+  color: #fff;
 }
 
-.yas-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 24px;
-  cursor: pointer;
-}
-
-.yas-switch__input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
+.yas-lang__check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--yas-cream);
   opacity: 0;
 }
 
-.yas-switch__track {
-  position: relative;
-  display: block;
-  width: 42px;
-  height: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  transition: background-color 160ms ease, border-color 160ms ease;
+.yas-lang__check > svg { display: block; width: 14px; height: 14px; }
+.yas-lang[aria-checked="true"] .yas-lang__check { opacity: 1; }
+
+.yas-langs__divider {
+  flex: 0 0 1px;
+  height: 1px;
+  margin: 5px 8px 6px;
+  background: linear-gradient(90deg, rgba(245, 238, 223, .28), rgba(245, 238, 223, .035));
 }
 
-.yas-switch__thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
+.yas-langs__empty {
+  padding: 22px 12px 24px;
+  color: rgba(245, 238, 223, .55);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.yas-panel__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 24px 22px 26px;
+  text-align: center;
+}
+
+.yas-panel__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border: 1px solid rgba(245, 238, 223, .14);
   border-radius: 50%;
-  background: #f7f2e5;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  transition: transform 160ms ease, background-color 160ms ease;
+  background: rgba(255, 255, 255, .035);
+  color: var(--yas-cream);
 }
 
-.yas-switch__input:checked + .yas-switch__track {
-  border-color: var(--yas-red);
-  background: var(--yas-red);
+.yas-panel__empty-icon > svg { display: block; width: 20px; height: 20px; }
+.yas-panel__empty h3 { margin: 0; font-family: var(--yas-font-serif); font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: -.027em; }
+.yas-panel__empty p { max-width: 290px; margin: 0; color: rgba(245, 238, 223, .48); font-size: 12px; line-height: 1.48; text-wrap: pretty; }
+
+/* Auto-translation + compact UI language chip in one row. */
+
+.yas-auto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 8px 16px 8px 18px;
+  border-top: 1px solid rgba(245, 238, 223, .09);
+  background: rgba(0, 0, 0, .15);
 }
 
-.yas-switch__input:checked + .yas-switch__track .yas-switch__thumb {
-  transform: translateX(18px);
-  background: #fff;
+.yas-auto.is-sound-off .yas-auto__copy,
+.yas-auto.is-sound-off .yas-auto__switch { display: none; }
+.yas-auto__copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.yas-auto__title { color: rgba(245, 238, 223, .9); font-size: 12px; font-weight: 600; line-height: 1.25; }
+.yas-auto__sub { min-width: 0; overflow: hidden; color: rgba(245, 238, 223, .43); font-size: 10px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.yas-auto__actions { display: flex; align-items: center; flex: 0 0 auto; gap: 9px; margin-inline-start: auto; }
+
+.yas-auto__switch {
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(245, 238, 223, .18);
+  border-radius: 999px;
+  outline: none;
+  background: rgba(255, 255, 255, .105);
+  cursor: pointer;
+  transition: background-color 170ms ease, border-color 170ms ease;
 }
 
-.yas-switch__input:focus-visible + .yas-switch__track {
-  box-shadow: 0 0 0 2px #1b1c17, 0 0 0 4px #fff;
+.yas-auto__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(245, 238, 223, .8);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background-color 170ms ease;
 }
 
-.yas-setting__state {
-  margin: 10px 2px 0;
-  color: rgba(247, 242, 229, 0.56);
-  font-size: 11.5px;
-  line-height: 1.3;
+.yas-auto__switch:hover { border-color: rgba(245, 238, 223, .32); }
+.yas-auto__switch[aria-checked="true"] { border-color: var(--yas-cream); background: rgba(245, 238, 223, .92); }
+.yas-auto__switch[aria-checked="true"] .yas-auto__switch-thumb { transform: translateX(16px); background: #181514; }
+.yas-auto__switch:focus-visible { outline: 2px solid var(--yas-cream); outline-offset: 2px; }
+
+.yas-ui { position: relative; z-index: 6; flex: 0 0 auto; }
+
+.yas-ui__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 46px;
+  height: 28px;
+  margin: 0;
+  padding: 0 6px 0 9px;
+  border: 1px solid rgba(245, 238, 223, .15);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 255, 255, .045);
+  color: var(--yas-cream);
+  font-family: var(--yas-font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.yas-setting__state strong {
-  color: #fbf7eb;
+.yas-ui__button:hover { border-color: rgba(245, 238, 223, .3); background: rgba(255, 255, 255, .08); }
+.yas-ui__button[aria-expanded="true"] { border-color: var(--yas-cream); background: var(--yas-cream); color: #181414; }
+.yas-ui__button:focus-visible { outline: 2px solid var(--yas-cream); outline-offset: 2px; }
+.yas-ui__button[aria-expanded="true"] .yas-ui__chevron { color: rgba(24, 20, 20, .62); transform: rotate(180deg); }
+
+.yas-ui__chevron {
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  flex: 0 0 10px !important;
+  color: rgba(245, 238, 223, .56);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.yas-ui__menu {
+  position: absolute;
+  z-index: 14;
+  right: 0;
+  bottom: calc(100% + 7px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 190px;
+  max-width: calc(100vw - 16px);
+  max-height: 242px;
+  margin: 0;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid rgba(245, 238, 223, .15);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 11, 54, .12) 0%, transparent 56%),
+    linear-gradient(155deg, #221c1c 0%, #1b1718 48%, #131112 100%);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, .6), 0 6px 16px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .085);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 238, 223, .24) transparent;
+}
+
+.yas-ui__menu::-webkit-scrollbar { width: 4px; }
+.yas-ui__menu::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(245, 238, 223, .24); }
+[dir="rtl"] .yas-ui__menu { right: auto; left: 0; }
+
+.yas-ui__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 10px;
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 7px 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  background: transparent;
+  color: rgba(245, 238, 223, .78);
+  font-family: var(--yas-font-ui);
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.yas-panel__note {
-  margin: 7px 2px 0;
-  color: rgba(247, 242, 229, 0.58);
-  font-size: 11.5px;
-  line-height: 1.42;
-  text-wrap: pretty;
+.yas-ui__option:hover { background: rgba(255, 255, 255, .07); color: var(--yas-cream); }
+.yas-ui__option[aria-selected="true"] { border-color: rgba(245, 238, 223, .24); background: rgba(245, 238, 223, .08); color: #fff; }
+.yas-ui__option:focus-visible { outline: 2px solid var(--yas-cream); outline-offset: 1px; }
+.yas-ui__option-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yas-ui__option-check { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 14px; width: 14px; height: 14px; color: var(--yas-cream); }
+.yas-ui__option-check > svg { display: block; width: 12px; height: 12px; }
+
+/* Icon-only bottom checkboxes. */
+
+.yas-dock {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 6px 9px 7px;
+  border-top: 1px solid rgba(245, 238, 223, .1);
+  background: rgba(8, 7, 8, .4);
 }
 
-/* ── Всплывающее подтверждение в плеере ─────────────────────────────── */
+.yas-dock__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  gap: 5px;
+  min-width: 0;
+  height: 33px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 10px;
+  color: rgba(245, 238, 223, .49);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.yas-dock__toggle:hover { background: rgba(255, 255, 255, .055); color: rgba(245, 238, 223, .8); }
+.yas-dock__toggle:has(.yas-dock__input:checked) { color: var(--yas-cream); }
+
+.yas-dock__input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.yas-dock__check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(245, 238, 223, .24);
+  border-radius: 4px;
+  color: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.yas-dock__check > svg { display: block; width: 11px; height: 11px; }
+.yas-dock__input:checked + .yas-dock__check { border-color: var(--yas-cream); background: var(--yas-cream); color: #181515; }
+.yas-dock__input:focus-visible + .yas-dock__check { outline: 2px solid var(--yas-cream); outline-offset: 2px; }
+
+.yas-dock__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 20px;
+  color: rgba(245, 238, 223, .57);
+  transition: color 150ms ease;
+}
+
+.yas-dock__toggle:has(.yas-dock__input:checked) .yas-dock__icon { color: var(--yas-cream); }
+.yas-dock__icon > svg { display: block; width: 18px; height: 18px; }
+.yas-dock__icon .yas-hd { padding: 2.5px 3.5px 2px; font-size: 9px; color: inherit; border-color: currentColor; }
+
+/* ── Toast ──────────────────────────────────────────────────────────── */
 
 .yas-toast {
   position: absolute;
@@ -1023,13 +1199,12 @@
   bottom: 64px;
   z-index: 82;
   max-width: min(360px, calc(100% - 24px));
-  box-sizing: border-box;
   padding: 9px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 10px;
-  background: rgba(20, 21, 18, 0.94);
-  color: #f7f2e5;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  background: rgba(20, 21, 18, .94);
+  color: var(--yas-cream);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .36);
   font-family: var(--yas-font-ui);
   font-size: 13px;
   font-weight: 500;
@@ -1043,48 +1218,27 @@
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.yas-toast--visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+.yas-toast--visible { opacity: 1; transform: translateY(0); }
 
-@keyframes yas-level {
-  0%, 100% { transform: scaleY(0.72); }
-  50% { transform: scaleY(1.12); }
-}
-
+@keyframes yas-btn-spin { to { transform: rotate(360deg); } }
 @keyframes yas-panel-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ytp-right-controls .yas-btn.ytp-button,
-  .ytp-right-controls .yas-arrow.ytp-button,
-  .ytp-right-controls .yas-voice,
-  .yas-btn__wave i,
-  .ytp-right-controls .yas-voice::after,
+  .ytp-right-controls .yas-control *,
+  .ytp-right-controls .yas-control *::before,
+  .ytp-right-controls .yas-control *::after,
   .yas-panel,
-  .yas-lang,
-  .yas-panel__gear,
-  .yas-panel__back,
-  .ytp-right-controls .yas-control .yas-arrow > svg,
-  .yas-switch__track,
-  .yas-switch__thumb,
-  .yas-speed__compact,
-  .yas-speed__value,
-  .yas-speed__rail,
-  .yas-speed__toggle,
-  .yas-speed__preset,
-  .yas-speed__step,
+  .yas-panel *,
   .yas-toast {
     animation: none !important;
     transition: none !important;
   }
 
-  .ytp-right-controls .yas-control[data-yas-state="available"] .yas-voice:hover,
-  .ytp-right-controls .yas-control[data-yas-state="active"] .yas-voice:hover,
-  .ytp-right-controls .yas-speed__step:hover:not(:disabled) {
-    transform: none;
+  .ytp-right-controls .yas-control[data-yas-state="loading"] .yas-btn__spinner,
+  .ytp-right-controls .yas-control[data-yas-state="switching"] .yas-btn__spinner {
+    animation: yas-btn-spin 1.2s linear infinite !important;
   }
 }

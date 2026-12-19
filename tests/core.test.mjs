@@ -119,7 +119,7 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.normalize('zh-CN'), 'zh');
   assert.equal(I18N.normalize('ar-EG'), 'ar');
   const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
-  assert.equal(enKeys.length, 116);
+  assert.equal(enKeys.length, 140);
   for (const code of I18N.SUPPORTED) {
     assert.deepEqual(Object.keys(I18N.DICTIONARIES[code]).sort(), enKeys, `${code} keys`);
   }
@@ -150,6 +150,11 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.translate('es-ES', 'popup.active.title'), 'La traducción está activa');
   assert.equal(I18N.translate('unknown', 'popup.active.title'), 'Translation is on');
   assert.equal(I18N.translate('ru', 'missing.key'), 'missing.key');
+  assert.equal(I18N.translate('en', 'page.settings.autoplay.sub', { lang: 'Spanish' }), 'On new videos · Spanish');
+  assert.equal(I18N.translate('ru', 'page.quality.auto'), 'Авто');
+  assert.equal(I18N.translate('ar', 'page.style.codes'), 'إظهار رموز الأحرف اللاتينية');
+  assert.equal(I18N.translate('ru', 'popup.simple.where'), 'Где искать');
+  assert.equal(I18N.translate('en', 'popup.simple.title'), 'Sound, speed and quality — right in the player');
 });
 
 test('normalizeTrackIdToCode: вытаскивает язык из id дорожек YouTube', () => {
@@ -373,7 +378,7 @@ test('regression: localized original label wins over isDefault on a Russian UI',
 });
 
 test('playback rate: clamps to 0.25–2×, snaps to 0.05× and steps around boundaries', () => {
-  assert.deepEqual([...CORE.PLAYBACK_RATE_PRESETS], [1, 1.25, 1.5, 1.75, 2]);
+  assert.deepEqual([...CORE.PLAYBACK_RATE_PRESETS], [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
   assert.deepEqual(
     [0, 0.1, 0.25, 0.26, 1, 1.02, 1.07, 1.55, 1.99, 2, 2.1, 10].map((value) => CORE.normalizePlaybackRate(value)),
     [0.25, 0.25, 0.25, 0.25, 1, 1, 1.05, 1.55, 2, 2, 2, 2]

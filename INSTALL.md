@@ -15,17 +15,17 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 
 ## Before you install
 
-1. Download [youtube-audio-switch-v1.0.1.zip](https://github.com/00-Kane/fast-settings-for-youtube/releases/download/v1.0.1/youtube-audio-switch-v1.0.1.zip) from the [latest release](https://github.com/00-Kane/fast-settings-for-youtube/releases/latest).
-2. Extract the archive to a permanent folder. Do not load the extension directly from the ZIP.
-3. Make sure the folder `youtube-audio-switch` contains `manifest.json` directly inside it. That is the folder to select.
-4. If you cloned this repository, no extraction or build is needed: select the repository root, which already contains `manifest.json`.
+1. Clone the [current repository](https://github.com/00-Kane/fast-settings-for-youtube) or download it from GitHub (**Code → Download ZIP**); extract the archive to a permanent folder if needed. Do not load the extension directly from a ZIP.
+2. Make sure the selected folder directly contains `manifest.json`. If you downloaded the repository, that is the extracted repository root (often named `fast-settings-for-youtube-main`).
+3. No build step is needed: the repository root is already the unpacked extension.
+4. Do not use the old public `v1.0.1` release: it shows the previous interface without playback speed or quality controls.
 
 ## Yandex Browser
 
 1. Open `browser://extensions`.
 2. Turn on **Developer mode** / **Режим разработчика**.
 3. Click **Load unpacked extension** / **Загрузить распакованное расширение** (the button may read **Загрузить расширение**).
-4. Select the `youtube-audio-switch` folder containing `manifest.json`.
+4. Select the folder containing `manifest.json` directly.
 5. Pin **Fast Settings for YouTube** from the browser's extensions/puzzle menu.
 6. Refresh open YouTube tabs with `F5` or reload them.
 
@@ -34,7 +34,7 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
 3. Click **Load unpacked**.
-4. Select the `youtube-audio-switch` folder containing `manifest.json`.
+4. Select the folder containing `manifest.json` directly.
 5. Pin **Fast Settings for YouTube** from the extensions (puzzle) menu.
 6. Refresh open YouTube tabs with `F5` or reload them.
 
@@ -49,6 +49,6 @@ Type one of these addresses into the browser's address bar and press Enter. Thes
 
 - **Error loading the folder:** make sure you selected the folder that directly contains `manifest.json`, not its parent or the ZIP.
 - **No button in the player:** check that the extension is enabled, reload its card after updating, then refresh the YouTube tab. The main target is the desktop `www.youtube.com/watch?v=...` page.
-- **Button is locked:** this video may not offer a translation into the preferred language; open the arrow to see the actual tracks it offers.
+- **Button is locked:** this video may not offer a translation into the preferred language; open the funnel to see the actual tracks it offers.
 
 See [README](README.md) for usage, limitations and privacy details.

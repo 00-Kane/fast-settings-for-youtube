@@ -21,7 +21,7 @@
   const PLAYBACK_RATE_MAX = 2;
   const PLAYBACK_RATE_STEP = 0.05;
   const PLAYBACK_RATE_DEFAULT = 1;
-  const PLAYBACK_RATE_PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2]);
+  const PLAYBACK_RATE_PRESETS = Object.freeze([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
   // YouTube подписывает оригинальную дорожку словом «original» на языке
   // интерфейса: "English (US) original", "Английский (США) оригинал" и т.п.
   // Флаг isDefault для этого не подходит: YouTube может поставить его

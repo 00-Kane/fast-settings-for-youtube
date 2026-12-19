@@ -8,7 +8,7 @@ Fast Settings for YouTube is an independent browser extension for Chrome and Yan
 
 ## In short
 
-Fast Settings for YouTube switches between audio tracks that YouTube already provides and adjusts the video's playback speed. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
+Fast Settings for YouTube switches between audio tracks that YouTube already provides, adjusts the video's playback speed and, when you enable the quality button, its playback quality. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
 
 ## Information the extension handles
 
@@ -19,13 +19,13 @@ Only on YouTube pages where the extension is active, it reads the following info
 - the video identifier from the page address and the YouTube player;
 - the identifiers, language codes, and display names of the audio tracks the player exposes;
 - which track is original or currently playing, and whether a track is available, selected, or active;
-- whether the active browser tab is a YouTube page, so the extension popup can show the correct status.
+- the quality levels the player exposes and its current quality level, so the optional quality button and its Auto row can show them.
 
-Fast Settings for YouTube uses this information to draw its controls, list the tracks this video offers, and switch playback to the track you select. Page and playback data stays in memory for the current page session. The extension does not save it as browsing history or transmit it to the developer.
+Fast Settings for YouTube uses this information to draw its controls, list the tracks and quality levels this video offers, and switch playback to the track or quality you select. Page and playback data stays in memory for the current page session. The extension does not save it as browsing history or transmit it to the developer.
 
 ### Preferences
 
-Fast Settings for YouTube stores five preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync. The speed preference is written only after you choose a speed with the extension's speed strip:
+Fast Settings for YouTube stores eight preferences locally in your browser profile using `chrome.storage.local`, which is not synchronized by Chrome Sync. The speed preference is written only after you choose a speed with the extension's rail; the three visibility preferences are written when you toggle the checkboxes at the bottom of the settings accordion:
 
 | Preference | What it controls |
 | --- | --- |
@@ -34,6 +34,9 @@ Fast Settings for YouTube stores five preferences locally in your browser profil
 | `showFlags` | Whether language markers use colorful country flags or neutral gray code badges |
 | `uiLanguage` | The language of the extension's own player controls, settings, popup, and messages |
 | `playbackRate` | The playback speed you chose with the extension, as a number from `0.25` to `2` |
+| `showSpeed` | Whether the playback-speed widget is shown in the control rail |
+| `showQuality` | Whether the optional quality button is shown in the control rail |
+| `showSound` | Whether the audio button, tracks and autoplay copy are shown |
 
 To suggest an initial translation language, the extension reads the browser's interface language. The extension uses these preferences only to provide its features and keep your choices consistent between YouTube tabs and new videos.
 
@@ -41,10 +44,11 @@ To suggest an initial translation language, the extension reads the browser's in
 
 Fast Settings for YouTube uses the information described above only to:
 
-- display the audio button, track list, settings, and popup on YouTube;
+- display the audio button, track list, and settings;
 - switch among audio tracks the video already offers, or restore the original track;
-- adjust the playback speed of the video when you choose a speed in the strip;
-- remember your language, autoplay, flag-style, interface-language, and playback-speed choices.
+- adjust the playback speed of the video when you choose a speed in the rail;
+- adjust the video's quality when you choose a level, and read the levels and current quality the player reports;
+- remember your language, autoplay, flag-style, interface-language, playback-speed, and widget-visibility choices.
 
 The developer does not sell, rent, share, or use this information for advertising, profiling, credit decisions, or any purpose unrelated to those features. The developer cannot read it because the extension does not send it to the developer.
 
@@ -58,18 +62,18 @@ YouTube and your browser are separate services that process data under their own
 
 Your preferences remain in local extension storage until you change them, uninstall Fast Settings for YouTube, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
 
-You can change preferences in the extension's player settings or popup. In Chrome, you can remove the extension's local data by removing Fast Settings for YouTube from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
+You can change preferences in the extension's player settings, opened with the funnel button in the player controls. In Chrome, you can remove the extension's local data by removing Fast Settings for YouTube from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
 
 ## Permissions
 
-- **`storage`** stores the five preferences listed above on your device.
-- **`https://www.youtube.com/*` and `https://youtube.com/*`** let the extension draw its controls in the YouTube player, read the available audio tracks and current state, switch audio, and adjust playback speed when you choose a speed in the strip. The extension does not request access to any other website.
+- **`storage`** stores the eight preferences listed above on your device.
+- **`https://www.youtube.com/*` and `https://youtube.com/*`** let the extension draw its controls in the YouTube player, read the available audio tracks, quality levels and current state, switch audio or quality when you choose them, and adjust playback speed when you choose a speed in the rail. The extension does not request access to any other website.
 
 Fast Settings for YouTube requests no optional permissions. See the [README](README.md#privacy-and-permissions) for a user-facing summary.
 
 ## Limited Use
 
-Fast Settings for YouTube's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track and playback-speed controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
+Fast Settings for YouTube's use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements. The extension limits its use of user data to providing its disclosed audio-track, playback-speed and optional quality controls and remembering the user's preferences. It does not transfer that data to third parties, use it for advertising, or allow humans to read it.
 
 ## Security
 

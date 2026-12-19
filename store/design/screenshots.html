@@ -8,67 +8,81 @@
 </head>
 <body>
   <main>
-    <article class="shot shot--hero" id="shot-controls" aria-label="Fast Settings for YouTube store screenshot">
-      <div class="hero__ring" aria-hidden="true"></div>
-      <header class="masthead">
+    <article class="shot shot--controls" id="shot-controls" aria-label="Fast Settings for YouTube store screenshot: controls in the player">
+      <header class="shot__header">
         <div class="brand">
-          <img class="brand__icon" src="../../icons/icon128.png" width="44" height="44" alt="">
-          <span class="brand__name">Fast Settings for YouTube<span class="brand__dot">.</span></span>
+          <img src="../../icons/icon128.png" width="40" height="40" alt="">
+          <span class="brand__name">Fast Settings <span class="brand__for">for YouTube</span></span>
         </div>
-        <div class="badge"><i aria-hidden="true"></i>For YouTube · Player controls</div>
+        <span class="header-tag">Player controls for desktop YouTube</span>
       </header>
 
-      <section class="hero">
-        <p class="kicker"><span class="kicker__rule" aria-hidden="true"></span>Audio tracks + playback speed</p>
-        <h1 class="hero__title">Change the voice.<br><em>Fine-tune the pace.</em></h1>
-        <p class="hero__lead">Two controls YouTube already gives you — now in the player's bottom control bar,<br>not buried in Settings.</p>
+      <div class="shot__hero">
+        <section class="copy">
+          <p class="eyebrow">Audio tracks · Speed · Quality</p>
+          <h1>Sound, speed and<br>quality — <em>right in<br>the player.</em></h1>
+          <p class="lead">The controls you use while watching, placed beside the native YouTube buttons — not buried in Settings.</p>
+          <div class="chips" aria-label="Features">
+            <span class="chip"><i aria-hidden="true"></i>Audio tracks</span>
+            <span class="chip"><i aria-hidden="true"></i>Playback speed</span>
+            <span class="chip"><i aria-hidden="true"></i>Optional HD quality</span>
+          </div>
+        </section>
 
-        <figure class="proof">
-          <div class="proof__bar">
-            <span class="proof__label"><i aria-hidden="true"></i>In the player · bottom control bar</span>
-            <span class="proof__meta">Speed and audio, right beside the native buttons</span>
-          </div>
-          <div class="proof__frame">
-            <img src="../../docs/player-controls.png" width="429" height="41" alt="YouTube's bottom control bar with the Fast Settings playback-speed control set to 1.25× and the RU audio-track button, followed by YouTube's pause, captions, settings, theater mode and fullscreen buttons.">
-          </div>
+        <figure class="player">
+          <img src="../../popup/hero.png" width="1076" height="606" alt="The Fast Settings control rail in the YouTube-style player: speed 1.75×, quality 1080p, translated audio RU with a check and the settings funnel, left of Autoplay and the native YouTube controls.">
+          <span class="player__spot" aria-hidden="true"></span>
+          <span class="player__callout" aria-hidden="true">Here</span>
         </figure>
+      </div>
 
-        <div class="hero__levels" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-      </section>
-
-      <footer class="notes">
-        <div class="note">
-          <span class="note__index" aria-hidden="true">01</span>
-          <div>
-            <h2>Playback speed</h2>
-            <p><strong>−</strong> and <strong>+</strong> step in fine 0.05× increments from 0.25× to 2×. Presets appear on hover.</p>
-          </div>
-        </div>
-        <div class="note">
-          <span class="note__index" aria-hidden="true">02</span>
-          <div>
-            <h2>Audio tracks</h2>
-            <p>One click between the original and your translation. The arrow lists only the tracks this video offers.</p>
-          </div>
-        </div>
+      <footer class="shot__footer">
+        <span>Fast Settings for YouTube</span>
+        <span>One click for the original or a translation · 0.05× speed steps · No account</span>
       </footer>
     </article>
 
-    <article class="shot shot--promo" id="promo-small" aria-label="Fast Settings for YouTube promotional tile">
-      <div class="promo__wash" aria-hidden="true"></div>
-      <div class="promo__rings" aria-hidden="true"></div>
-      <header class="promo__brand">
-        <img src="../../icons/icon48.png" width="36" height="36" alt="">
-        <span class="promo__name">Fast Settings<span>.</span></span>
+    <article class="shot shot--tracks" id="shot-tracks" aria-label="Fast Settings for YouTube store screenshot: audio tracks panel">
+      <header class="shot__header">
+        <div class="brand">
+          <img src="../../icons/icon128.png" width="40" height="40" alt="">
+          <span class="brand__name">Fast Settings <span class="brand__for">for YouTube</span></span>
+        </div>
+        <span class="header-tag">One quiet panel for the video</span>
       </header>
-      <p class="promo__for">For YouTube</p>
-      <h1 class="promo__title">Your voice.<br><em>Your pace.</em></h1>
-      <p class="promo__sub">Audio tracks + playback speed,<br>right in the player's control bar.</p>
-      <div class="promo__levels" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+
+      <div class="shot__hero">
+        <figure class="player player--tracks">
+          <img src="../../docs/player-controls.png" width="1080" height="623" alt="The Audio tracks accordion open above the Fast Settings control rail, listing the real native-language audio tracks for this video with the original first.">
+        </figure>
+
+        <section class="copy copy--tracks">
+          <p class="eyebrow">The settings funnel</p>
+          <h1>Every real track.<br><em>One quiet panel.</em></h1>
+          <p class="lead">Open the funnel for exactly the tracks this video offers — native names, original first, nothing invented.</p>
+          <ul class="features">
+            <li><strong>Flags or OFF codes</strong><span>Switch from colorful flags to neutral two-letter badges in one click.</span></li>
+            <li><strong>Autoplay + interface language</strong><span>Choose when a new video starts in translation, and one of seven interface languages.</span></li>
+            <li><strong>Three icon-only toggles</strong><span>Keep speed, quality and sound in the rail — or hide everything except the bare funnel.</span></li>
+            <li><strong>Closes when you leave</strong><span>The accordion tucks itself away with the pointer, or with Esc.</span></li>
+          </ul>
+        </section>
       </div>
+
+      <footer class="shot__footer">
+        <span>Only the audio tracks YouTube actually returns</span>
+        <span>No accounts · No ads · No analytics</span>
+      </footer>
+    </article>
+
+    <article class="promo" id="promo-small" aria-label="Fast Settings for YouTube promotional tile">
+      <header class="promo__brand">
+        <img src="../../icons/icon48.png" width="30" height="30" alt="">
+        <span>Fast Settings <small>for YouTube</small></span>
+      </header>
+      <h1 class="promo__title">Right in the<br><em>player.</em></h1>
+      <p class="promo__sub">Audio tracks · Speed · Quality</p>
+      <div class="promo__glow" aria-hidden="true"></div>
     </article>
   </main>
 </body>

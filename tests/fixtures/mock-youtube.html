@@ -105,7 +105,7 @@
       <div class="mock-scene" aria-hidden="true">
         <p class="mock-scene__kicker">01 · audio track</p>
         <p class="mock-scene__title">One click. A different voice.</p>
-        <p class="mock-scene__sub">A demo player for testing the extension. The language button and arrow sit left of Autoplay.</p>
+        <p class="mock-scene__sub">A demo player for the extension. The controls sit left of Autoplay.</p>
       </div>
 
       <div class="ytp-chrome-bottom">
@@ -165,7 +165,7 @@
     </div>
     <div class="mock-note">
       <strong>This is a local page for tests.</strong>
-      It mimics the YouTube player elements the extension needs: the control bar and the getAvailableAudioTracks(), getAudioTrack() and setAudioTrack() methods. The language button and arrow left of Autoplay belong to the extension: click toggles translation, the arrow opens this video's audio tracks and settings.
+      It mimics the YouTube player elements the extension needs: the control bar, the audio-track methods and the quality methods. The speed, quality, notes and funnel controls left of Autoplay belong to the extension: notes toggle translation, hovering the speed number or the quality resolution opens their lists, and the funnel opens this video's tracks and settings.
     </div>
   </div>
 
@@ -197,12 +197,17 @@
       let activeId = '';
       let trackObjects = [];
       let availableMode = 'ok';
+      let hideAvailableTracks = false;
       let silentlyIgnoreSwitch = false;
       let throwOnSwitch = false;
       let setCalls = [];
       let playbackRate = 1;
       let playbackRateCalls = [];
       let throwOnPlaybackRate = false;
+      let availableQualities = ['highres', 'hd2160', 'hd1080', 'hd720', 'large', 'medium', 'small'];
+      let actualQuality = 'hd1080';
+      let qualityCalls = [];
+      let throwOnQuality = false;
 
       function makeObjects() {
         return specs.map((spec) => ({
@@ -226,7 +231,7 @@
       rebuild(DEFAULT_TRACKS);
 
       player.getAvailableAudioTracks = () => {
-        if (availableMode !== 'ok') return [];
+        if (availableMode !== 'ok' || hideAvailableTracks) return [];
         return trackObjects;
       };
 
@@ -258,6 +263,23 @@
         return playbackRate;
       };
 
+      player.getAvailableQualityLevels = () => availableQualities.slice();
+      player.getPlaybackQuality = () => actualQuality;
+      player.setPlaybackQualityRange = (min, max) => {
+        qualityCalls.push([String(min), String(max)]);
+        if (throwOnQuality) throw new Error('Mock setPlaybackQualityRange failure');
+        actualQuality = String(min) === 'auto' ? 'auto' : String(min);
+        fireUpdated();
+        return true;
+      };
+      player.setPlaybackQuality = (level) => {
+        qualityCalls.push([String(level), String(level)]);
+        if (throwOnQuality) throw new Error('Mock setPlaybackQuality failure');
+        actualQuality = String(level);
+        fireUpdated();
+        return true;
+      };
+
       player.getVideoData = () => ({
         video_id: videoId,
         title: 'Один клик — и звучишь по-русски'
@@ -278,10 +300,14 @@
         get setCalls() { return setCalls.slice(); },
         get playbackRate() { return playbackRate; },
         get playbackRateCalls() { return playbackRateCalls.slice(); },
+        get quality() { return actualQuality; },
+        get qualityCalls() { return qualityCalls.slice(); },
+        get availableQualities() { return availableQualities.slice(); },
         get videoId() { return videoId; },
         get availableMode() { return availableMode; },
         resetCalls() { setCalls = []; },
         resetPlaybackRateCalls() { playbackRateCalls = []; },
+        resetQualityCalls() { qualityCalls = []; },
         setTracks(nextSpecs) {
           rebuild(nextSpecs);
           fireUpdated();
@@ -295,6 +321,10 @@
           availableMode = String(mode);
           fireUpdated();
         },
+        setAvailableTracksHidden(value) {
+          hideAvailableTracks = Boolean(value);
+          fireUpdated();
+        },
         setSilentSwitch(value) { silentlyIgnoreSwitch = Boolean(value); },
         setThrowOnSwitch(value) { throwOnSwitch = Boolean(value); },
         setNativePlaybackRate(rate) {
@@ -302,6 +332,18 @@
           fireUpdated();
         },
         setThrowOnPlaybackRate(value) { throwOnPlaybackRate = Boolean(value); },
+        setNativeQuality(level) {
+          actualQuality = String(level);
+          fireUpdated();
+        },
+        setAvailableQualities(levels) {
+          availableQualities = (levels || []).map(String);
+          if (!availableQualities.includes(actualQuality)) {
+            actualQuality = availableQualities[0] || 'auto';
+          }
+          fireUpdated();
+        },
+        setThrowOnQuality(value) { throwOnQuality = Boolean(value); },
         navigate(id, nextSpecs, nextActiveId) {
           videoId = String(id);
           history.pushState({}, '', '/watch?v=' + encodeURIComponent(videoId));
@@ -311,6 +353,8 @@
           setCalls = [];
           playbackRate = 1;
           playbackRateCalls = [];
+          actualQuality = 'hd1080';
+          qualityCalls = [];
           fireUpdated();
           window.dispatchEvent(new Event('yt-navigate-finish'));
         },
