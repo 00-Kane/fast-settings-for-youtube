@@ -13,8 +13,6 @@
   const SHOW_SPEED_KEY = 'showSpeed';
   const SHOW_QUALITY_KEY = 'showQuality';
   const SHOW_SOUND_KEY = 'showSound';
-  const UI_LANGUAGES = new Set(['en', 'ru', 'es', 'fr', 'de', 'zh', 'ar']);
-
   let lastState = null;
   let preferredLanguage = null;
   let autoEnable = false;
@@ -22,7 +20,7 @@
   let uiLanguage = 'en';
   let playbackRate = null;
   let showSpeed = true;
-  let showQuality = false;
+  let showQuality = true;
   let showSound = true;
   let configRequest = 0;
 
@@ -34,37 +32,10 @@
     return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(value);
   }
 
-  function normalizeUiLanguage(value) {
-    const code = normalizeCode(value).split('-')[0];
-    return UI_LANGUAGES.has(code) ? code : 'en';
-  }
-
   function normalizePlaybackRate(value) {
     if (typeof value !== 'number' || !Number.isFinite(value)) return null;
     const clamped = Math.min(2, Math.max(0.25, value));
     return Math.round(clamped * 20) / 20;
-  }
-
-  // Мост намеренно самодостаточен и не использует общие файлы из MAIN-мира:
-  // так он не зависит от порядка и особенностей внедрения скриптов в миры.
-  // Поэтому свёртка языка браузера здесь продублирована минимальным кодом.
-  function browserLanguage() {
-    let locale = '';
-    try {
-      locale = chrome.i18n.getUILanguage();
-    } catch (_) {}
-    const raw = normalizeCode(locale || navigator.language || 'en');
-    const parts = raw.split('-').filter(Boolean);
-    let base = parts[0] || 'en';
-    if (base === 'in') base = 'id';
-    if (base === 'iw') base = 'he';
-    if (base === 'nb' || base === 'nn') base = 'no';
-    if (base === 'zh') {
-      return parts.some((part) => ['hant', 'tw', 'hk', 'mo', 'cht'].includes(part))
-        ? 'zh-hant'
-        : 'zh-hans';
-    }
-    return base;
   }
 
   function postToPage(type, extra) {
@@ -75,27 +46,21 @@
   }
 
   async function readConfig() {
-    let language = browserLanguage();
+    let { audio: language, ui } = globalThis.YASPreferences.resolve();
     let auto = false;
     let flags = true;
-    let ui = 'en';
     let rate = null;
     let speed = true;
-    let quality = false;
+    let quality = true;
     let sound = true;
     try {
       const stored = await chrome.storage.local.get([
         LANGUAGE_KEY, AUTO_ENABLE_KEY, SHOW_FLAGS_KEY, UI_LANGUAGE_KEY, PLAYBACK_RATE_KEY,
         SHOW_SPEED_KEY, SHOW_QUALITY_KEY, SHOW_SOUND_KEY,
       ]);
-      const languageValue = stored && stored[LANGUAGE_KEY];
-      if (typeof languageValue === 'string') {
-        const normalized = normalizeCode(languageValue);
-        if (isValidCode(normalized)) language = normalized;
-      }
+      ({ audio: language, ui } = globalThis.YASPreferences.resolve(stored));
       auto = Boolean(stored && stored[AUTO_ENABLE_KEY]);
       if (stored && typeof stored[SHOW_FLAGS_KEY] === 'boolean') flags = stored[SHOW_FLAGS_KEY];
-      if (stored) ui = normalizeUiLanguage(stored[UI_LANGUAGE_KEY]);
       if (stored) rate = normalizePlaybackRate(stored[PLAYBACK_RATE_KEY]);
       if (stored && typeof stored[SHOW_SPEED_KEY] === 'boolean') speed = stored[SHOW_SPEED_KEY];
       if (stored && typeof stored[SHOW_QUALITY_KEY] === 'boolean') quality = stored[SHOW_QUALITY_KEY];
@@ -144,19 +109,6 @@
   async function saveAutoEnable(value) {
     try {
       await chrome.storage.local.set({ [AUTO_ENABLE_KEY]: Boolean(value) });
-    } catch (_) {}
-  }
-
-  async function saveShowFlags(value) {
-    try {
-      await chrome.storage.local.set({ [SHOW_FLAGS_KEY]: Boolean(value) });
-    } catch (_) {}
-  }
-
-  async function saveUiLanguage(value) {
-    const normalized = normalizeUiLanguage(value);
-    try {
-      await chrome.storage.local.set({ [UI_LANGUAGE_KEY]: normalized });
     } catch (_) {}
   }
 
@@ -237,14 +189,6 @@
       saveAutoEnable(message.value);
       return;
     }
-    if (message.type === 'SET_SHOW_FLAGS') {
-      saveShowFlags(message.value);
-      return;
-    }
-    if (message.type === 'SET_UI_LANGUAGE') {
-      saveUiLanguage(message.value);
-      return;
-    }
     if (message.type === 'SET_PLAYBACK_RATE') {
       savePlaybackRate(message.value);
       return;
@@ -304,6 +248,7 @@
     }
   });
 
+  window.addEventListener('languagechange', sendConfig);
   window.addEventListener('pageshow', () => {
     postToPage('PING');
     sendConfig();

@@ -1,4 +1,4 @@
-Switch audio tracks, playback speed and optional video quality right from YouTube's player control bar. No digging through settings.
+Switch audio tracks, playback speed and video quality right from YouTube's player control bar. No digging through settings.
 
 YouTube already offers audio tracks, playback speed and quality — but those controls live behind the settings gear, away from the buttons you touch while watching. Fast Settings for YouTube places a compact, white-outlined control rail directly in the player's bottom bar, just left of Autoplay.
 
@@ -12,21 +12,17 @@ Step through playback speed with − and + in fine 0.05× increments from 0.25×
 
 The number follows the player, including when you change speed in YouTube's own menu. Your chosen speed is saved locally and applied to new tabs and videos. Speed works independently of the audio track, even when the preferred translation is unavailable.
 
-OPTIONAL QUALITY CONTROL
+VIDEO QUALITY
 
-Turn on the HD checkbox in the settings panel and a compact button showing the current resolution appears between speed and sound. Open it for Auto and the quality levels the player itself reports; the Auto row shows the actual quality. Quality uses the same hover and click rules as speed. A fixed choice applies to the current video; the next video starts from Auto again.
+Hover the resolution between speed and audio. Choose a level offered by the player or leave it on Auto. A fixed choice applies to the current video only.
 
-ONE QUIET SETTINGS PANEL
+AUDIO TRACKS
 
-Click the funnel to open the compact Audio tracks accordion. It lists only the audio tracks the video really offers, with the original first and every other track in its native language name. Click a row to switch directly — the panel stays open.
+Click the three lines to see the original and your preferred translation first, followed by the other available tracks. Selecting a translation plays it and saves the language. The language-code button switches between the original and translation for the current video only.
 
-- Flags / OFF switch: use colorful country flags or neutral gray two-letter codes for the rows.
-- Autoplay translation: let your preferred translation turn on automatically for new videos, or start with the original audio.
-- Interface language: English by default, with Русский, Español, Français, Deutsch, 简体中文 and العربية available from the compact language chip. The language list floats above the panel and is never clipped when there are no tracks to show.
-- Three icon-only toggles: rabbit for speed, HD for quality and notes for sound. Turn sound off to hide the tracks and autoplay copy while the interface-language chip stays available. Hide all three and only a bare funnel button remains, with a short explanation.
-- Uncluttered by design: the accordion opens by click and closes about 220 ms after the pointer leaves, or with Esc, its close icon, or a click outside.
+Enable Auto-translate new videos to start new videos in your preferred language when available. The default is original audio. Use Speed, Quality and Audio at the bottom of the menu to hide or restore each control.
 
-The toolbar popup is a single quiet reminder card showing the control rail in the player and where to find it — with no dashboard to duplicate the in-player controls.
+Click the extension icon to see where to find the controls. The globe lets you choose the interface and audio languages or restore the system defaults.
 
 PRIVATE BY DESIGN
 

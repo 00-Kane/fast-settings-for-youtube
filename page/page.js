@@ -24,22 +24,6 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const UI_ICON_SPECS = Object.freeze({
-    gear: {
-      viewBox: '0 0 24 24',
-      width: '18',
-      height: '18',
-      children: [
-        { tag: 'path', attrs: { d: 'M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.16a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94L2.83 13.84a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.23.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z', fill: 'currentColor' } },
-      ],
-    },
-    chevron: {
-      viewBox: '0 0 12 12',
-      width: '12',
-      height: '12',
-      children: [
-        { tag: 'path', attrs: { d: 'M2.4 4.3 6 7.9l3.6-3.6', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      ],
-    },
     minus: {
       viewBox: '0 0 24 24',
       width: '15',
@@ -64,26 +48,6 @@
         { tag: 'path', attrs: { d: 'M3 8.4 6.4 11.8 13 4.8', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
       ],
     },
-    back: {
-      viewBox: '0 0 16 16',
-      width: '16',
-      height: '16',
-      children: [
-        { tag: 'path', attrs: { d: 'M9.8 3.2 5 8l4.8 4.8', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      ],
-    },
-    notes: {
-      viewBox: '0 0 24 24',
-      width: '18',
-      height: '18',
-      children: [
-        { tag: 'ellipse', attrs: { cx: '6.2', cy: '18', rx: '3.4', ry: '2.5', transform: 'rotate(-22 6.2 18)', fill: 'currentColor' } },
-        { tag: 'ellipse', attrs: { cx: '16.8', cy: '15.4', rx: '3.4', ry: '2.5', transform: 'rotate(-22 16.8 15.4)', fill: 'currentColor' } },
-        { tag: 'rect', attrs: { x: '8.6', y: '5.4', width: '1.4', height: '12.5', fill: 'currentColor' } },
-        { tag: 'rect', attrs: { x: '19.2', y: '2.4', width: '1.4', height: '13', fill: 'currentColor' } },
-        { tag: 'path', attrs: { d: 'M8.6 5.1 20.6 1.9v2.8L8.6 7.9z', fill: 'currentColor' } },
-      ],
-    },
     lock: {
       viewBox: '0 0 24 24',
       width: '16',
@@ -100,39 +64,13 @@
         { tag: 'path', attrs: { d: 'M6 13h12v-2H6M3 6v2h18V6M10 18h4v-2h-4z', fill: 'currentColor' } },
       ],
     },
-    rabbit: {
-      viewBox: '0 0 24 24',
-      width: '18',
-      height: '18',
-      children: [
-        { tag: 'path', attrs: { d: 'M13 16a3 3 0 0 1 2.24 5M18 12h.01', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-        { tag: 'path', attrs: { d: 'M18 21h-8a4 4 0 0 1-4-4a7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-        { tag: 'path', attrs: { d: 'M20 8.54V4a2 2 0 1 0-4 0v3m-8.388 5.524a3 3 0 1 0-1.6 4.3', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      ],
-    },
-    flag: {
-      viewBox: '0 0 24 24',
-      width: '16',
-      height: '16',
-      children: [
-        { tag: 'path', attrs: { d: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z', fill: 'currentColor' } },
-      ],
-    },
-    close: {
-      viewBox: '0 0 24 24',
-      width: '16',
-      height: '16',
-      children: [
-        { tag: 'path', attrs: { d: 'M18 6 6 18M6 6l12 12', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-      ],
-    },
   });
 
   let preferredCode = LANGS.getDefaultLanguage(navigator.language || 'en');
   let autoEnable = false;
   let showFlags = true;
   let showSpeed = true;
-  let showQuality = false;
+  let showQuality = true;
   let showSound = true;
   let uiLanguage = I18N.DEFAULT;
   let playbackRatePreference = null;
@@ -141,7 +79,9 @@
 
   let lastHref = location.href;
   let navigationAt = Date.now();
-  let autoAppliedFor = '';
+  let currentVideo = '';
+  let initialAudioHandled = false;
+  let pendingOriginalId = '';
 
   let controlEl = null;
   let toggleBtn = null;
@@ -149,7 +89,6 @@
   let railEl = null;
   let voiceEl = null;
   let settingsButton = null;
-  let sepEls = {};
   let speedEl = null;
   let speedToggle = null;
   let speedValueEl = null;
@@ -178,17 +117,8 @@
   let panelEl = null;
   let panelPlayer = null;
   let panelOpen = false;
-  let panelCloseButton = null;
-  let panelStyleFlagsBtn = null;
-  let panelStyleCodesBtn = null;
   let panelAutoSwitch = null;
-  let panelAutoSubEl = null;
-  let panelUiCode = null;
-  let panelUiTrigger = null;
-  let panelUiMenu = null;
-  let panelUiMenuOpen = false;
   let panelPointerCloseTimer = 0;
-  let pointerCloseSuppressed = false;
   let pointerX = -1;
   let pointerY = -1;
 
@@ -296,10 +226,6 @@
     } catch (_) {
       return '';
     }
-  }
-
-  function autoKey(videoId, code) {
-    return `${videoId || ''}|${code || ''}`;
   }
 
   function isAdPlaying(player) {
@@ -730,10 +656,8 @@
 
     const head = createEl('div', 'yas-local-pop__head');
     const heading = createEl('span', 'yas-local-pop__title');
-    heading.appendChild(createUiIcon('rabbit'));
     heading.appendChild(createEl('span', 'yas-local-pop__title-label', t('page.speed.title')));
     head.appendChild(heading);
-    head.appendChild(createEl('span', 'yas-local-pop__hint', '±0.05'));
     rail.appendChild(head);
     const options = createEl('div', 'yas-local-pop__options');
     rail.appendChild(options);
@@ -888,8 +812,6 @@
       qualityRail.setAttribute('aria-label', t('page.quality.choose'));
       const headingLabel = qualityRail.querySelector('.yas-local-pop__title-label');
       if (headingLabel) headingLabel.textContent = t('page.quality.title');
-      const hint = qualityRail.querySelector('.yas-local-pop__hint');
-      if (hint) hint.textContent = qualityPreference === 'auto' ? t('page.quality.auto') : display.label;
     }
     for (const entry of qualityPresetButtons) {
       const active = entry.key === qualityPreference;
@@ -954,9 +876,6 @@
     const value = createEl('span', 'yas-quality__value');
     value.setAttribute('aria-hidden', 'true');
     toggle.appendChild(value);
-    const chevron = createUiIcon('chevron');
-    chevron.setAttribute('aria-hidden', 'true');
-    toggle.appendChild(chevron);
     toggle.addEventListener('click', (event) => toggleLocalPopover('quality', event));
     toggle.addEventListener('pointerenter', (event) => onLocalTriggerEnter('quality', event));
     toggle.addEventListener('pointerleave', onLocalTriggerLeave);
@@ -971,7 +890,6 @@
     const heading = createEl('span', 'yas-local-pop__title');
     heading.appendChild(createEl('span', 'yas-local-pop__title-label', t('page.quality.title')));
     head.appendChild(heading);
-    head.appendChild(createEl('span', 'yas-local-pop__hint', ''));
     rail.appendChild(head);
     const options = createEl('div', 'yas-local-pop__options');
     rail.appendChild(options);
@@ -1003,15 +921,6 @@
     group.setAttribute('aria-label', t('page.control.ariaLabel'));
 
     const rail = createEl('span', 'yas-rail');
-    const makeSeparator = (name) => {
-      const separator = createEl('span', 'yas-sep');
-      separator.dataset.sep = name;
-      separator.setAttribute('aria-hidden', 'true');
-      separator.hidden = true;
-      sepEls[name] = separator;
-      return separator;
-    };
-
     const speedControl = createSpeedControl();
     const qualityControl = createQualityControl();
 
@@ -1076,13 +985,7 @@
     settings.addEventListener('keydown', stopEvents);
     settings.addEventListener('keyup', stopEvents);
 
-    rail.appendChild(speedControl);
-    rail.appendChild(makeSeparator('speed-quality'));
-    rail.appendChild(qualityControl);
-    rail.appendChild(makeSeparator('quality-sound'));
-    rail.appendChild(voice);
-    rail.appendChild(makeSeparator('sound-settings'));
-    rail.appendChild(settings);
+    rail.append(speedControl, qualityControl, voice, settings);
     group.appendChild(rail);
 
     toggleBtn = btn;
@@ -1123,7 +1026,6 @@
     railEl = null;
     voiceEl = null;
     settingsButton = null;
-    sepEls = {};
     speedEl = null;
     speedToggle = null;
     speedValueEl = null;
@@ -1154,14 +1056,14 @@
     if (controlEl) controlEl.setAttribute('aria-label', t('page.control.ariaLabel'));
     if (!controlEl) return;
 
-    // Видимость виджетов в рельсе и разделителей между ними.
     if (speedEl) speedEl.hidden = !showSpeed;
     if (qualityEl) qualityEl.hidden = !showQuality;
     if (voiceEl) voiceEl.hidden = !showSound;
-    if (railEl) railEl.classList.toggle('is-bare', !(showSpeed || showQuality || showSound));
-    if (sepEls['speed-quality']) sepEls['speed-quality'].hidden = !(showSpeed && showQuality);
-    if (sepEls['quality-sound']) sepEls['quality-sound'].hidden = !(showQuality && showSound);
-    if (sepEls['sound-settings']) sepEls['sound-settings'].hidden = !(showSpeed || showQuality || showSound);
+    if (railEl) {
+      railEl.classList.toggle('is-bare', !(showSpeed || showQuality || showSound));
+      const first = showSpeed ? speedEl : showQuality ? qualityEl : showSound ? voiceEl : settingsButton;
+      for (const widget of railEl.children) widget.classList.toggle('is-first', widget === first);
+    }
     if (localOpen && !isFeatureShown(localOpen)) {
       cancelLocalPopoverTimers();
       localOpen = null;
@@ -1199,6 +1101,7 @@
     controlEl.dataset.yasActiveTranslation = String(liveTranslationActive);
     toggleBtn.dataset.yasState = visual;
     toggleBtn.disabled = isDisabled;
+    toggleBtn.setAttribute('aria-pressed', String(liveTranslationActive));
     toggleBtn.title = label;
     toggleBtn.setAttribute('aria-label', label);
 
@@ -1362,22 +1265,18 @@
     }
     if (getVideoIdFromUrl() !== state.videoId) return;
 
-    const key = autoKey(state.videoId, preferredCode);
-
     if (state.status === 'active') {
       if (!lastOriginalRaw || !state.originalTrackId) {
         showToast(t('page.toast.originalMissing'));
         return;
       }
-      autoAppliedFor = key;
-      autoEnable = false;
-      post({ type: 'SET_AUTO_ENABLE', value: false });
+      initialAudioHandled = true;
       launchSwitch({
         rawTrack: lastOriginalRaw,
         expectedId: state.originalTrackId,
         direction: 'toOriginal',
         auto: false,
-        baseState: Object.assign({}, state, { autoEnable: false }),
+        baseState: state,
         targetRaw: lastTargetRaw,
         originalRaw: lastOriginalRaw,
       });
@@ -1385,15 +1284,13 @@
     }
 
     if (state.status === 'available' && lastTargetRaw && state.targetTrackId) {
-      autoAppliedFor = key;
-      autoEnable = true;
-      post({ type: 'SET_AUTO_ENABLE', value: true });
+      initialAudioHandled = true;
       launchSwitch({
         rawTrack: lastTargetRaw,
         expectedId: state.targetTrackId,
         direction: 'toTranslation',
         auto: false,
-        baseState: Object.assign({}, state, { autoEnable: true }),
+        baseState: state,
         targetRaw: lastTargetRaw,
         originalRaw: lastOriginalRaw,
       });
@@ -1414,75 +1311,13 @@
 
   function syncPanelSetting() {
     if (panelAutoSwitch) panelAutoSwitch.setAttribute('aria-checked', String(autoEnable));
-    if (panelAutoSubEl) {
-      panelAutoSubEl.textContent = t('page.settings.autoplay.sub', {
-        lang: languageDisplayName(preferredCode),
-      });
-    }
-  }
-
-  function syncPanelFlagsSetting() {
-    if (panelStyleFlagsBtn) {
-      panelStyleFlagsBtn.setAttribute('aria-pressed', String(showFlags));
-      panelStyleFlagsBtn.title = t('page.style.flags');
-      panelStyleFlagsBtn.setAttribute('aria-label', t('page.style.flags'));
-    }
-    if (panelStyleCodesBtn) {
-      panelStyleCodesBtn.setAttribute('aria-pressed', String(!showFlags));
-      panelStyleCodesBtn.title = t('page.style.codes');
-      panelStyleCodesBtn.setAttribute('aria-label', t('page.style.codes'));
-    }
   }
 
   function createPanelHead() {
-    const head = createEl('header', 'yas-panel__head');
-    const heading = createEl('h2', 'yas-panel__heading');
+    const heading = createEl('h2', 'yas-panel__heading',
+      t(showSound ? 'page.panel.title.languages' : 'page.panel.title.settings'));
     heading.id = 'yas-panel-title';
-    heading.appendChild(createUiIcon('notes'));
-    heading.appendChild(createEl('span', '', t('page.panel.title.languages')));
-    head.appendChild(heading);
-
-    const style = createEl('div', 'yas-style');
-    style.setAttribute('role', 'group');
-    style.setAttribute('aria-label', t('page.style.group'));
-    const flagsButton = createEl('button', 'yas-style__btn yas-style__btn--flags');
-    flagsButton.type = 'button';
-    flagsButton.appendChild(createUiIcon('flag'));
-    flagsButton.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      handleFlagsSettingChange(true);
-    });
-    const codesButton = createEl('button', 'yas-style__btn yas-style__btn--codes');
-    codesButton.type = 'button';
-    const off = createEl('span', '', 'OFF');
-    off.setAttribute('aria-hidden', 'true');
-    codesButton.appendChild(off);
-    codesButton.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      handleFlagsSettingChange(false);
-    });
-    style.appendChild(flagsButton);
-    style.appendChild(codesButton);
-    head.appendChild(style);
-    panelStyleFlagsBtn = flagsButton;
-    panelStyleCodesBtn = codesButton;
-    syncPanelFlagsSetting();
-
-    const close = createEl('button', 'yas-panel__close');
-    close.type = 'button';
-    close.setAttribute('aria-label', t('page.arrow.closeLabel'));
-    close.title = t('page.arrow.closeLabel');
-    close.appendChild(createUiIcon('close'));
-    close.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      closePanel(true);
-    });
-    panelCloseButton = close;
-    head.appendChild(close);
-    return head;
+    return heading;
   }
 
   function createTrackRow(track, state) {
@@ -1497,6 +1332,7 @@
     btn.title = t('page.track.playTitle', { name: meta.nativeName });
     btn.setAttribute('role', 'radio');
     btn.setAttribute('aria-checked', String(active));
+    btn.tabIndex = active ? 0 : -1;
 
     // Флаги можно заменить нейтральными серыми прямоугольниками с кодом
     // языка. Это только оформление строк; логика выбора дорожки не меняется.
@@ -1509,6 +1345,8 @@
       btn.appendChild(marker);
     }
     const name = createEl('span', 'yas-lang__name', meta.nativeName);
+    name.dir = 'auto';
+    name.lang = btn.dataset.code;
     btn.appendChild(name);
     if (isOriginal) btn.appendChild(createEl('span', 'yas-lang__tag', t('page.track.originalTag')));
 
@@ -1532,192 +1370,50 @@
       );
     }
 
-    // Ровно те дорожки, которые вернул YouTube: ничего не добавляем из
-    // справочника языков и не скрываем региональные варианты. Оригинал(ы)
-    // показываем сверху, после разделителя — все остальные дорожки.
     const groups = CORE.splitTracksOriginalFirst(tracks, state.originalTrackId || '');
     const list = createEl('div', 'yas-langs');
     list.setAttribute('role', 'radiogroup');
     list.setAttribute('aria-label', t('page.langs.radiogroup'));
 
-    for (const track of groups.original) list.appendChild(createTrackRow(track, state));
-    if (groups.original.length && groups.translations.length) {
+    // Keep every real track, including regional variants. Pin only the exact target.
+    const preferred = groups.translations.find(track => track.id === state.targetTrackId);
+    const pinned = preferred ? [...groups.original, preferred] : groups.original;
+    const rest = groups.translations.filter(track => track !== preferred);
+    for (const track of pinned) list.appendChild(createTrackRow(track, state));
+    if (pinned.length && rest.length) {
       const divider = createEl('div', 'yas-langs__divider');
       divider.setAttribute('role', 'separator');
       list.appendChild(divider);
     }
-    for (const track of groups.translations) list.appendChild(createTrackRow(track, state));
+    for (const track of rest) list.appendChild(createTrackRow(track, state));
+    if (!list.querySelector('[tabindex="0"]')) list.querySelector('.yas-lang').tabIndex = 0;
+    list.addEventListener('keydown', event => {
+      const rows = Array.from(list.querySelectorAll('.yas-lang'));
+      const index = rows.indexOf(event.target);
+      if (index < 0) return;
+      const next = {
+        ArrowUp: (index + rows.length - 1) % rows.length,
+        ArrowDown: (index + 1) % rows.length,
+        Home: 0, End: rows.length - 1,
+      }[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      rows[index].tabIndex = -1;
+      rows[next].tabIndex = 0;
+      rows[next].focus();
+    });
     return list;
   }
 
-  function createPanelEmpty() {
-    const allOff = !(showSpeed || showQuality || showSound);
-    const empty = createEl('div', 'yas-panel__empty');
-    const icon = createEl('span', 'yas-panel__empty-icon');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.appendChild(createUiIcon('funnel'));
-    empty.appendChild(icon);
-    empty.appendChild(createEl(
-      'h3',
-      '',
-      allOff ? t('page.empty.allOff.title') : t('page.empty.soundOff.title')
-    ));
-    empty.appendChild(createEl(
-      'p',
-      '',
-      allOff ? t('page.empty.allOff.copy') : t('page.empty.soundOff.copy')
-    ));
-    return empty;
-  }
-
-  function createAutoAndUi() {
-    const row = createEl('div', 'yas-auto');
-    if (!showSound) row.classList.add('is-sound-off');
-
-    const copy = createEl('div', 'yas-auto__copy');
-    copy.appendChild(createEl('span', 'yas-auto__title', t('page.settings.autoplay.title')));
-    const sub = createEl('span', 'yas-auto__sub', t('page.settings.autoplay.sub', {
-      lang: languageDisplayName(preferredCode),
-    }));
-    copy.appendChild(sub);
-    row.appendChild(copy);
-    panelAutoSubEl = sub;
-
-    const actions = createEl('div', 'yas-auto__actions');
-    const autoSwitch = createEl('button', 'yas-auto__switch');
-    autoSwitch.type = 'button';
-    autoSwitch.setAttribute('role', 'switch');
-    autoSwitch.setAttribute('aria-checked', String(autoEnable));
-    autoSwitch.setAttribute('aria-label', t('page.settings.autoplay.aria'));
-    autoSwitch.title = t('page.settings.autoplay.aria');
-    autoSwitch.appendChild(createEl('span', 'yas-auto__switch-thumb'));
-    autoSwitch.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      handleAutoSettingChange(!autoEnable);
-    });
-    actions.appendChild(autoSwitch);
-    panelAutoSwitch = autoSwitch;
-
-    const ui = createEl('div', 'yas-ui');
-    const trigger = createEl('button', 'yas-ui__button');
-    trigger.type = 'button';
-    trigger.setAttribute('aria-haspopup', 'listbox');
-    trigger.setAttribute('aria-expanded', String(panelUiMenuOpen));
-    trigger.setAttribute('aria-controls', 'yas-ui-menu');
-    const currentUi = I18N.UI_LANGUAGES.find((item) => item.code === uiLanguage) || I18N.UI_LANGUAGES[0];
-    const uiLabel = `${t('page.settings.interface.aria')}: ${currentUi.label}`;
-    trigger.setAttribute('aria-label', uiLabel);
-    trigger.title = uiLabel;
-    const uiCode = createEl('span', 'yas-ui__code', currentUi.short);
-    trigger.appendChild(uiCode);
-    const chevron = createUiIcon('chevron');
-    chevron.classList.add('yas-ui__chevron');
-    chevron.setAttribute('aria-hidden', 'true');
-    trigger.appendChild(chevron);
-    ui.appendChild(trigger);
-
-    const menu = createEl('div', 'yas-ui__menu');
-    menu.id = 'yas-ui-menu';
-    menu.setAttribute('role', 'listbox');
-    menu.setAttribute('aria-label', t('page.settings.interface.aria'));
-    menu.hidden = !panelUiMenuOpen;
-    if ('popover' in menu) menu.popover = 'manual';
-    const options = [];
-    for (const item of I18N.UI_LANGUAGES) {
-      const option = createEl('button', 'yas-ui__option');
-      option.type = 'button';
-      option.dataset.uiLang = item.code;
-      option.lang = item.code;
-      option.dir = item.code === 'ar' ? 'rtl' : 'ltr';
-      option.setAttribute('role', 'option');
-      option.setAttribute('aria-selected', String(item.code === uiLanguage));
-      option.appendChild(createEl('span', 'yas-ui__option-name', item.label));
-      if (item.code === uiLanguage) {
-        const wrap = createEl('span', 'yas-ui__option-check');
-        wrap.setAttribute('aria-hidden', 'true');
-        wrap.appendChild(createUiIcon('check'));
-        option.appendChild(wrap);
-      }
-      option.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        // The menu can extend above the panel. Once the selected option
-        // disappears, keep the accordion until the pointer actually moves.
-        pointerCloseSuppressed = true;
-        dismissUiLanguageMenu(false);
-        handleUiLanguageChange(item.code);
-      });
-      options.push(option);
-      menu.appendChild(option);
-    }
-    menu.addEventListener('pointerenter', () => {
-      if (panelUiMenuOpen) cancelSettingsPointerClose();
-    });
-    menu.addEventListener('pointerleave', () => {
-      if (panelUiMenuOpen) scheduleSettingsPointerClose();
-    });
-    ui.appendChild(menu);
-    actions.appendChild(ui);
-    row.appendChild(actions);
-    panelUiTrigger = trigger;
-    panelUiMenu = menu;
-    panelUiCode = uiCode;
-
-    const focusOption = (option) => {
-      if (option && typeof option.focus === 'function') option.focus({ preventScroll: true });
-    };
-    const setUiMenuOpen = (open) => {
-      if (!open) {
-        dismissUiLanguageMenu(false);
-        return;
-      }
-      panelUiMenuOpen = true;
-      menu.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
-      try {
-        if (typeof menu.showPopover === 'function') menu.showPopover();
-      } catch (_) {}
-      positionUiMenu();
-      focusOption(options.find((option) => option.dataset.uiLang === uiLanguage) || options[0]);
-      cancelSettingsPointerClose();
-    };
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setUiMenuOpen(!panelUiMenuOpen);
-    });
-    trigger.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        event.stopPropagation();
-        setUiMenuOpen(true);
-      }
-    });
-    menu.addEventListener('keydown', (event) => {
-      const index = options.indexOf(document.activeElement);
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        setUiMenuOpen(false);
-        trigger.focus({ preventScroll: true });
-        return;
-      }
-      if (event.key === 'Tab') {
-        dismissUiLanguageMenu(false);
-        return;
-      }
-      let next = -1;
-      if (event.key === 'ArrowDown') next = index < 0 ? 0 : (index + 1) % options.length;
-      else if (event.key === 'ArrowUp') next = index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = options.length - 1;
-      if (next >= 0) {
-        event.preventDefault();
-        event.stopPropagation();
-        focusOption(options[next]);
-      }
-    });
+  function createAutoSetting() {
+    const row = createEl('button', 'yas-auto__switch');
+    row.type = 'button';
+    row.setAttribute('role', 'switch');
+    row.setAttribute('aria-checked', String(autoEnable));
+    row.append(createEl('span', 'yas-auto__title', t('page.settings.autoplay.title')),
+      createEl('span', 'yas-auto__track'));
+    row.addEventListener('click', () => handleAutoSettingChange(!autoEnable));
+    panelAutoSwitch = row;
     return row;
   }
 
@@ -1751,9 +1447,9 @@
     const dock = createEl('footer', 'yas-dock');
     dock.setAttribute('aria-label', t('page.widgets.aria'));
     const items = [
-      { feature: 'speed', checked: showSpeed, label: t('page.widget.speed'), icon: 'rabbit' },
-      { feature: 'quality', checked: showQuality, label: t('page.widget.quality'), icon: 'hd' },
-      { feature: 'sound', checked: showSound, label: t('page.widget.sound'), icon: 'notes' },
+      { feature: 'speed', checked: showSpeed, label: t('page.speed.title') },
+      { feature: 'quality', checked: showQuality, label: t('page.quality.title') },
+      { feature: 'sound', checked: showSound, label: t('page.sound.title') },
     ];
     for (const item of items) {
       const label = createEl('label', 'yas-dock__toggle');
@@ -1768,13 +1464,7 @@
       const check = createEl('span', 'yas-dock__check');
       check.setAttribute('aria-hidden', 'true');
       check.appendChild(createUiIcon('check'));
-      const iconWrap = createEl('span', 'yas-dock__icon');
-      iconWrap.setAttribute('aria-hidden', 'true');
-      if (item.icon === 'hd') iconWrap.appendChild(createEl('span', 'yas-hd', 'HD'));
-      else iconWrap.appendChild(createUiIcon(item.icon));
-      label.appendChild(input);
-      label.appendChild(check);
-      label.appendChild(iconWrap);
+      label.append(input, check, createEl('span', 'yas-dock__text', item.label));
       input.addEventListener('change', () => handleWidgetVisibilityChange(item.feature, input.checked));
       dock.appendChild(label);
     }
@@ -1783,37 +1473,23 @@
 
   function renderPanel() {
     if (!panelEl) return;
-    if (panelUiMenuOpen) dismissUiLanguageMenu(false);
-    panelEl.dataset.view = 'all';
-    panelCloseButton = null;
-    panelStyleFlagsBtn = null;
-    panelStyleCodesBtn = null;
+    const focusedTrack = panelEl.contains(document.activeElement) && document.activeElement.dataset.trackId;
     panelAutoSwitch = null;
-    panelAutoSubEl = null;
-    panelUiCode = null;
-    panelUiTrigger = null;
-    panelUiMenu = null;
-    panelUiMenuOpen = false;
     panelEl.lang = uiLanguage;
     panelEl.dir = uiLanguage === 'ar' ? 'rtl' : 'ltr';
     renderedPanelSig = statePanelSignature(lastState);
-    const head = createPanelHead();
-    const body = createEl('div', 'yas-panel__body');
-    body.addEventListener('scroll', () => {
-      if (panelUiMenuOpen) positionUiMenu();
-    }, { passive: true });
+    const parts = [createPanelHead()];
     if (showSound) {
-      const section = createEl('section', 'yas-panel__section');
-      section.appendChild(createTrackListContent());
-      body.appendChild(section);
-    } else {
-      body.appendChild(createPanelEmpty());
+      const body = createEl('div', 'yas-panel__body');
+      body.appendChild(createTrackListContent());
+      parts.push(body, createAutoSetting());
     }
-    const auto = createAutoAndUi();
-    const dock = createDock();
-    panelEl.replaceChildren(head, body, auto, dock);
+    panelEl.replaceChildren(...parts, createDock());
     positionSettingsPanel();
-    requestAnimationFrame(() => positionSettingsPanel());
+    if (focusedTrack) {
+      const row = Array.from(panelEl.querySelectorAll('.yas-lang')).find(el => el.dataset.trackId === focusedTrack);
+      (row || panelEl).focus({ preventScroll: true });
+    }
   }
 
   function cancelSettingsPointerClose() {
@@ -1830,7 +1506,7 @@
   }
 
   function scheduleSettingsPointerClose() {
-    if (!panelOpen || pointerCloseSuppressed) return;
+    if (!panelOpen) return;
     cancelSettingsPointerClose();
     panelPointerCloseTimer = setTimeout(() => {
       panelPointerCloseTimer = 0;
@@ -1839,63 +1515,10 @@
       // child even though the cursor never left the accordion. Check the
       // last pointer coordinates against the live geometry instead of
       // trusting that transient event or :hover state.
-      const overPanel = isPointInsideElement(panelEl, pointerX, pointerY)
-        || (panelUiMenuOpen && isPointInsideElement(panelUiMenu, pointerX, pointerY));
+      const overPanel = isPointInsideElement(panelEl, pointerX, pointerY);
       if (overPanel || isPointInsideElement(settingsButton, pointerX, pointerY)) return;
       closePanel(false);
     }, SETTINGS_POINTER_CLOSE_MS);
-  }
-
-  function hideUiMenuPopover() {
-    const menu = panelUiMenu;
-    if (!menu) return;
-    try {
-      if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
-    } catch (_) {}
-  }
-
-  function dismissUiLanguageMenu(restoreFocus) {
-    hideUiMenuPopover();
-    if (panelUiMenu) panelUiMenu.hidden = true;
-    if (panelUiTrigger) {
-      panelUiTrigger.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) panelUiTrigger.focus({ preventScroll: true });
-    }
-    panelUiMenuOpen = false;
-  }
-
-  function positionUiMenu() {
-    if (!panelUiMenuOpen || !panelUiMenu || !panelUiTrigger) return;
-    const menu = panelUiMenu;
-    const trigger = panelUiTrigger;
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const margin = 8;
-    const gap = 7;
-    const width = Math.min(190, Math.max(0, vw - margin * 2));
-    menu.style.position = 'fixed';
-    menu.style.right = 'auto';
-    menu.style.bottom = 'auto';
-    menu.style.left = '0px';
-    menu.style.top = '0px';
-    menu.style.width = `${width}px`;
-    menu.style.maxHeight = 'none';
-    const triggerRect = trigger.getBoundingClientRect();
-    const above = Math.max(0, triggerRect.top - gap - margin);
-    const below = Math.max(0, vh - triggerRect.bottom - gap - margin);
-    const needed = Math.min(242, menu.offsetHeight);
-    let placement = 'top';
-    if (above < needed && (below >= needed || below > above)) placement = 'bottom';
-    const available = placement === 'top' ? above : below;
-    menu.style.maxHeight = `${Math.max(0, Math.floor(Math.min(needed, available)))}px`;
-    const height = menu.offsetHeight;
-    const rtl = panelEl && panelEl.dir === 'rtl';
-    let left = rtl ? triggerRect.left : triggerRect.right - width;
-    left = Math.max(margin, Math.min(left, vw - width - margin));
-    let top = placement === 'top' ? triggerRect.top - gap - height : triggerRect.bottom + gap;
-    top = Math.max(margin, Math.min(top, vh - margin - height));
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.top = `${Math.round(top)}px`;
   }
 
   function positionSettingsPanel() {
@@ -1903,31 +1526,18 @@
     const pr = panelPlayer.getBoundingClientRect();
     const cr = controlEl.getBoundingClientRect();
     if (!pr.width || !pr.height || !cr.width) return;
-    const gap = 12;
-    const width = panelEl.offsetWidth || 388;
-    const desiredRight = pr.right - cr.right;
-    const maxRight = Math.max(gap, pr.width - width - gap);
-    const right = Math.max(gap, Math.min(desiredRight, maxRight));
-    panelEl.style.right = `${Math.round(right)}px`;
-    const bottom = Math.max(54, Math.round(pr.bottom - cr.top + 10));
-    panelEl.style.bottom = `${bottom}px`;
-    const maxHeight = Math.max(250, Math.min(500, Math.floor(pr.height - bottom - 18)));
-    panelEl.style.maxHeight = `${maxHeight}px`;
-    const body = panelEl.querySelector('.yas-panel__body');
-    if (body) {
-      const scrollable = body.scrollHeight > body.clientHeight + 2;
-      const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
-      body.classList.toggle('is-scrollable', scrollable);
-      body.classList.toggle('is-scrolled-end', atEnd);
-    }
-    if (panelUiMenuOpen) positionUiMenu();
+    const bottom = Math.max(58, Math.round(pr.bottom - cr.top + 14));
+    const space = Math.max(60, Math.floor(pr.height - bottom - 8));
+    panelEl.style.bottom = bottom + 'px';
+    panelEl.style.maxHeight = Math.min(space, 500) + 'px';
+    panelEl.classList.toggle('is-compact', space < 265 || pr.width < 340);
+    panelEl.classList.toggle('is-short', space < 160);
   }
 
   function openPanel() {
     const player = document.querySelector('#movie_player');
     if (!player) return;
     panelOpen = true;
-    pointerCloseSuppressed = false;
     panelPlayer = player;
     cancelLocalPopoverTimers();
     localOpen = null;
@@ -1949,11 +1559,7 @@
         event.stopPropagation();
         if (event.key === 'Escape') {
           event.preventDefault();
-          if (panelUiMenuOpen && panelUiMenu && panelUiTrigger) {
-            dismissUiLanguageMenu(true);
-          } else {
-            closePanel(true);
-          }
+          closePanel(true);
         }
       });
       panelEl.addEventListener('keyup', stopEvents);
@@ -1978,9 +1584,7 @@
     if (!panelOpen && !panelEl) return;
     const wasOpen = panelOpen;
     panelOpen = false;
-    pointerCloseSuppressed = false;
     cancelSettingsPointerClose();
-    if (panelUiMenuOpen) dismissUiLanguageMenu(false);
     if (panelEl) panelEl.remove();
     document.removeEventListener('pointerdown', onDocumentPointerDown, true);
     renderControls();
@@ -2021,34 +1625,21 @@
       return;
     }
 
-    const videoId = state.videoId;
     const originalId = state.originalTrackId
       || (state.tracks.find((item) => item.isOriginal) || {}).id
       || null;
     const isOriginalRow = track.id === originalId || Boolean(track.isOriginal);
     const originalRaw = originalId ? (lastRawTracks.get(originalId) || null) : null;
 
+    initialAudioHandled = true;
     if (isOriginalRow) {
-      // Выбор оригинала в списке — такое же выключение перевода, как клик по
-      // красной кнопке: звук возвращается к оригиналу, автозапуск выключается.
-      autoEnable = false;
-      post({ type: 'SET_AUTO_ENABLE', value: false });
-      autoAppliedFor = autoKey(videoId, preferredCode);
-      if (state.activeTrackId === track.id) {
-        publishState(
-          Object.assign({}, state, { autoEnable: false }),
-          lastTargetRaw,
-          raw,
-          false
-        );
-        return;
-      }
+      if (state.activeTrackId === track.id) return;
       launchSwitch({
         rawTrack: raw,
         expectedId: track.id,
         direction: 'toOriginal',
         auto: false,
-        baseState: Object.assign({}, state, { autoEnable: false }),
+        baseState: state,
         targetRaw: lastTargetRaw,
         originalRaw: raw,
       });
@@ -2059,18 +1650,14 @@
     // как предпочтительный для новых роликов/вкладок.
     const nextLanguage = LANGS.normalizeCode(track.code) || preferredCode;
     const meta = LANGS.getLanguageInfo(nextLanguage);
-    const languageChanged = nextLanguage !== preferredCode;
     preferredCode = nextLanguage;
-    autoEnable = true;
-    if (languageChanged) post({ type: 'SET_LANGUAGE', lang: preferredCode });
-    post({ type: 'SET_AUTO_ENABLE', value: true });
-    autoAppliedFor = autoKey(videoId, preferredCode);
+    post({ type: 'SET_LANGUAGE', lang: preferredCode });
 
     const baseState = Object.assign({}, state, {
       preferred: preferredCode,
       preferredName: meta.name,
       preferredShort: meta.short,
-      autoEnable: true,
+      autoEnable,
       targetTrackId: track.id,
       tracks: state.tracks.map((item) => Object.assign({}, item, { target: item.id === track.id })),
     });
@@ -2097,16 +1684,8 @@
     }
     autoEnable = next;
 
-    // Настройка «На новых вкладках» не меняет звук текущего ролика.
-    // Если текущее видео уже загружено, фиксируем его как обработанное,
-    // чтобы включение настройки не переключило его задним числом.
-    if (next) {
-      const videoId = getVideoIdFromUrl();
-      if (videoId && lastState && lastState.videoId === videoId) {
-        autoAppliedFor = autoKey(videoId, preferredCode);
-      }
-    }
-
+    // The switch sets policy for future videos only.
+    initialAudioHandled = true;
     post({ type: 'SET_AUTO_ENABLE', value: autoEnable });
     if (lastState) {
       publishState(
@@ -2120,43 +1699,6 @@
     if (panelOpen) focusPanelElement('.yas-auto__switch');
   }
 
-  function handleFlagsSettingChange(checked) {
-    const next = Boolean(checked);
-    if (next === showFlags) {
-      syncPanelFlagsSetting();
-      return;
-    }
-    showFlags = next;
-    post({ type: 'SET_SHOW_FLAGS', value: showFlags });
-    if (lastState) {
-      publishState(
-        Object.assign({}, lastState, { showFlags }),
-        lastTargetRaw,
-        lastOriginalRaw,
-        false
-      );
-    }
-    syncPanelFlagsSetting();
-    if (panelOpen) {
-      focusPanelElement(next ? '.yas-style__btn--flags' : '.yas-style__btn--codes');
-    }
-  }
-
-  function handleUiLanguageChange(next) {
-    const normalized = I18N.normalize(next);
-    if (normalized === uiLanguage) return;
-    uiLanguage = normalized;
-    post({ type: 'SET_UI_LANGUAGE', value: uiLanguage });
-    hideToast();
-    renderControls();
-    if (panelOpen) {
-      renderPanel();
-      focusPanelElement('.yas-ui__button');
-    }
-  }
-
-  /* ── Чтение состояния плеера ───────────────────────────────────────── */
-
   function refresh(force) {
     if (switching) return;
     lastRawTracks = new Map();
@@ -2164,15 +1706,19 @@
       lastHref = location.href;
       navigationAt = Date.now();
       hideToast();
-      // Quality is a per-video choice: a new video starts from its own Auto.
-      qualityPreference = 'auto';
       closePanel(false);
       closeLocalPopover();
     }
 
     const videoId = getVideoIdFromUrl();
+    if (currentVideo !== videoId) {
+      currentVideo = videoId;
+      navigationAt = Date.now();
+      pendingOriginalId = '';
+      initialAudioHandled = false;
+      qualityPreference = 'auto';
+    }
     if (!videoId) {
-      autoAppliedFor = '';
       removeControl();
       publishState(emptyState('idle', 'not-watch', ''), null, null, Boolean(force));
       return;
@@ -2319,24 +1865,33 @@
       videoId,
     };
 
-    // Если нужный перевод уже звучит, эта пара «видео + язык» обработана:
-    // ручное переключение через меню YouTube не будет перебито автозапуском.
-    const key = autoKey(videoId, preferredCode);
-    if (status === 'active') autoAppliedFor = key;
-
-    if (target && autoEnable && status === 'available' && targetRaw
-      && autoAppliedFor !== key && !isAdPlaying(player)) {
-      autoAppliedFor = key;
-      launchSwitch({
-        rawTrack: targetRaw,
-        expectedId: target.id,
-        direction: 'toTranslation',
-        auto: true,
-        baseState: state,
-        targetRaw,
-        originalRaw,
-      });
-      return;
+    // Apply the startup choice just once per video. Wait for a real track,
+    // the saved preferences and the end of any pre-roll before touching audio.
+    // The original can arrive before the rest of the list. A native change
+    // while waiting for a dub takes precedence over our startup preference.
+    if (pendingOriginalId && ((activeId && activeId !== pendingOriginalId)
+      || Date.now() - navigationAt >= NO_DATA_GRACE_MS)) {
+      initialAudioHandled = true;
+      pendingOriginalId = '';
+    }
+    if (configReceived && !initialAudioHandled && activeTrack && !isAdPlaying(player)) {
+      const translate = autoEnable && Boolean(targetRaw);
+      const desired = translate ? target : original;
+      const rawTrack = translate ? targetRaw : originalRaw;
+      if (desired && rawTrack) {
+        const waitForDub = autoEnable && !translate && activeId === desired.id
+          && Date.now() - navigationAt < NO_DATA_GRACE_MS;
+        pendingOriginalId = waitForDub ? desired.id : '';
+        initialAudioHandled = !waitForDub;
+        if (activeId !== desired.id) {
+          launchSwitch({
+            rawTrack, expectedId: desired.id,
+            direction: translate ? 'toTranslation' : 'toOriginal',
+            auto: true, baseState: state, targetRaw, originalRaw,
+          });
+          return;
+        }
+      }
     }
 
     if (panelOpen) positionSettingsPanel();
@@ -2363,7 +1918,7 @@
       const nextFlags = message.showFlags !== false;
       const nextUi = I18N.normalize(message.uiLanguage);
       const nextShowSpeed = message.showSpeed !== false;
-      const nextShowQuality = message.showQuality === true;
+      const nextShowQuality = message.showQuality !== false;
       const nextShowSound = message.showSound !== false;
       const nextPlaybackRate = message.playbackRate == null
         ? null
@@ -2393,12 +1948,7 @@
         renderSpeedControl();
       }
 
-      // Изменение только настройки автозапуска (например, в другой вкладке)
-      // не должно задним числом переключать уже открытые ролики.
-      if (hadConfig && !languageChanged && autoChanged) {
-        const videoId = getVideoIdFromUrl();
-        if (videoId && autoEnable) autoAppliedFor = autoKey(videoId, preferredCode);
-      }
+      if (hadConfig && (languageChanged || autoChanged) && currentVideo) initialAudioHandled = true;
 
       if (panelOpen) {
         if (languageChanged || flagsChanged || uiChanged || visibilityChanged || autoChanged) renderPanel();
@@ -2430,9 +1980,7 @@
     pointerX = event.clientX;
     pointerY = event.clientY;
     if (!panelOpen) return;
-    pointerCloseSuppressed = false;
-    const overPanel = isPointInsideElement(panelEl, pointerX, pointerY)
-      || (panelUiMenuOpen && isPointInsideElement(panelUiMenu, pointerX, pointerY));
+    const overPanel = isPointInsideElement(panelEl, pointerX, pointerY);
     const overFunnel = isPointInsideElement(settingsButton, pointerX, pointerY);
     if (overPanel || overFunnel) {
       if (panelPointerCloseTimer) cancelSettingsPointerClose();

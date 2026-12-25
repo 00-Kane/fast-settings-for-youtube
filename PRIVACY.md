@@ -2,13 +2,13 @@
 
 **English** · [Русский](PRIVACY.ru.md)
 
-_Last updated: December 19, 2026._
+_Last updated: December 25, 2026._
 
 Fast Settings for YouTube is an independent browser extension for Chrome and Yandex Browser. This policy explains what the extension processes, why it needs that information, and how you can control it. It covers the extension distributed through the Chrome Web Store and builds from the public repository.
 
 ## In short
 
-Fast Settings for YouTube switches between audio tracks that YouTube already provides, adjusts the video's playback speed and, when you enable the quality button, its playback quality. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
+Fast Settings for YouTube switches between audio tracks that YouTube already provides, adjusts the video's playback speed and its playback quality. It reads the information needed to show those controls and keeps your choices on your device. It has no accounts, analytics, advertising, telemetry, or developer-operated servers. The developer does not receive the information the extension handles.
 
 ## Information the extension handles
 
@@ -31,14 +31,14 @@ Fast Settings for YouTube stores eight preferences locally in your browser profi
 | --- | --- |
 | `preferredLanguage` | The translation language you want the player button to target |
 | `autoEnable` | Whether that translation turns on automatically for new tabs and videos |
-| `showFlags` | Whether language markers use colorful country flags or neutral gray code badges |
+| `showFlags` | Legacy choice of country flags or language code badges from previous versions |
 | `uiLanguage` | The language of the extension's own player controls, settings, popup, and messages |
 | `playbackRate` | The playback speed you chose with the extension, as a number from `0.25` to `2` |
 | `showSpeed` | Whether the playback-speed widget is shown in the control rail |
 | `showQuality` | Whether the optional quality button is shown in the control rail |
 | `showSound` | Whether the audio button, tracks and autoplay copy are shown |
 
-To suggest an initial translation language, the extension reads the browser's interface language. The extension uses these preferences only to provide its features and keep your choices consistent between YouTube tabs and new videos.
+The extension uses the system locale and browser languages locally to suggest initial audio and interface languages. The extension uses these preferences only to provide its features and keep your choices consistent between YouTube tabs and new videos.
 
 ## How the information is used
 
@@ -62,7 +62,7 @@ YouTube and your browser are separate services that process data under their own
 
 Your preferences remain in local extension storage until you change them, uninstall Fast Settings for YouTube, or remove the extension's data through your browser. There is no developer-held copy to delete. Page and playback data held in memory is discarded when the page is reloaded or closed, or when the tab is closed.
 
-You can change preferences in the extension's player settings, opened with the funnel button in the player controls. In Chrome, you can remove the extension's local data by removing Fast Settings for YouTube from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
+Open the three-line menu in the player for playback settings. Use the globe in the extension popup to change language preferences. In Chrome, you can remove the extension's local data by removing Fast Settings for YouTube from `chrome://extensions` or clearing its data through the browser. The equivalent page in Yandex Browser is `browser://extensions`.
 
 ## Permissions
 

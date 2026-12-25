@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Fast Settings for YouTube",
   "short_name": "Fast Settings",
-  "version": "1.1.0",
-  "description": "Switch audio tracks, playback speed and optional video quality right from YouTube's player control bar. No digging through settings.",
+  "version": "1.2.0",
+  "description": "Switch audio tracks, playback speed and video quality right from YouTube's player control bar. No digging through settings.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -54,6 +54,7 @@
         "https://youtube.com/*"
       ],
       "js": [
+        "shared/preferences.js",
         "bridge.js"
       ],
       "run_at": "document_start"

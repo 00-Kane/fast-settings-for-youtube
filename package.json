@@ -1,8 +1,8 @@
 {
   "name": "fast-settings-for-youtube",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Chrome/Yandex Browser extension: switch YouTube audio tracks, adjust playback speed and optional video quality from the player's control bar.",
+  "description": "Chrome/Yandex Browser extension: switch YouTube audio tracks, adjust playback speed and video quality from the player's control bar.",
   "scripts": {
     "test": "node --test tests/core.test.mjs",
     "test:e2e": "node tests/e2e.mjs",

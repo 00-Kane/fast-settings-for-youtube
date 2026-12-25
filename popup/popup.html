@@ -3,34 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
   <title>Fast Settings for YouTube</title>
   <link rel="stylesheet" href="popup.css">
+  <script defer src="../shared/languages.js"></script>
+  <script defer src="../shared/i18n.js"></script>
+  <script defer src="../shared/preferences.js"></script>
+  <script defer src="popup.js"></script>
 </head>
 <body>
-  <main class="popup">
-    <header class="brand">
-      <img class="brand__icon" src="../icons/icon48.png" width="30" height="30" alt="">
-      <div class="brand__copy" aria-label="Fast Settings for YouTube">
-        <span class="brand__name">Fast Settings</span>
-        <span class="brand__for">for YouTube</span>
-      </div>
-    </header>
-
-    <section class="intro" aria-labelledby="popup-title">
-      <p class="eyebrow" data-i18n="popup.simple.where">Where to find it</p>
-      <h1 id="popup-title" data-i18n="popup.simple.title">Sound, speed and quality — right in the player</h1>
-    </section>
-
-    <figure class="preview">
-      <img id="preview-image" src="hero.png" width="1076" height="606" alt="Fast Settings control rail in the YouTube player's bottom control bar">
-      <span class="preview__spot" aria-hidden="true"></span>
-      <span class="preview__callout" aria-hidden="true" data-i18n="popup.simple.here">Here</span>
+  <header>
+    <img src="../icons/icon48.png" width="32" height="32" alt="">
+    <strong dir="ltr">Fast Settings</strong>
+    <button id="languages" type="button" aria-expanded="false" aria-controls="settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3"/><path d="M3 12h18"/>
+      </svg>
+      <b dir="ltr"></b><span aria-hidden="true"></span>
+    </button>
+  </header>
+  <section id="settings" hidden>
+    <h2 id="ui-label" data-i18n="page.settings.interface.title"></h2>
+    <div id="codes" role="group" aria-labelledby="ui-label"></div>
+    <h2 id="audio-label" data-i18n="popup.audio.default"></h2>
+    <button id="audio" type="button" aria-controls="picker" aria-labelledby="audio-label choice">
+      <span id="choice" dir="auto"></span><span aria-hidden="true"></span>
+    </button>
+  </section>
+  <main id="guide">
+    <h1 id="popup-title" data-i18n="popup.guide.title"></h1>
+    <figure dir="ltr">
+      <img id="preview-image" src="hero.png" width="1100" height="562" alt="">
+      <span class="spot" aria-hidden="true"></span>
+      <span class="callout" dir="auto" data-i18n="popup.guide.menu" aria-hidden="true"></span>
     </figure>
-
-    <p class="hint" data-i18n="popup.simple.hint">Look for the control rail with the light outline, just left of Autoplay. Hover over the player to reveal it.</p>
+    <p data-i18n="popup.guide.hint"></p>
   </main>
-  <script src="../shared/i18n.js"></script>
-  <script src="popup.js"></script>
+  <section id="picker" hidden>
+    <button type="button" id="back"><span aria-hidden="true">←</span><b data-i18n="popup.audio.default"></b></button>
+    <input type="search" id="search" autocomplete="off" spellcheck="false">
+    <div id="results"></div>
+  </section>
 </body>
 </html>

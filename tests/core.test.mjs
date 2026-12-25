@@ -1,11 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const LANGS = require('../shared/languages.js');
 const CORE = require('../shared/core.js');
 const I18N = require('../shared/i18n.js');
+
+test('isolated locale resolver follows the system, manual choices and UI fallback', () => {
+  const source = readFileSync(new URL('../shared/preferences.js', import.meta.url), 'utf8');
+  for (const locale of ['ru-RU', 'de-AT', 'es-MX', 'fr-FR', 'en-US', 'ar-EG', 'zh-TW', 'zh-CN', 'ja-JP', 'nb-NO']) {
+    const world = {
+      chrome: { i18n: { getUILanguage: () => 'en' } },
+      Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ locale }) }) },
+      navigator: { languages: [locale], language: locale },
+    };
+    runInNewContext(source, world);
+    const { resolve } = world.YASPreferences;
+    assert.equal(resolve().audio, LANGS.getDefaultLanguage(locale));
+    assert.equal(resolve().ui, I18N.normalize(locale));
+    assert.equal(resolve({ uiLanguage: 'ru' }).audio, resolve().audio);
+    assert.equal(resolve({ preferredLanguage: 'es-419' }).audio, 'es-419');
+    assert.equal(resolve({ preferredLanguage: 'auto' }).audio, resolve().audio);
+  }
+});
 
 const track = (id, name, extra = {}) => ({
   id,
@@ -119,7 +139,9 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.normalize('zh-CN'), 'zh');
   assert.equal(I18N.normalize('ar-EG'), 'ar');
   const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
-  assert.equal(enKeys.length, 140);
+  assert.equal(enKeys.length, 148);
+  assert.equal(I18N.translate('ru', 'popup.guide.menu'), 'Меню');
+  assert.equal(I18N.translate('ru', 'page.settings.autoplay.title'), 'Автоперевод новых видео');
   for (const code of I18N.SUPPORTED) {
     assert.deepEqual(Object.keys(I18N.DICTIONARIES[code]).sort(), enKeys, `${code} keys`);
   }
