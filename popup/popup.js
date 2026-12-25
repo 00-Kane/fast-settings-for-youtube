@@ -4,6 +4,8 @@
   const languages = globalThis.YASLanguages;
   const byId = id => document.getElementById(id);
   const trigger = byId('languages');
+  const keyboard = byId('keyboard');
+  const shortcuts = byId('shortcuts');
   const settings = byId('settings');
   const picker = byId('picker');
   const search = byId('search');
@@ -15,7 +17,10 @@
   function view(name) {
     settings.hidden = name !== 'settings';
     picker.hidden = name !== 'picker';
-    byId('guide').hidden = !picker.hidden;
+    shortcuts.hidden = name !== 'shortcuts';
+    byId('guide').hidden = !picker.hidden || !shortcuts.hidden;
+    keyboard.setAttribute('aria-expanded', String(!shortcuts.hidden));
+    if (shortcuts.hidden) YASShortcutPanel.cancel();
     trigger.setAttribute('aria-expanded', String(!settings.hidden));
   }
 
@@ -59,12 +64,16 @@
   }
 
   async function refresh() {
-    const stored = await chrome.storage.local.get(['uiLanguage', 'preferredLanguage']);
+    const stored = await chrome.storage.local.get(['uiLanguage', 'preferredLanguage', 'hotkeys']);
     prefs = globalThis.YASPreferences.resolve(stored);
     document.documentElement.lang = prefs.ui;
     document.documentElement.dir = prefs.ui === 'ar' ? 'rtl' : 'ltr';
     for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+    YASShortcutPanel.refresh(prefs, stored.hotkeys);
     byId('preview-image').alt = t('popup.simple.alt');
+    const previewCode = byId('preview-code');
+    previewCode.textContent = languages.getLanguageInfo(prefs.audio).short;
+    previewCode.setAttribute('font-size', previewCode.textContent.length > 2 ? '19' : '27');
     trigger.title = t('popup.languages');
     trigger.setAttribute('aria-label', trigger.title);
     trigger.querySelector('b').textContent = prefs.ui.toUpperCase();
@@ -84,6 +93,16 @@
   }
 
   trigger.onclick = () => view(settings.hidden ? 'settings' : 'guide');
+  function done() {
+    view('guide');
+    keyboard.focus();
+  }
+  keyboard.onclick = () => shortcuts.hidden ? view('shortcuts') : done();
+  byId('open-keys').onclick = () => {
+    view('shortcuts');
+    byId('enable-keys').focus({ preventScroll: true });
+  };
+  byId('done-keys').onclick = done;
   byId('audio').onclick = () => {
     view('picker');
     search.value = '';
@@ -94,9 +113,12 @@
     view('settings');
     byId('audio').focus();
   };
-  byId('guide').onclick = () => view('guide');
+  byId('guide').onclick = event => {
+    if (!event.target.closest('button')) view('guide');
+  };
   search.oninput = showResults;
   document.addEventListener('keydown', event => {
+    if (!shortcuts.hidden) return YASShortcutPanel.keydown(event, done);
     if (event.key === 'Escape' && (!settings.hidden || !picker.hidden)) {
       event.preventDefault();
       if (!picker.hidden) byId('back').click();

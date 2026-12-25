@@ -1,8 +1,8 @@
-# Fast Settings for YouTube · Chrome Web Store 1.2.1
+# Fast Settings for YouTube · Chrome Web Store 1.3.0
 
 ## Файлы для отправки
 
-Запустите `npm run build:store`. Загружайте **dist/fast-settings-for-youtube-v1.2.1-store.zip** с манифестом в корне. Архив без суффикса `-store` предназначен для ручной установки и содержит дополнительную папку.
+Запустите `npm run build:store`. Загружайте **dist/fast-settings-for-youtube-v1.3.0-store.zip** с манифестом в корне. Архив без суффикса `-store` предназначен для ручной установки и содержит дополнительную папку.
 
 Название — Fast Settings for YouTube. Основной язык — английский. Значения краткого описания берутся из `_locales/<локаль>/messages.json`. Описания и изображения ниже загружаются через кабинет отдельно. Интерфейс расширения выбирает язык независимо от локализации карточки.
 
@@ -28,7 +28,7 @@
 
 **Storage**
 
-> Preferences stay in chrome.storage.local. They include the preferred audio language, automatic track selection, choice of flags or language codes, interface language, speed and three control visibility settings. The extension does not store browsing history.
+> Preferences stay in chrome.storage.local. They include the preferred audio language, automatic track selection, choice of flags or language codes, interface language, speed, three control visibility settings and optional shortcut bindings. Shortcuts are off by default. No keystrokes are logged. The extension does not store browsing history.
 
 **Site access**
 

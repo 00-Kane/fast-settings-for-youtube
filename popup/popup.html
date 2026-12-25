@@ -8,12 +8,20 @@
   <script defer src="../shared/languages.js"></script>
   <script defer src="../shared/i18n.js"></script>
   <script defer src="../shared/preferences.js"></script>
+  <script defer src="../shared/hotkeys.js"></script>
+  <script defer src="shortcuts.js"></script>
   <script defer src="popup.js"></script>
 </head>
 <body>
   <header>
     <img src="../icons/icon48.png" width="32" height="32" alt="">
     <strong dir="ltr">Fast Settings</strong>
+    <button id="keyboard" type="button" aria-expanded="false" aria-controls="shortcuts">
+      <svg width="19" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <rect x="1" y="3" width="18" height="12" rx="2"/>
+        <path d="M4 6.5h.2m3.7 0h.2m3.7 0h.2m3.7 0h.2M4 9.2h.2m3.7 0h.2m3.7 0h.2m3.7 0h.2M7 12h6"/>
+      </svg>
+    </button>
     <button id="languages" type="button" aria-expanded="false" aria-controls="settings">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3"/><path d="M3 12h18"/>
@@ -33,11 +41,38 @@
     <h1 id="popup-title" data-i18n="popup.guide.title"></h1>
     <figure dir="ltr">
       <img id="preview-image" src="hero.png" width="1100" height="562" alt="">
-      <span class="spot" aria-hidden="true"></span>
-      <span class="callout" dir="auto" data-i18n="popup.guide.menu" aria-hidden="true"></span>
+      <svg viewBox="0 0 1100 562" aria-hidden="true" fill="none" stroke="#ff1248" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="766" y="489" width="45" height="38" fill="#10171b" stroke="none"/>
+        <text id="preview-code" x="788" y="521" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="white" stroke="none"></text>
+        <rect x="440" y="464" width="458" height="88" rx="44"/>
+        <path d="M669 323V462m-21-23 21 23 21-23"/>
+      </svg>
+      <span class="callout" aria-hidden="true">Fast Settings</span>
     </figure>
-    <p data-i18n="popup.guide.hint"></p>
+    <button id="open-keys" type="button" data-i18n="keys.open" aria-controls="shortcuts"></button>
   </main>
+  <section id="shortcuts" hidden aria-labelledby="keys-title">
+    <div class="keys-line">
+      <h1 id="keys-title" data-i18n="keys.title"></h1>
+      <button id="enable-keys" type="button" role="switch" aria-checked="false" aria-labelledby="keys-title"></button>
+    </div>
+    <div id="bindings"></div>
+    <p id="key-note" role="status"></p>
+    <p class="test-label" data-i18n="keys.test"></p>
+    <div class="test-player">
+      <strong id="test-status" aria-live="polite"></strong>
+      <div class="test-rail" dir="ltr">
+        <span>− <b id="test-speed" aria-live="polite"></b> +</span>
+        <button type="button" id="test-quality" aria-controls="test-options" aria-expanded="false"></button>
+        <span id="test-audio"></span><span aria-hidden="true">☰</span>
+      </div>
+      <div id="test-options" hidden></div>
+    </div>
+    <div class="keys-line keys-footer">
+      <button type="button" id="reset-keys"><span aria-hidden="true">↺</span><span data-i18n="keys.reset"></span></button>
+      <button type="button" id="done-keys" data-i18n="keys.done"></button>
+    </div>
+  </section>
   <section id="picker" hidden>
     <button type="button" id="back"><span aria-hidden="true">←</span><b data-i18n="popup.audio.default"></b></button>
     <input type="search" id="search" autocomplete="off" spellcheck="false">

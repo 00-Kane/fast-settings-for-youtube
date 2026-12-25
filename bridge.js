@@ -24,6 +24,36 @@
   let showSound = true;
   let configRequest = 0;
 
+  // Reuse the controls so availability, speed limits and per-video choices
+  // stay identical to clicks. Only the isolated world sees the bindings.
+  const hotkeyTargets = {
+    audio: '.yas-btn', quality: '.yas-quality__toggle',
+    slower: '.yas-speed__step--minus', faster: '.yas-speed__step--plus',
+  };
+  let hotkeys;
+  function onHotkey(event) {
+    if (!event.isTrusted || !event.altKey || document.hidden) return;
+    const action = YASHotkeys.match(hotkeys, event);
+    if (!action || !/^\/(watch$|live\/|embed\/)/.test(location.pathname)) return;
+    if (event.composedPath().some(el => el.isContentEditable ||
+      el.matches?.('input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"], [role="dialog"], dialog'))) return;
+    const target = document.querySelector('#movie_player:not(.ad-showing) .yas-control ' + hotkeyTargets[action]);
+    if (!target || target.disabled || target.closest('[hidden]')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat || action === 'slower' || action === 'faster') target.click();
+  }
+
+  function configureHotkeys(value) {
+    hotkeys = YASHotkeys.resolve(value);
+    if (hotkeys.enabled) window.addEventListener('keydown', onHotkey, true);
+    else window.removeEventListener('keydown', onHotkey, true);
+  }
+
+  chrome.storage.local.get('hotkeys').then(({ hotkeys: value }) => {
+    if (!hotkeys) configureHotkeys(value);
+  }).catch(() => {}); // No storage access means no keyboard listener.
+
   function normalizeCode(value) {
     return String(value == null ? '' : value).trim().replace(/_/g, '-').toLowerCase();
   }
@@ -240,6 +270,7 @@
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local') return;
+    if (changes.hotkeys) configureHotkeys(changes.hotkeys.newValue);
     if (Object.prototype.hasOwnProperty.call(changes, LANGUAGE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, AUTO_ENABLE_KEY)
       || Object.prototype.hasOwnProperty.call(changes, SHOW_FLAGS_KEY)

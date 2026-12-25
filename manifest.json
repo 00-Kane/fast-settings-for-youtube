@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Fast Settings for YouTube",
   "short_name": "Fast Settings",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
   "icons": {
@@ -52,6 +52,7 @@
       ],
       "js": [
         "shared/preferences.js",
+        "shared/hotkeys.js",
         "bridge.js"
       ],
       "run_at": "document_start"

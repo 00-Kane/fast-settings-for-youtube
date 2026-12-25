@@ -9,6 +9,26 @@ const LANGS = require('../shared/languages.js');
 const CORE = require('../shared/core.js');
 const I18N = require('../shared/i18n.js');
 
+test('shortcuts require opt-in, match physical keys and leave other modifiers alone', () => {
+  const world = {};
+  runInNewContext(readFileSync(new URL('../shared/hotkeys.js', import.meta.url), 'utf8'), world);
+  const { match, resolve, label } = world.YASHotkeys;
+  const event = { altKey: true, key: 'ф', code: 'KeyA', getModifierState: () => false };
+  assert.equal(match(resolve(), event), undefined);
+  assert.equal(match(resolve({ enabled: 'true' }), event), undefined);
+  const config = resolve({ enabled: true });
+  assert.equal(match(config, event), 'audio');
+  for (const patch of [{ altKey: false }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+    { getModifierState: name => name === 'AltGraph' }, { isComposing: true }, { defaultPrevented: true }]) {
+    assert.equal(match(config, { ...event, ...patch }), undefined);
+  }
+  const custom = resolve({ enabled: true, keys: { audio: null, quality: 'KeyF', faster: 'KeyH' } });
+  assert.equal(match(custom, event), undefined);
+  assert.equal(match(custom, { ...event, code: 'KeyF' }), undefined);
+  assert.equal(match(custom, { ...event, code: 'KeyH' }), 'faster');
+  assert.equal(label(custom.keys.slower), ',');
+});
+
 test('store metadata covers each UI locale and access is limited to the YouTube scripts', () => {
   const manifest = require('../manifest.json');
   assert.deepEqual(manifest.permissions, ['storage']);
@@ -168,8 +188,8 @@ test('i18n: seven interface languages cover the same keys and placeholders; Engl
   assert.equal(I18N.normalize('zh-CN'), 'zh');
   assert.equal(I18N.normalize('ar-EG'), 'ar');
   const enKeys = Object.keys(I18N.DICTIONARIES.en).sort();
-  assert.equal(enKeys.length, 148);
-  assert.equal(I18N.translate('ru', 'popup.guide.menu'), 'Меню');
+  assert.equal(enKeys.length, 163);
+  assert.equal(I18N.translate('ru', 'keys.title'), 'Горячие клавиши');
   assert.equal(I18N.translate('ru', 'page.settings.autoplay.title'), 'Автоперевод новых видео');
   for (const code of I18N.SUPPORTED) {
     assert.deepEqual(Object.keys(I18N.DICTIONARIES[code]).sort(), enKeys, `${code} keys`);

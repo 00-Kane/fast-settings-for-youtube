@@ -12,6 +12,7 @@ Fast Settings adds playback speed, quality and audio controls to YouTube in Chro
 - **Quality.** Select a resolution offered by the player. The choice applies to this video only.
 - **Audio.** The wave and language code turn on translation. A check means the translation is playing. A lock means that track is unavailable.
 - **Track labels.** In Audio tracks, use the flag or ABC to choose between flags and language codes. The extension remembers this choice.
+- **Keyboard shortcuts.** Off by default. Click the extension icon, then the keyboard to enable, customize or test shortcuts. `Alt+A` toggles audio, `Alt+Q` opens quality selection (arrows, Enter, Esc), and `Alt+,` and `Alt+.` adjust speed. Bindings use physical key positions. Press Backspace while editing to clear a binding. Restoring defaults keeps the switch in its current state.
 - **Languages.** The extension uses the system locale reported by your browser. Click the extension icon, then the globe to set interface and audio languages independently. Choose Auto to restore the system preference.
 
 ## Install
@@ -22,7 +23,7 @@ Full step-by-step guide: [INSTALL.md](INSTALL.md).
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the repository root — the folder that directly contains `manifest.json`.
 3. Pin **Fast Settings for YouTube** to the toolbar and refresh any open YouTube tabs.
 
-The repository root is already a loadable unpacked extension; no build step is needed. After updating an already loaded copy, click reload on its card and refresh the YouTube tab. The older public `v1.0.1` release is legacy and shows the previous interface without playback speed or quality controls. The current `v1.2.1` build prepared for Chrome Web Store submission is built with `npm run build:store`.
+The repository root is already a loadable unpacked extension; no build step is needed. After updating an already loaded copy, click reload on its card and refresh the YouTube tab. The older public `v1.0.1` release is legacy and shows the previous interface without playback speed or quality controls. The current `v1.3.0` build prepared for Chrome Web Store submission is built with `npm run build:store`.
 
 ## How to use
 
@@ -36,8 +37,8 @@ The repository root is already a loadable unpacked extension; no build step is n
 
 Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.ru.md)).
 
-- `storage` keeps eight preferences locally: `preferredLanguage`, `autoEnable`, `showFlags`, `uiLanguage`, `playbackRate`, `showSpeed`, `showQuality` and `showSound`. Speed is written only after you choose it with the rail; the three visibility flags are written when you toggle the dock checkboxes. Nothing is sent anywhere.
-- `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and quality levels, switch audio and adjust quality on the YouTube player, and change playback speed when you choose a speed in the rail.
+- `storage` keeps nine preferences locally: `preferredLanguage`, `autoEnable`, `showFlags`, `uiLanguage`, `playbackRate`, `showSpeed`, `showQuality`, `showSound` and `hotkeys`. Speed is written only after you choose it with the rail or a shortcut. The three visibility flags are written when you toggle the dock checkboxes. Nothing is sent anywhere.
+- `https://www.youtube.com/*` and `https://youtube.com/*` let the extension draw its controls, read the available tracks and quality levels, switch audio and adjust quality on the YouTube player, and change playback speed when you choose a speed in the rail or with a shortcut.
 - No accounts, analytics, remote code or extension-initiated network requests. Flags are bundled and work offline. The extension is independent of YouTube and not affiliated with Google.
 
 ## Limitations
@@ -55,8 +56,8 @@ npm install
 npx playwright-core install chromium
 npm test               # 26 unit checks
 npm run test:e2e       # Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/fast-settings-for-youtube-v1.2.1.zip
-npm run build:store    # dist/fast-settings-for-youtube-v1.2.1-store.zip, manifest at the ZIP root
+npm run build          # dist/fast-settings-for-youtube-v1.3.0.zip
+npm run build:store    # dist/fast-settings-for-youtube-v1.3.0-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.

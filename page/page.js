@@ -627,6 +627,14 @@
 
   function handleLocalKeydown(name, event) {
     event.stopPropagation();
+    if (name === 'quality' && localOpen === name && /^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+      event.preventDefault();
+      const options = qualityPresetButtons.map(entry => entry.button);
+      const index = options.indexOf(document.activeElement);
+      const delta = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1;
+      options[(index + delta + options.length) % options.length]?.focus({ preventScroll: true });
+      return;
+    }
     if (event.key !== 'Escape' || localOpen !== name) return;
     event.preventDefault();
     const info = localPopoverInfo(name);
@@ -937,7 +945,14 @@
     const value = createEl('span', 'yas-quality__value');
     value.setAttribute('aria-hidden', 'true');
     toggle.appendChild(value);
-    toggle.addEventListener('click', (event) => toggleLocalPopover('quality', event));
+    toggle.addEventListener('click', (event) => {
+      toggleLocalPopover('quality', event);
+      if (event.detail !== 0 || localOpen !== 'quality') return;
+      const player = document.querySelector('#movie_player');
+      if (player?.classList.contains('ytp-autohide')) player.wakeUpControls?.();
+      const active = qualityPresetButtons.find(entry => entry.key === qualityPreference);
+      (active || qualityPresetButtons[0])?.button.focus({ preventScroll: true });
+    });
     toggle.addEventListener('pointerenter', (event) => onLocalTriggerEnter('quality', event));
     toggle.addEventListener('pointerleave', onLocalTriggerLeave);
     root.appendChild(toggle);
