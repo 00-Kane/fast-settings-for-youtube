@@ -9,7 +9,6 @@
   --yas-cream: #f5eedf;
   --yas-signal-soft: #ff8d9c;
   --yas-font-ui: "Aptos", "Segoe UI", sans-serif;
-  --yas-font-cond: "Bahnschrift", "Aptos", "Segoe UI", sans-serif;
   --yas-font-numeric: "Roboto", Arial, sans-serif;
   --yas-font-serif: Georgia, "Times New Roman", serif;
 }
@@ -45,6 +44,30 @@
   vertical-align: top !important;
   line-height: 1 !important;
   direction: ltr !important;
+}
+
+#movie_player.ytp-autohide .yas-control,
+#movie_player.ytp-autohide .yas-control *,
+#movie_player.ytp-autohide .yas-panel,
+#movie_player.ytp-autohide .yas-panel * {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+.ytp-right-controls .yas-control.yas-raised {
+  position: absolute !important;
+  right: var(--yas-edge, 0px) !important;
+  bottom: var(--yas-lift, 76px) !important;
+  z-index: 20 !important;
+  height: 36px !important;
+  border-radius: 20px;
+  background: rgb(12 12 12 / 75%);
+}
+
+.ytp-right-controls .yas-control.yas-slim .yas-speed__step,
+.ytp-right-controls .yas-control.yas-slim .yas-speed__toggle::before,
+.ytp-right-controls .yas-control.yas-slim .yas-speed__toggle::after {
+  display: none !important;
 }
 
 .ytp-right-controls .yas-rail {
@@ -182,8 +205,6 @@
   height: 100% !important;
   padding: 0 4px !important;
   color: #fff !important;
-  font-family: var(--yas-font-numeric) !important;
-  font-variant-numeric: tabular-nums !important;
   transition: background-color 130ms ease !important;
 }
 
@@ -203,15 +224,22 @@
 }
 .ytp-right-controls .yas-speed__toggle::after { left: auto; right: 0; }
 
-.ytp-right-controls .yas-speed__value {
+/* Center the digits and capitals together, independent of font leading. */
+.ytp-right-controls .yas-rail :is(.yas-speed__value, .yas-quality__value, .yas-btn__code) {
   display: inline-block !important;
-  color: rgba(255, 255, 255, .94) !important;
   font-family: var(--yas-font-numeric) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
+  text-box: trim-both cap alphabetic !important;
+  text-align: center !important;
   letter-spacing: normal !important;
   font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+.ytp-right-controls .yas-speed__value {
+  color: rgba(255, 255, 255, .94) !important;
 }
 
 /* Quality: current resolution. */
@@ -234,9 +262,6 @@
   height: 100% !important;
   padding: 0 7px !important;
   color: #fff !important;
-  font-family: var(--yas-font-cond) !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
   transition: background-color 130ms ease !important;
 }
 
@@ -246,14 +271,7 @@
 }
 
 .ytp-right-controls .yas-quality__value {
-  display: inline-block !important;
   color: rgba(255, 255, 255, .92) !important;
-  font-family: var(--yas-font-cond) !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  letter-spacing: .015em !important;
-  white-space: nowrap !important;
 }
 
 /* ── Local popovers (speed and quality) ─────────────────────────────── */
@@ -271,7 +289,7 @@
   gap: 0 !important;
   width: 152px !important;
   height: auto !important;
-  max-height: min(350px, 70vh) !important;
+  max-height: min(420px, 70vh, var(--yas-room, 350px)) !important;
   margin: 0 !important;
   padding: 0 0 5px !important;
   overflow: hidden !important;
@@ -293,9 +311,9 @@
   line-height: 1.2 !important;
 }
 
-.ytp-right-controls .yas-speed__rail { left: 50% !important; width: 124px !important; }
+.ytp-right-controls .yas-speed__rail { left: calc(50% + var(--yas-shift, 0px)) !important; width: 124px !important; }
 .ytp-right-controls .yas-quality__rail {
-  right: 0 !important;
+  right: calc(-1 * var(--yas-shift, 0px)) !important;
   left: auto !important;
   transform: translate(0, 8px) scale(.97) !important;
   transform-origin: 80% 100% !important;
@@ -449,16 +467,11 @@
   min-width: 0 !important;
   height: 100% !important;
   margin: 0 !important;
-  padding: 0 9px 0 8px !important;
+  padding: 0 8px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   color: #fff !important;
-  font-family: var(--yas-font-cond) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  line-height: 1 !important;
-  letter-spacing: normal !important;
   text-transform: none !important;
   text-shadow: none !important;
   opacity: 1 !important;
@@ -511,10 +524,7 @@
 .yas-btn__wave i:nth-child(4) { height: 4px !important; }
 
 .yas-btn__code {
-  display: inline-block !important;
   min-width: 15px !important;
-  text-align: center !important;
-  letter-spacing: .06em !important;
 }
 
 .ytp-right-controls .yas-btn__check,
@@ -656,14 +666,66 @@
 .yas-panel button:focus-visible,
 .yas-dock__toggle:has(:focus-visible) { outline: 2px solid #91bcff; outline-offset: -2px; }
 
+.yas-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 8px;
+  min-height: 50px;
+  padding: 7px var(--inset);
+  border-bottom: 1px solid #ffffff1f;
+}
 .yas-panel__heading {
   font: 400 17px/1.25 "Segoe UI", Arial, sans-serif;
   letter-spacing: -.3px;
-  padding: 14px var(--inset);
+  padding: 0;
   margin: 0;
-  border-bottom: 1px solid #ffffff1f;
+  overflow-wrap: anywhere;
   color: inherit;
 }
+.yas-style {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff26;
+  border-radius: 9px;
+}
+.yas-style__option { position: relative; cursor: pointer; }
+.yas-style__radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.yas-style__face {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 24px;
+  color: #ffffffbf;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.yas-style__badge {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: 700 9px/1 Arial, sans-serif;
+  direction: ltr;
+}
+.yas-style__badge svg { display: block; width: 11px; height: 11px; }
+.yas-style__abc { text-box: trim-both cap alphabetic; }
+.yas-style__option:hover .yas-style__face { background: #ffffff14; color: white; }
+.yas-style__radio:checked + .yas-style__face { background: #fcfcfb; color: #1b1b19; }
+.yas-style__radio:focus-visible + .yas-style__face { outline: 2px solid #91bcff; outline-offset: 1px; }
 
 .yas-panel__body {
   min-height: 0;
@@ -693,7 +755,9 @@
   box-shadow: 0 0 0 1px #fff2;
 }
 .yas-lang__code { background: #ffffff26; text-align: center; font: 600 10px/16px Arial, sans-serif; }
-.yas-lang__name { flex: 1; overflow-wrap: anywhere; }
+/* dir=auto orders each name's text. The panel decides which edge faces the flag. */
+.yas-lang__name { flex: 1; overflow-wrap: anywhere; text-align: left; }
+.yas-panel[dir="rtl"] .yas-lang__name { text-align: right; }
 .yas-lang__tag { color: #fcfcfbb0; font-size: 11px; }
 .yas-lang__check { flex: none; width: 14px; }
 .yas-lang__check svg { display: block; width: 14px; height: 14px; }
@@ -766,7 +830,8 @@
 .yas-dock__toggle:has(:checked) { background: #fcfcfb; color: #101110; }
 .yas-dock__toggle:has(:checked):hover { background: #e0e1dd; }
 .yas-panel.is-compact { --inset: 9px; }
-.yas-panel.is-compact .yas-panel__heading { padding-block: 5px; font-size: 15px; }
+.yas-panel.is-compact .yas-panel__head { min-height: 36px; padding-block: 3px; }
+.yas-panel.is-compact .yas-panel__heading { font-size: 15px; }
 .yas-panel.is-compact .yas-lang { min-height: 28px; padding-block: 3px; }
 .yas-panel.is-compact .yas-auto__switch { min-height: 32px; padding-block: 4px; font-size: 12px; }
 .yas-panel.is-compact .yas-dock { padding-block: 5px; gap: 3px; }

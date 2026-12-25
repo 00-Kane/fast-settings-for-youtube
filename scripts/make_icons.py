@@ -44,7 +44,12 @@ def main():
     ICONS.mkdir(parents=True, exist_ok=True)
     master = draw_master()
     for size in (128, 48, 32, 16):
-        icon = master.resize((size, size), Image.Resampling.LANCZOS)
+        # Chrome Web Store recommends 16 px of transparent padding on each side.
+        art_size = 96 if size == 128 else size
+        art = master.resize((art_size, art_size), Image.Resampling.LANCZOS)
+        icon = Image.new("RGBA", (size, size))
+        inset = (size - art_size) // 2
+        icon.paste(art, (inset, inset))
         icon.save(ICONS / f"icon{size}.png", optimize=True)
         print(f"icons/icon{size}.png")
 

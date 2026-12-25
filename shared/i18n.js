@@ -85,8 +85,8 @@
     'page.empty.allOff.title': 'All widgets are hidden',
     'page.empty.allOff.copy': 'Only the settings button remains in the player. Turn on the switches below to bring the controls back.',
     'page.style.group': 'Language badge style',
-    'page.style.flags': 'Show flags',
-    'page.style.codes': 'Show Latin letter codes',
+    'page.style.flags': 'Flags',
+    'page.style.codes': 'Language codes',
     'page.toast.qualityError': "Couldn't change the video quality. Please try again.",
 
     'popup.pageTitle': 'Fast Settings for YouTube — audio tracks',
@@ -237,8 +237,8 @@
     'page.empty.allOff.title': 'Все виджеты скрыты',
     'page.empty.allOff.copy': 'В плеере осталась только кнопка настроек. Включи переключатели ниже, чтобы вернуть элементы управления.',
     'page.style.group': 'Вид обозначения языков',
-    'page.style.flags': 'Показывать флаги',
-    'page.style.codes': 'Показывать латинские буквенные коды',
+    'page.style.flags': 'Флаги',
+    'page.style.codes': 'Буквенные коды',
     'page.toast.qualityError': 'Не удалось изменить качество видео. Попробуйте ещё раз.',
 
     'popup.pageTitle': 'Fast Settings for YouTube — звуковые дорожки',

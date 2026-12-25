@@ -122,6 +122,23 @@ async function waitForPanel(page, timeout = 3000) {
   await page.locator('#movie_player .yas-panel').waitFor({ state: 'visible', timeout });
 }
 
+async function checkRailAlignment(page) {
+  const labels = await page.locator('.yas-rail').evaluate(rail => {
+    const frame = rail.getBoundingClientRect();
+    return Array.from(rail.querySelectorAll('.yas-speed__value, .yas-quality__value, .yas-btn__code'), el => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        offset: box.top + box.height / 2 - (frame.top + frame.height / 2),
+        font: [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.textBox],
+      };
+    });
+  });
+  eq(labels.length, 3, 'speed, quality and audio labels are present');
+  ok(labels.every(label => Math.abs(label.offset) < 0.1), 'all three values are centered on the rail');
+  eq(new Set(labels.map(label => label.font.join('|'))).size, 1, 'all three values share font metrics');
+}
+
 async function controlInfo(page) {
   return page.evaluate(() => {
     const control = document.querySelector('#movie_player .yas-control');
@@ -359,6 +376,7 @@ async function main() {
     eq(info.qualityHidden, false, 'quality widget is visible by default');
     eq(info.voiceHidden, false, 'audio widget is visible by default');
     eq(info.code, 'RU', 'the audio button shows the preferred translation code');
+    await checkRailAlignment(page);
     eq(info.disabled, false, 'the audio toggle is enabled when Russian is available');
     eq(info.waveDisplay, 'flex', 'the inactive audio state uses the static wave icon');
     eq(info.checkDisplay, 'none', 'the active check is hidden while the original is playing');
@@ -368,6 +386,23 @@ async function main() {
     eq(info.railAfterAnimation, 'none', 'no border-spin animation is attached to the rail');
     eq(info.label, 'Turn on translation — Russian', 'the audio button names the preferred translation');
     eq(info.settingsExpanded, 'false', 'the settings button starts collapsed');
+
+    await page.setViewportSize({ width: 615, height: 740 });
+    await page.locator('.yas-control.yas-raised').waitFor();
+    const narrow = await controlInfo(page);
+    const bar = await page.locator('.ytp-chrome-controls').boundingBox();
+    ok(narrow.railRect.bottom < bar.y, 'controls move above the native row when space runs out');
+    eq(await page.locator('.yas-rail > :visible').count(), 4, 'all three functions and settings remain accessible');
+    await page.locator('#movie_player').evaluate(el => el.classList.add('ytp-autohide'));
+    await page.locator('.yas-rail').waitFor({ state: 'hidden' });
+    eq(await page.locator('.yas-btn').evaluate(el => getComputedStyle(el).pointerEvents), 'none', 'hidden controls cannot intercept video clicks');
+    await page.locator('#movie_player').evaluate(el => el.classList.remove('ytp-autohide'));
+    await page.locator('.yas-rail').waitFor({ state: 'visible' });
+    await menu.click();
+    ok((await panelInfo(page)).panelInViewport, 'audio list fits in the narrow player');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1280, height: 880 });
+    await page.locator('.yas-control:not(.yas-raised):not(.yas-slim)').waitFor();
 
     await page.mouse.move(20, 300);
     await page.locator('#movie_player .yas-btn').hover();
@@ -402,8 +437,40 @@ async function main() {
     eq(panel.rows.filter(item => item.checked && item.hasCheck).length, 1, 'single active check');
     sameJson(panel.dock.map(item => item.text), ['Speed', 'Quality', 'Audio'], 'readable controls');
     sameJson(panel.dock.map(item => item.checked), [true, true, true], 'all controls checked');
-    eq(await page.locator('.yas-ui, .yas-style').count(), 0, 'the player only has playback preferences');
+    eq(await page.locator('.yas-ui').count(), 0, 'interface language stays in the popup');
+    const badge = mode => page.locator('.yas-style__radio[value="' + mode + '"]');
+    eq(await badge('flags').isChecked(), true, 'flags are selected by default');
+    const badges = page.locator('.yas-style__badge');
+    eq(await badges.last().innerText(), 'ABC', 'the codes icon does not suggest English');
+    const checkBadgeSize = async () => {
+      const sizes = await badges.evaluateAll(nodes => nodes.map(node => {
+        const rect = node.getBoundingClientRect();
+        const face = node.parentElement.getBoundingClientRect();
+        return [rect.width, rect.height, rect.left - face.left, rect.top - face.top];
+      }));
+      sameJson(sizes[0], sizes[1], 'flag and ABC have equal dimensions and insets');
+    };
+    await checkBadgeSize();
     await page.locator('#movie_player').screenshot({ path: path.join(artifactsDir, 'panel-main.png') });
+    await page.locator('.yas-panel').screenshot({ path: path.join(artifactsDir, 'flags-en.png') });
+    await page.locator('.yas-panel__body').evaluate(el => { el.style.maxHeight = '130px'; el.scrollTop = 80; });
+    await badge('codes').check();
+    await checkBadgeSize();
+    await waitForStorage(worker, { showFlags: false, preferredLanguage: 'ru', autoEnable: false, uiLanguage: 'en' });
+    await page.locator('.yas-lang__code').first().waitFor();
+    eq(await page.locator('.yas-panel__body').evaluate(el => el.scrollTop), 80, 'badge switch keeps the scroll position');
+    eq((await panelInfo(page)).codesCount, 8, 'all flags are replaced with codes');
+    eq(await playing(), 'en-US.4', 'badge style does not change audio');
+    await page.reload();
+    await waitForState(page, 'available');
+    await menu.click();
+    eq(await badge('codes').isChecked(), true, 'selected badge style survives reload');
+    eq((await panelInfo(page)).rows[1].codeText, 'RU', 'preferred track still displays its own language code');
+    await badge('codes').focus();
+    await page.keyboard.press('ArrowLeft');
+    await waitForStorage(worker, { showFlags: true });
+    await page.locator('.yas-lang__flag').first().waitFor();
+    eq((await panelInfo(page)).flagsCount, 8, 'keyboard selection restores flags');
 
     console.log('2. Manual overrides, preferred translation and autoplay');
     await row('es').click();
@@ -487,6 +554,7 @@ async function main() {
     panel = await panelInfo(page);
     ok(info.speedHidden && info.qualityHidden && info.voiceHidden && info.bare, 'bare settings button remains');
     eq(panel.rows.length, 0, 'sound off hides audio tracks');
+    eq(await page.locator('.yas-style').count(), 0, 'badge switch hides with audio tracks');
     eq(panel.autoSwitchVisible, false, 'sound off hides autoplay switch');
     sameJson(panel.dock.map(item => item.checked), [false, false, false], 'controls can always be restored');
     await waitForStorage(worker, { showSpeed: false, showQuality: false, showSound: false });
@@ -566,6 +634,27 @@ async function main() {
     await page.mouse.move(20, 300);
     await page.waitForTimeout(280);
     eq((await controlInfo(page)).qualityOpen, false, 'hover-opened quality list closes after leaving');
+    await page.evaluate(() => window.__mock.setNativeQuality('medium'));
+    await page.waitForFunction(() => document.querySelector('.yas-quality__value').textContent === '360p');
+    eq((await controlInfo(page)).qualityOptions.find(o => o.pressed).value, 'medium', 'native quality replaces previous selection');
+    await page.locator('.yas-quality__toggle').click();
+    await page.locator('.yas-quality__option[data-quality="hd720"]').click();
+    eq(await page.evaluate(() => window.__mock.quality), 'hd720', 'same resolution can be reselected after a native change');
+    await page.evaluate(() => {
+      const player = document.querySelector('#movie_player');
+      player.getPreferredQuality = () => 'auto';
+      window.__mock.setNativeQuality('hd720');
+    });
+    await page.waitForSelector('.yas-quality__option[data-quality="auto"][aria-pressed="true"]', { state: 'attached' });
+    eq((await controlInfo(page)).qualityValue, '720p', 'Auto still shows the real resolution');
+    await page.evaluate(() => {
+      const player = document.querySelector('#movie_player');
+      player.classList.add('ad-showing');
+      window.__mock.resetQualityCalls();
+      document.querySelector('.yas-quality__option[data-quality="large"]').click();
+    });
+    sameJson(await page.evaluate(() => window.__mock.qualityCalls), [], 'ads block quality changes');
+    await page.evaluate(() => document.querySelector('#movie_player').classList.remove('ad-showing'));
 
     await moveTo(page, page.locator('#movie_player .yas-settings'));
     await page.waitForTimeout(380);
@@ -609,6 +698,35 @@ async function main() {
     await page.locator('#movie_player .yas-speed__preset[data-speed-value="2"]').click();
     await page.waitForFunction(() => window.__mock.playbackRate === 2);
     eq(await page.locator('#movie_player .yas-speed__step--plus').isDisabled(), true, 'plus is disabled at the 2× ceiling');
+    await page.evaluate(() => {
+      document.querySelector('#movie_player').getAvailablePlaybackRates = () => [1, 2, 2.5, 3];
+    });
+    const plus = page.locator('.yas-speed__step--plus');
+    await plus.click();
+    eq(await page.evaluate(() => window.__mock.playbackRate), 2.05, 'extended playback steps past 2×');
+    await page.locator('.yas-speed__toggle').click();
+    await page.locator('.yas-speed__preset[data-speed-value="3"]').click();
+    await waitForStorage(worker, { playbackRate: 3 });
+    eq(await plus.isDisabled(), true, 'extended speed stops at 3×');
+    await go('premium-next');
+    await page.waitForFunction(() => window.__mock.playbackRate === 3);
+    await page.evaluate(() => { document.querySelector('#movie_player').getAvailablePlaybackRates = () => [1, 2]; });
+    await go('standard-next');
+    await page.waitForFunction(() => window.__mock.playbackRate === 2);
+    eq((await controlInfo(page)).speedPresets.length, 8, 'ordinary video restores the standard speed list');
+    eq((await getStorage(worker)).playbackRate, 3, 'standard video does not erase the 3× choice');
+    await page.evaluate(() => {
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.className = 'ytp-speedslider';
+      slider.max = '3';
+      document.querySelector('#movie_player').append(slider);
+    });
+    await page.waitForFunction(() => window.__mock.playbackRate === 3);
+    eq((await controlInfo(page)).speedPresets.length, 12, 'native extended slider enables the extra presets');
+    await page.evaluate(() => document.querySelector('.ytp-speedslider').remove());
+    await go('no-extended-slider');
+    await page.waitForFunction(() => window.__mock.playbackRate === 2);
     await page.locator('#movie_player .yas-speed__toggle').click();
     await page.waitForTimeout(150);
     await page.locator('#movie_player .yas-speed__preset[data-speed-value="0.25"]').click();
@@ -632,6 +750,7 @@ async function main() {
     await newTab.waitForTimeout(250);
     const newTabInfo = await controlInfo(newTab);
     eq(newTabInfo.speedValue, '1.25×', 'a new tab restores the remembered speed');
+    await checkRailAlignment(newTab);
     eq(newTabInfo.qualityHidden, false, 'a new tab remembers that the quality widget is visible');
     eq(newTabInfo.code, 'RU', 'the remembered preferred translation is still shown');
     eq(newTabErrors.length, 0, 'the new tab has no console errors');
@@ -724,6 +843,31 @@ async function main() {
     await waitForPanel(page);
     eq((await panelInfo(page)).title, 'Звуковые дорожки', 'Russian panel title');
     await page.locator('#movie_player').screenshot({ path: path.join(artifactsDir, 'panel-russian.png') });
+    await page.locator('.yas-panel').screenshot({ path: path.join(artifactsDir, 'flags-ru.png') });
+    await badge('codes').check();
+    await page.locator('.yas-lang__code').first().waitFor();
+    await page.locator('.yas-panel').screenshot({ path: path.join(artifactsDir, 'codes-ru.png') });
+    await badge('flags').check();
+    await page.locator('.yas-lang__flag').first().waitFor();
+    await page.evaluate(() => window.__mock.setTracks([
+      ...window.__mock.DEFAULT_TRACKS.slice(0, 2),
+      { id: 'ar.3', name: 'Arabic', isAutoDubbed: true },
+      { id: 'he.3', name: 'Hebrew', isAutoDubbed: true },
+    ]));
+    for (const uiLanguage of ['ru', 'ar']) {
+      await worker.evaluate(uiLanguage => chrome.storage.local.set({ uiLanguage }), uiLanguage);
+      await page.locator(`.yas-panel[lang="${uiLanguage}"] .yas-lang[data-code="he"]`).waitFor();
+      const edges = await page.locator('.yas-lang__name').evaluateAll(names => names.map(name => {
+        const text = document.createRange();
+        text.selectNodeContents(name);
+        const rtl = getComputedStyle(name.parentElement).direction === 'rtl';
+        const rect = text.getBoundingClientRect();
+        return rtl ? rect.right : rect.left;
+      }));
+      eq(edges.length, 4, 'mixed language list includes Arabic and Hebrew');
+      ok(Math.max(...edges) - Math.min(...edges) < 1, uiLanguage + ' names line up on the flag side');
+    }
+    await worker.evaluate(() => chrome.storage.local.set({ uiLanguage: 'ru' }));
     await page.keyboard.press('Escape');
     const popup = await context.newPage();
     const popupErrors = [];

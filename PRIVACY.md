@@ -31,9 +31,9 @@ Fast Settings for YouTube stores eight preferences locally in your browser profi
 | --- | --- |
 | `preferredLanguage` | The translation language you want the player button to target |
 | `autoEnable` | Whether that translation turns on automatically for new tabs and videos |
-| `showFlags` | Legacy choice of country flags or language code badges from previous versions |
+| `showFlags` | Display country flags or letter codes beside audio tracks |
 | `uiLanguage` | The language of the extension's own player controls, settings, popup, and messages |
-| `playbackRate` | The playback speed you chose with the extension, as a number from `0.25` to `2` |
+| `playbackRate` | The playback speed you chose with the extension, as a number from `0.25` to `3` when offered by YouTube |
 | `showSpeed` | Whether the playback-speed widget is shown in the control rail |
 | `showQuality` | Whether the optional quality button is shown in the control rail |
 | `showSound` | Whether the audio button, tracks and autoplay copy are shown |

@@ -1,14 +1,14 @@
-Switch audio tracks, playback speed and video quality right from YouTube's player control bar. No digging through settings.
+Switch between original audio and available dubs in one click. Adjust speed and quality in the YouTube player.
 
-YouTube already offers audio tracks, playback speed and quality — but those controls live behind the settings gear, away from the buttons you touch while watching. Fast Settings for YouTube places a compact, white-outlined control rail directly in the player's bottom bar, just left of Autoplay.
+Fast Settings adds three controls to the desktop YouTube player. If the window gets narrow, the controls move above the timeline to keep the timer and volume accessible.
 
 AUDIO TRACKS, ONE CLICK
 
-The audio button shows a wave or a check and the language code of your preferred translation. Click it to switch to a translation the video offers; the wave becomes a calm white check. Click it again to return to the original audio. While tracks are loading or switching, a small spinner appears immediately left of the code. If the preferred translation is unavailable, the spinner gives way to a gray lock and the icon and code turn gray.
+Click the wave to hear the selected audio track. Click the check mark to return to the original. A lock means the selected language is unavailable on this video.
 
 SPEED WITHOUT THE MENU
 
-Step through playback speed with − and + in fine 0.05× increments from 0.25× to 2×. Hover the current number to open eight presets from 2× down to 0.25×; click the number to pin the list. Hovering only reveals the options — a click applies the speed. If your pointer arrives at the number from a step button it waits 300 ms, so passing across the widget does not open the list. Clicking, Esc, and the keyboard work naturally.
+Hover over the speed to see presets. Click the number to keep the list open. The − and + buttons adjust speed by 0.05× from 0.25× to 2×. When YouTube offers extended playback with Premium, the range reaches 3×. In compact mode, click the number to select a speed.
 
 The number follows the player, including when you change speed in YouTube's own menu. Your chosen speed is saved locally and applied to new tabs and videos. Speed works independently of the audio track, even when the preferred translation is unavailable.
 
@@ -18,7 +18,7 @@ Hover the resolution between speed and audio. Choose a level offered by the play
 
 AUDIO TRACKS
 
-Click the three lines to see the original and your preferred translation first, followed by the other available tracks. Selecting a translation plays it and saves the language. The language-code button switches between the original and translation for the current video only.
+Use the flag or ABC in the audio menu to switch between flags and language codes. Click the three lines to see the original and your preferred translation first, followed by the other available tracks. Selecting a translation plays it and saves the language. The language-code button switches between the original and translation for the current video only.
 
 Enable Auto-translate new videos to start new videos in your preferred language when available. The default is original audio. Use Speed, Quality and Audio at the bottom of the menu to hide or restore each control.
 
@@ -31,7 +31,7 @@ No accounts, ads, analytics, or extension-initiated network requests. Preference
 GOOD TO KNOW
 
 - Fast Settings for YouTube only switches between audio tracks and quality levels YouTube already provides. It does not generate translations, dubbing, or new video formats.
-- Audio switching needs a video with more than one audio track. Speed adjustment works whether or not a translation is available, and the extension controls are unavailable during ads.
+- Audio switching needs a video with more than one audio track. Speed adjustment works whether or not a translation is available, and the extension pauses changes to speed, quality and audio during ads.
 - Use the regular desktop YouTube watch page. Shorts and mobile YouTube are not supported.
 - YouTube's internal player interface can change. If a site update breaks the controls, check for an extension update.
 

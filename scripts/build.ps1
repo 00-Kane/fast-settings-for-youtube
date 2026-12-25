@@ -33,7 +33,7 @@ try {
     Copy-Item -LiteralPath $source -Destination (Join-Path $appDir $file)
   }
 
-  $directories = @('shared', 'page', 'popup', 'icons', 'docs')
+  $directories = @('_locales', 'shared', 'page', 'popup', 'icons', 'docs')
   foreach ($directory in $directories) {
     $source = Join-Path $root $directory
     if (-not (Test-Path -LiteralPath $source)) { throw "Missing directory: $source" }

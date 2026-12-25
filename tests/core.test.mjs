@@ -9,6 +9,35 @@ const LANGS = require('../shared/languages.js');
 const CORE = require('../shared/core.js');
 const I18N = require('../shared/i18n.js');
 
+test('store metadata covers each UI locale and access is limited to the YouTube scripts', () => {
+  const manifest = require('../manifest.json');
+  assert.deepEqual(manifest.permissions, ['storage']);
+  assert.equal(manifest.host_permissions, undefined);
+  assert.equal(manifest.commands, undefined);
+  assert.equal(manifest.default_locale, 'en');
+  for (const script of manifest.content_scripts) {
+    assert.deepEqual(script.matches, ['https://www.youtube.com/*', 'https://youtube.com/*']);
+  }
+  for (const { code } of I18N.UI_LANGUAGES) {
+    const locale = code === 'zh' ? 'zh_CN' : code;
+    const messages = require(`../_locales/${locale}/messages.json`);
+    const summary = messages.extensionDescription.message;
+    assert.ok(summary.length && summary.length <= 132, locale);
+    assert.equal(manifest.description, '__MSG_extensionDescription__');
+    const copy = readFileSync(new URL(`../store/listing.${code}.md`, import.meta.url), 'utf8');
+    assert.ok(copy.trim().length > 100 && copy.trim().length <= 16000);
+  }
+});
+
+test('extended playback stops at 3× and ordinary playback stops at 2×', () => {
+  assert.equal(CORE.stepPlaybackRate(2, 1, 3), 2.05);
+  assert.equal(CORE.stepPlaybackRate(2.95, 1, 3), 3);
+  assert.equal(CORE.stepPlaybackRate(3, 1, 3), 3);
+  assert.equal(CORE.stepPlaybackRate(3, -1, 3), 2.95);
+  assert.equal(CORE.normalizePlaybackRate(3), 2);
+  assert.equal(CORE.normalizePlaybackRate(4, 1, 3), 3);
+});
+
 test('isolated locale resolver follows the system, manual choices and UI fallback', () => {
   const source = readFileSync(new URL('../shared/preferences.js', import.meta.url), 'utf8');
   for (const locale of ['ru-RU', 'de-AT', 'es-MX', 'fr-FR', 'en-US', 'ar-EG', 'zh-TW', 'zh-CN', 'ja-JP', 'nb-NO']) {

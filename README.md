@@ -8,9 +8,10 @@ Fast Settings adds playback speed, quality and audio controls to YouTube in Chro
 
 ## Features
 
-- **Speed.** Use − and + for 0.05× steps between 0.25× and 2×. Hover the number to choose a preset.
+- **Speed.** Adjust speed from 0.25× to 2× in 0.05× steps, up to 3× when the player offers extended Premium speeds. In compact mode, click the speed value for presets. In narrow players the rail moves above the native controls.
 - **Quality.** Select a resolution offered by the player. The choice applies to this video only.
 - **Audio.** The wave and language code turn on translation. A check means the translation is playing. A lock means that track is unavailable.
+- **Track labels.** In Audio tracks, use the flag or ABC to choose between flags and language codes. The extension remembers this choice.
 - **Languages.** The extension uses the system locale reported by your browser. Click the extension icon, then the globe to set interface and audio languages independently. Choose Auto to restore the system preference.
 
 ## Install
@@ -21,7 +22,7 @@ Full step-by-step guide: [INSTALL.md](INSTALL.md).
 2. Open `chrome://extensions` (Chrome) or `browser://extensions` (Yandex Browser), enable **Developer mode**, click **Load unpacked** and choose the repository root — the folder that directly contains `manifest.json`.
 3. Pin **Fast Settings for YouTube** to the toolbar and refresh any open YouTube tabs.
 
-The repository root is already a loadable unpacked extension; no build step is needed. After updating an already loaded copy, click reload on its card and refresh the YouTube tab. The older public `v1.0.1` release is legacy and shows the previous interface without playback speed or quality controls. The current `v1.2.0` build prepared for Chrome Web Store submission is built with `npm run build:store`.
+The repository root is already a loadable unpacked extension; no build step is needed. After updating an already loaded copy, click reload on its card and refresh the YouTube tab. The older public `v1.0.1` release is legacy and shows the previous interface without playback speed or quality controls. The current `v1.2.1` build prepared for Chrome Web Store submission is built with `npm run build:store`.
 
 ## How to use
 
@@ -52,10 +53,10 @@ Read the full [Privacy Policy](PRIVACY.md) (also available in [Russian](PRIVACY.
 ```powershell
 npm install
 npx playwright-core install chromium
-npm test               # 24 unit checks
+npm test               # 26 unit checks
 npm run test:e2e       # Chromium checks; screenshots go to tests/artifacts
-npm run build          # dist/fast-settings-for-youtube-v1.2.0.zip
-npm run build:store    # dist/fast-settings-for-youtube-v1.2.0-store.zip, manifest at the ZIP root
+npm run build          # dist/fast-settings-for-youtube-v1.2.1.zip
+npm run build:store    # dist/fast-settings-for-youtube-v1.2.1-store.zip, manifest at the ZIP root
 ```
 
 Set `YT_AUDIO_TEST_EXECUTABLE` to a Chromium executable if Playwright's browser is not installed. Unit checks cover language data and dictionaries; E2E covers real extension flows against a local YouTube mock. `dist/` is a local build-output folder and is not committed.

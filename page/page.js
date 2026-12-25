@@ -24,6 +24,14 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const UI_ICON_SPECS = Object.freeze({
+    flag: {
+      viewBox: '0 0 16 16',
+      width: '16',
+      height: '16',
+      children: [
+        { tag: 'path', attrs: { d: 'M2.5 2a.75.75 0 0 1 1.5 0v.3C8 .1 10 4.3 14 2v7c-4 2.3-6-1.9-10 .3V14a.75.75 0 0 1-1.5 0Z', fill: 'currentColor' } },
+      ],
+    },
     minus: {
       viewBox: '0 0 24 24',
       width: '15',
@@ -86,6 +94,8 @@
   let controlEl = null;
   let toggleBtn = null;
   let controlHost = null;
+  let layoutObserver = null;
+  let layoutFrame = 0;
   let railEl = null;
   let voiceEl = null;
   let settingsButton = null;
@@ -96,6 +106,9 @@
   let speedMinusBtn = null;
   let speedPlusBtn = null;
   let speedPresetButtons = [];
+  let speedLimit = CORE.PLAYBACK_RATE_MAX;
+  let speedLimitVideoId = '';
+  let sliderLimit = null;
   let localOpen = null;
   let localPinned = false;
   let localHovered = false;
@@ -205,7 +218,6 @@
       state.status || '',
       state.preferred || '',
       state.autoEnable ? '1' : '0',
-      state.showFlags === false ? '0' : '1',
       showSpeed ? '1' : '0',
       showQuality ? '1' : '0',
       showSound ? '1' : '0',
@@ -276,6 +288,31 @@
     return `${CORE.formatPlaybackRate(value)}×`;
   }
 
+  function updateSpeedLimit(player, videoId) {
+    // A 3× upsell appears even for signed-out viewers. Only trust available
+    // rates or the actual slider range, never the text of menu items.
+    let limit = CORE.PLAYBACK_RATE_MAX;
+    try {
+      const rates = player.getAvailablePlaybackRates?.();
+      if (Array.isArray(rates) && rates.some(rate => Number(rate) >= CORE.PREMIUM_RATE_MAX)) {
+        limit = CORE.PREMIUM_RATE_MAX;
+      }
+    } catch (_) {}
+    if (speedLimitVideoId !== videoId) sliderLimit = null;
+    const slider = player.querySelector('input.ytp-speedslider[type="range"]');
+    if (slider?.max) {
+      // The native slider disappears when the settings menu closes.
+      sliderLimit = Number(slider.max) >= CORE.PREMIUM_RATE_MAX ? CORE.PREMIUM_RATE_MAX : CORE.PLAYBACK_RATE_MAX;
+    }
+    limit = sliderLimit ?? limit;
+    speedLimitVideoId = videoId;
+    if (limit === speedLimit) return;
+    speedLimit = limit;
+    if (playbackRatePreference > CORE.PLAYBACK_RATE_MAX) speedAppliedVideoId = '';
+    if (speedRail) buildSpeedPresets(speedRail.querySelector('.yas-local-pop__options'));
+    renderSpeedControl();
+  }
+
   function clearLocalOpenTimer() {
     if (localOpenTimer) {
       clearTimeout(localOpenTimer);
@@ -298,7 +335,7 @@
 
   function renderSpeedControl() {
     if (!speedEl || !speedToggle || !speedValueEl) return;
-    const normalized = CORE.normalizePlaybackRate(actualPlaybackRate);
+    const normalized = CORE.normalizePlaybackRate(actualPlaybackRate, 1, speedLimit);
     const displayText = speedRateText(actualPlaybackRate);
     if (speedValueEl.textContent !== displayText) speedValueEl.textContent = displayText;
 
@@ -315,16 +352,16 @@
     }
 
     if (speedMinusBtn) {
-      const target = CORE.stepPlaybackRate(normalized, -1);
+      const target = CORE.stepPlaybackRate(normalized, -1, speedLimit);
       const label = t('page.speed.decrease', { rate: speedRateText(target) });
       speedMinusBtn.disabled = normalized <= CORE.PLAYBACK_RATE_MIN + 0.0001;
       speedMinusBtn.setAttribute('aria-label', label);
       speedMinusBtn.title = label;
     }
     if (speedPlusBtn) {
-      const target = CORE.stepPlaybackRate(normalized, 1);
+      const target = CORE.stepPlaybackRate(normalized, 1, speedLimit);
       const label = t('page.speed.increase', { rate: speedRateText(target) });
-      speedPlusBtn.disabled = normalized >= CORE.PLAYBACK_RATE_MAX - 0.0001;
+      speedPlusBtn.disabled = normalized >= speedLimit - 0.0001;
       speedPlusBtn.setAttribute('aria-label', label);
       speedPlusBtn.title = label;
     }
@@ -377,7 +414,12 @@
         if (actual !== null && Math.abs(actual - rate) <= 0.011) return true;
       }
     } catch (error) {
-      console.warn('[Fast Settings] setPlaybackRate failed; trying the video element:', error);
+      console.warn('[Fast Settings] setPlaybackRate failed:', error);
+    }
+    // Never force an extended speed on the video element if YouTube declines it.
+    if (rate > CORE.PLAYBACK_RATE_MAX) {
+      if (notify) showToast(t('page.toast.speedError'));
+      return false;
     }
     try {
       const video = player.querySelector('video.html5-main-video') || player.querySelector('video');
@@ -405,10 +447,11 @@
   function applyPreferredPlaybackRate(player, videoId) {
     if (!player || playbackRatePreference === null) return;
     speedAppliedVideoId = videoId;
-    actualPlaybackRate = playbackRatePreference;
+    actualPlaybackRate = Math.min(playbackRatePreference, speedLimit);
     renderSpeedControl();
-    if (!writePlaybackRateToPlayer(player, playbackRatePreference, false)) {
-      speedAppliedVideoId = '';
+    if (!writePlaybackRateToPlayer(player, actualPlaybackRate, false)) {
+      syncActualPlaybackRate(player);
+      if (playbackRatePreference <= CORE.PLAYBACK_RATE_MAX) speedAppliedVideoId = '';
     }
   }
 
@@ -418,6 +461,7 @@
       syncActualPlaybackRate(player);
       return;
     }
+    updateSpeedLimit(player, videoId);
     if (configReceived && playbackRatePreference !== null
       && playerVideoId === videoId && speedAppliedVideoId !== videoId) {
       applyPreferredPlaybackRate(player, videoId);
@@ -437,7 +481,7 @@
       showToast(t('page.toast.speedAd'));
       return;
     }
-    const normalized = CORE.normalizePlaybackRate(nextRate);
+    const normalized = CORE.normalizePlaybackRate(nextRate, 1, speedLimit);
     const previousActual = actualPlaybackRate;
     actualPlaybackRate = normalized;
     renderSpeedControl();
@@ -464,7 +508,7 @@
 
   function isFeatureShown(name) {
     if (name === 'speed') return showSpeed;
-    if (name === 'quality') return showQuality;
+    if (name === 'quality') return showQuality && !qualityToggle?.disabled;
     return false;
   }
 
@@ -610,6 +654,36 @@
     syncActualPlaybackRate(player);
   }
 
+  function buildSpeedPresets(options) {
+    options.replaceChildren();
+    const presets = [];
+    // Визуально и по порядку Tab: медленнее внизу, быстрее вверху. Меню
+    // растёт вверх от числа, поэтому «быстрее» совпадает с движением вверх.
+    const rates = CORE.PLAYBACK_RATE_PRESETS.slice();
+    if (speedLimit > 2) rates.push(2.25, 2.5, 2.75, 3);
+    for (const preset of rates.reverse()) {
+      const button = createEl('button', 'yas-speed__preset');
+      button.type = 'button';
+      button.dataset.speedAction = 'preset';
+      button.dataset.speedValue = String(preset);
+      button.setAttribute('aria-pressed', 'false');
+      button.appendChild(createEl('span', 'yas-speed__preset-label', speedRateText(preset)));
+      const check = createEl('span', 'yas-local-pop__check');
+      check.setAttribute('aria-hidden', 'true');
+      check.appendChild(createUiIcon('check'));
+      button.appendChild(check);
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        changePlaybackRate(preset);
+        closeLocalPopover({ returnFocus: true });
+      });
+      presets.push({ button, value: preset });
+      options.appendChild(button);
+    }
+    speedPresetButtons = presets;
+  }
+
   function createSpeedControl() {
     const root = createEl('span', 'yas-speed');
     root.dataset.open = 'false';
@@ -634,7 +708,7 @@
     minus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, -1));
+      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, -1, speedLimit));
     });
     compact.appendChild(minus);
 
@@ -645,7 +719,7 @@
     plus.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, 1));
+      changePlaybackRate(CORE.stepPlaybackRate(actualPlaybackRate, 1, speedLimit));
     });
 
     const rail = createEl('div', 'yas-speed__rail');
@@ -662,29 +736,7 @@
     const options = createEl('div', 'yas-local-pop__options');
     rail.appendChild(options);
 
-    const presets = [];
-    // Визуально и по порядку Tab: медленнее внизу, быстрее вверху. Меню
-    // растёт вверх от числа, поэтому «быстрее» совпадает с движением вверх.
-    for (const preset of CORE.PLAYBACK_RATE_PRESETS.slice().reverse()) {
-      const button = createEl('button', 'yas-speed__preset');
-      button.type = 'button';
-      button.dataset.speedAction = 'preset';
-      button.dataset.speedValue = String(preset);
-      button.setAttribute('aria-pressed', 'false');
-      button.appendChild(createEl('span', 'yas-speed__preset-label', speedRateText(preset)));
-      const check = createEl('span', 'yas-local-pop__check');
-      check.setAttribute('aria-hidden', 'true');
-      check.appendChild(createUiIcon('check'));
-      button.appendChild(check);
-      button.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        changePlaybackRate(preset);
-        closeLocalPopover({ returnFocus: true });
-      });
-      presets.push({ button, value: preset });
-      options.appendChild(button);
-    }
+    buildSpeedPresets(options);
 
     compact.appendChild(toggle);
     compact.appendChild(plus);
@@ -704,7 +756,6 @@
     speedRail = rail;
     speedMinusBtn = minus;
     speedPlusBtn = plus;
-    speedPresetButtons = presets;
     renderSpeedControl();
     renderLocalPopovers();
     return root;
@@ -735,14 +786,14 @@
       : { key, label: String(key), hint: '' };
   }
 
-  function displayedQualityKey() {
-    if (qualityPreference !== 'auto') return qualityPreference;
-    if (actualQuality && actualQuality !== 'auto') return actualQuality;
-    return 'auto';
-  }
-
   function syncQualityFromPlayer(player) {
     if (!player) return;
+    const duringAd = isAdPlaying(player);
+    if (qualityToggle && qualityToggle.disabled !== duringAd) qualityToggle.disabled = duringAd;
+    if (duringAd) {
+      if (localOpen === 'quality') closeLocalPopover();
+      return;
+    }
     let levels = [];
     try {
       if (typeof player.getAvailableQualityLevels === 'function') {
@@ -762,13 +813,24 @@
     } catch (_) {}
     const levelsChanged = levels.join('|') !== availableQualities.join('|');
     const actualChanged = nextActual !== actualQuality;
+    const previousPreference = qualityPreference;
+    // The checked row represents the mode. Auto can still be playing at 720p.
+    let mode;
+    try {
+      mode = player.getPreferredQuality?.() ?? player.getUserPlaybackQualityPreference?.();
+    } catch (_) {}
+    if (mode === 'auto' || levels.includes(mode)) {
+      qualityPreference = mode;
+    } else if (actualChanged && qualityPreference !== 'auto') {
+      qualityPreference = nextActual;
+    }
     availableQualities = levels;
     actualQuality = nextActual;
     if (qualityPreference !== 'auto' && !availableQualities.includes(qualityPreference)) {
       qualityPreference = 'auto';
     }
     if (levelsChanged) buildQualityOptions();
-    if (levelsChanged || actualChanged) renderQualityControl();
+    if (levelsChanged || actualChanged || previousPreference !== qualityPreference) renderQualityControl();
   }
 
   function buildQualityOptions() {
@@ -802,7 +864,7 @@
 
   function renderQualityControl() {
     if (!qualityEl || !qualityToggle || !qualityValueEl) return;
-    const display = qualityDisplayInfo(displayedQualityKey());
+    const display = qualityDisplayInfo(actualQuality);
     if (qualityValueEl.textContent !== display.label) qualityValueEl.textContent = display.label;
     const label = t('page.quality.trigger', { value: display.label });
     qualityToggle.setAttribute('aria-label', label);
@@ -847,8 +909,7 @@
 
   function chooseQuality(key) {
     const player = document.querySelector('#movie_player');
-    if (!player) return;
-    if (key === qualityPreference) {
+    if (!player || isAdPlaying(player)) {
       closeLocalPopover({ returnFocus: true });
       return;
     }
@@ -996,6 +1057,49 @@
     return group;
   }
 
+  function scheduleRailLayout() {
+    if (layoutFrame) return;
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = 0;
+      if (!controlEl?.isConnected) return;
+      const player = controlEl.closest('#movie_player');
+      const bar = controlEl.closest('.ytp-chrome-controls');
+      const right = controlEl.closest('.ytp-right-controls');
+      if (!player || !bar || !right || !bar.clientWidth) return;
+      const frame = bar.getBoundingClientRect();
+      const time = bar.querySelector('.ytp-time-display');
+      const timer = time?.getBoundingClientRect();
+      // Reserve the untruncated time and the native controls, even if YouTube
+      // has already shrunk the timestamp or hidden the duration.
+      const leftWidth = timer
+        ? Math.max(104, timer.left - frame.left) + Math.max(122, time.scrollWidth)
+        : 226;
+      const inlineWidth = controlEl.classList.contains('yas-raised') ? 0 : controlEl.offsetWidth;
+      const nativeWidth = Math.max(0, right.offsetWidth - inlineWidth);
+      const free = frame.width - leftWidth - nativeWidth - 24;
+      const steps = showSpeed ? 44 : 0;
+      const fullWidth = controlEl.offsetWidth + (controlEl.classList.contains('yas-slim') ? steps : 0);
+      const raised = free < fullWidth - steps;
+      controlEl.classList.toggle('yas-raised', raised);
+      controlEl.classList.toggle('yas-slim', showSpeed && (raised ? frame.width : free) < fullWidth);
+      if (raised && controlEl.offsetParent) {
+        const parent = controlEl.offsetParent.getBoundingClientRect();
+        controlEl.style.setProperty('--yas-lift', Math.ceil(parent.bottom - frame.top + 20) + 'px');
+        controlEl.style.setProperty('--yas-edge', Math.ceil(parent.right - frame.right) + 'px');
+      }
+      const bounds = player.getBoundingClientRect();
+      const room = controlEl.getBoundingClientRect().top - bounds.top - 18;
+      controlEl.style.setProperty('--yas-room', Math.max(72, Math.floor(room)) + 'px');
+      for (const [trigger, menu, anchor] of [[speedEl, speedRail, 0.5], [qualityEl, qualityRail, 1]]) {
+        if (!trigger || trigger.hidden) continue;
+        const rect = trigger.getBoundingClientRect();
+        const x = rect.left + (rect.width - menu.offsetWidth) * anchor;
+        menu.style.setProperty('--yas-shift', Math.max(0, bounds.left + 6 - x) + 'px');
+      }
+      if (panelOpen) positionSettingsPanel();
+    });
+  }
+
   function ensureControl(player) {
     const outer = player.querySelector('.ytp-right-controls');
     if (!outer) return false;
@@ -1004,7 +1108,16 @@
     if (controlEl.parentElement !== host) {
       host.insertBefore(controlEl, host.firstElementChild || null);
     }
-    controlHost = host;
+    if (controlHost !== host) {
+      controlHost = host;
+      layoutObserver?.disconnect();
+      layoutObserver = new ResizeObserver(scheduleRailLayout);
+      for (const el of [player, outer, railEl, outer.closest('.ytp-chrome-controls'),
+        player.querySelector('.ytp-time-display'), player.querySelector('.ytp-volume-panel')]) {
+        if (el) layoutObserver.observe(el);
+      }
+      scheduleRailLayout();
+    }
 
     if (panelOpen && panelPlayer && panelPlayer !== player) closePanel(false);
     if (panelOpen && panelEl && panelPlayer === player && panelEl.parentElement !== player) {
@@ -1014,6 +1127,10 @@
   }
 
   function removeControl() {
+    layoutObserver?.disconnect();
+    layoutObserver = null;
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = 0;
     closePanel(false);
     cancelLocalPopoverTimers();
     localOpen = null;
@@ -1023,6 +1140,9 @@
     controlEl = null;
     toggleBtn = null;
     controlHost = null;
+    speedLimitVideoId = '';
+    sliderLimit = null;
+    speedLimit = CORE.PLAYBACK_RATE_MAX;
     railEl = null;
     voiceEl = null;
     settingsButton = null;
@@ -1314,10 +1434,57 @@
   }
 
   function createPanelHead() {
+    const head = createEl('div', 'yas-panel__head');
     const heading = createEl('h2', 'yas-panel__heading',
       t(showSound ? 'page.panel.title.languages' : 'page.panel.title.settings'));
     heading.id = 'yas-panel-title';
-    return heading;
+    head.appendChild(heading);
+    if (!showSound) return head;
+
+    const group = createEl('div', 'yas-style');
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', t('page.style.group'));
+    for (const mode of ['flags', 'codes']) {
+      const label = createEl('label', 'yas-style__option');
+      label.title = t('page.style.' + mode);
+      const radio = createEl('input', 'yas-style__radio');
+      radio.type = 'radio';
+      radio.name = 'yas-badge-style';
+      radio.value = mode;
+      radio.checked = showFlags === (mode === 'flags');
+      radio.setAttribute('aria-label', label.title);
+      const face = createEl('span', 'yas-style__face');
+      face.setAttribute('aria-hidden', 'true');
+      const badge = createEl('span', 'yas-style__badge');
+      badge.appendChild(mode === 'flags' ? createUiIcon('flag') : createEl('span', 'yas-style__abc', 'ABC'));
+      face.appendChild(badge);
+      radio.addEventListener('change', () => {
+        if (radio.checked) post({ type: 'SET_SHOW_FLAGS', value: mode === 'flags' });
+      });
+      label.append(radio, face);
+      group.appendChild(label);
+    }
+    head.appendChild(group);
+    return head;
+  }
+
+  function createTrackBadge(meta) {
+    const flag = showFlags && createFlagIcon(meta.flag, 'yas-lang__flag yas-flag');
+    if (flag) return flag;
+    const code = createEl('span', 'yas-lang__code', meta.short);
+    code.setAttribute('aria-hidden', 'true');
+    return code;
+  }
+
+  function syncBadgeStyle() {
+    // Preserve scroll position and keyboard focus when changing only the badges.
+    for (const radio of panelEl.querySelectorAll('.yas-style__radio')) {
+      radio.checked = showFlags === (radio.value === 'flags');
+    }
+    for (const row of panelEl.querySelectorAll('.yas-lang')) {
+      const badge = row.querySelector('.yas-lang__flag, .yas-lang__code');
+      badge.replaceWith(createTrackBadge(LANGS.getLanguageInfo(row.dataset.code)));
+    }
   }
 
   function createTrackRow(track, state) {
@@ -1334,16 +1501,7 @@
     btn.setAttribute('aria-checked', String(active));
     btn.tabIndex = active ? 0 : -1;
 
-    // Флаги можно заменить нейтральными серыми прямоугольниками с кодом
-    // языка. Это только оформление строк; логика выбора дорожки не меняется.
-    const flag = showFlags ? createFlagIcon(meta.flag, 'yas-lang__flag yas-flag') : null;
-    if (flag) {
-      btn.appendChild(flag);
-    } else {
-      const marker = createEl('span', 'yas-lang__code', meta.short);
-      marker.setAttribute('aria-hidden', 'true');
-      btn.appendChild(marker);
-    }
+    btn.appendChild(createTrackBadge(meta));
     const name = createEl('span', 'yas-lang__name', meta.nativeName);
     name.dir = 'auto';
     name.lang = btn.dataset.code;
@@ -1922,7 +2080,7 @@
       const nextShowSound = message.showSound !== false;
       const nextPlaybackRate = message.playbackRate == null
         ? null
-        : CORE.normalizePlaybackRate(message.playbackRate);
+        : CORE.normalizePlaybackRate(message.playbackRate, 1, CORE.PREMIUM_RATE_MAX);
       const hadConfig = configReceived;
       const languageChanged = Boolean(nextLanguage) && nextLanguage !== preferredCode;
       const autoChanged = nextAuto !== autoEnable;
@@ -1951,10 +2109,13 @@
       if (hadConfig && (languageChanged || autoChanged) && currentVideo) initialAudioHandled = true;
 
       if (panelOpen) {
-        if (languageChanged || flagsChanged || uiChanged || visibilityChanged || autoChanged) renderPanel();
-        else syncPanelSetting();
+        if (languageChanged || uiChanged || visibilityChanged || autoChanged) renderPanel();
+        else {
+          if (flagsChanged) syncBadgeStyle();
+          syncPanelSetting();
+        }
       }
-      if (visibilityChanged || flagsChanged || uiChanged) renderControls();
+      if (visibilityChanged || uiChanged) renderControls();
       if (uiChanged) hideToast();
       if (!switching) refresh(true);
       return;
@@ -1972,6 +2133,7 @@
     if (!switching) refresh();
   }, true);
   window.addEventListener('resize', () => {
+    scheduleRailLayout();
     if (panelOpen) positionSettingsPanel();
   }, { passive: true });
   document.addEventListener('pointerdown', onDocumentSpeedPointerDown, true);

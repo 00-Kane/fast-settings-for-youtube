@@ -34,7 +34,8 @@
 
   function normalizePlaybackRate(value) {
     if (typeof value !== 'number' || !Number.isFinite(value)) return null;
-    const clamped = Math.min(2, Math.max(0.25, value));
+    // The player checks availability per video. Keep the user's saved 3× choice.
+    const clamped = Math.min(3, Math.max(0.25, value));
     return Math.round(clamped * 20) / 20;
   }
 
@@ -191,6 +192,10 @@
     }
     if (message.type === 'SET_PLAYBACK_RATE') {
       savePlaybackRate(message.value);
+      return;
+    }
+    if (message.type === 'SET_SHOW_FLAGS' && typeof message.value === 'boolean') {
+      saveVisibility(SHOW_FLAGS_KEY, message.value);
       return;
     }
     if (message.type === 'SET_SHOW_SPEED') {

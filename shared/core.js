@@ -19,6 +19,7 @@
   });
   const PLAYBACK_RATE_MIN = 0.25;
   const PLAYBACK_RATE_MAX = 2;
+  const PREMIUM_RATE_MAX = 3;
   const PLAYBACK_RATE_STEP = 0.05;
   const PLAYBACK_RATE_DEFAULT = 1;
   const PLAYBACK_RATE_PRESETS = Object.freeze([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
@@ -219,7 +220,7 @@
    * value numeric (rather than an index of a preset) leaves room for a future
    * slider without changing stored preferences.
    */
-  function normalizePlaybackRate(value, fallback = PLAYBACK_RATE_DEFAULT) {
+  function normalizePlaybackRate(value, fallback = PLAYBACK_RATE_DEFAULT, limit = PLAYBACK_RATE_MAX) {
     let number = null;
     if (typeof value === 'number') number = value;
     else if (typeof value === 'string' && value.trim() !== '') number = Number(value);
@@ -227,19 +228,19 @@
       const fallbackNumber = typeof fallback === 'number' ? fallback : PLAYBACK_RATE_DEFAULT;
       return Number.isFinite(fallbackNumber) ? fallbackNumber : PLAYBACK_RATE_DEFAULT;
     }
-    const clamped = Math.min(PLAYBACK_RATE_MAX, Math.max(PLAYBACK_RATE_MIN, number));
+    const clamped = Math.min(limit, PREMIUM_RATE_MAX, Math.max(PLAYBACK_RATE_MIN, number));
     const ticks = Math.round(clamped / PLAYBACK_RATE_STEP);
     return Number((ticks * PLAYBACK_RATE_STEP).toFixed(2));
   }
 
-  function stepPlaybackRate(value, direction) {
-    const current = normalizePlaybackRate(value);
+  function stepPlaybackRate(value, direction, limit = PLAYBACK_RATE_MAX) {
+    const current = normalizePlaybackRate(value, PLAYBACK_RATE_DEFAULT, limit);
     const numericDirection = Number(direction);
     const sign = numericDirection > 0 ? 1 : (numericDirection < 0 ? -1 : 0);
     if (!sign) return current;
     const ticks = Math.round(current / PLAYBACK_RATE_STEP) + sign;
     const minTicks = Math.round(PLAYBACK_RATE_MIN / PLAYBACK_RATE_STEP);
-    const maxTicks = Math.round(PLAYBACK_RATE_MAX / PLAYBACK_RATE_STEP);
+    const maxTicks = Math.round(Math.min(limit, PREMIUM_RATE_MAX) / PLAYBACK_RATE_STEP);
     return Number((Math.min(maxTicks, Math.max(minTicks, ticks)) * PLAYBACK_RATE_STEP).toFixed(2));
   }
 
@@ -261,6 +262,7 @@
     splitTracksOriginalFirst,
     PLAYBACK_RATE_MIN,
     PLAYBACK_RATE_MAX,
+    PREMIUM_RATE_MAX,
     PLAYBACK_RATE_STEP,
     PLAYBACK_RATE_DEFAULT,
     PLAYBACK_RATE_PRESETS,

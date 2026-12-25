@@ -32,7 +32,7 @@ try {
     Copy-Item -LiteralPath $source -Destination (Join-Path $stagingRoot $file)
   }
 
-  $directories = @('shared', 'page', 'popup', 'icons')
+  $directories = @('_locales', 'shared', 'page', 'popup', 'icons')
   foreach ($directory in $directories) {
     $source = Join-Path $root $directory
     if (-not (Test-Path -LiteralPath $source)) { throw "Missing directory: $source" }
@@ -46,6 +46,11 @@ try {
   $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
   try {
     $entries = @($archive.Entries | ForEach-Object { $_.FullName })
+    foreach ($locale in @('en','ru','es','fr','de','zh_CN','ar')) {
+      if ($entries -notcontains "_locales/$locale/messages.json") {
+        throw "Missing Chrome Web Store locale: $locale"
+      }
+    }
     if ($entries -notcontains 'manifest.json') {
       throw "Store archive validation failed: manifest.json is not at the ZIP root."
     }
